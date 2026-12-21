@@ -17,7 +17,7 @@ Courses as static HTML pages, public on the internet:
    in the name. A course should be one self-contained file (no sub-folders).
 2. Add `- site/<name>.html` to the list `tutor-site` in `kustomization.yaml`.
 3. Add one `<li>` with a link to it in `site/index.html`, under the right school
-   level (`h2`) and subject (`h3`).
+   (`section`) and subject (`details`), and correct the number of courses there.
 4. `node scripts/check.mjs`, then commit and push to `main`.
 
 All pages together must stay under about 900 KiB (a ConfigMap holds at most
