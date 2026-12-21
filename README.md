@@ -15,6 +15,8 @@ Courses as static HTML pages, public on the internet:
 
 1. Put the HTML file into `site/`. Use only letters, digits, `.`, `_` and `-`
    in the name. A course should be one self-contained file (no sub-folders).
+   For the icon, copy the two `<link>` lines with `favicon.svg` and
+   `apple-touch-icon.png` from `site/index.html` into its `<head>`.
 2. Add `- site/<name>.html` to the list `tutor-site` in `kustomization.yaml`.
 3. Add one `<li>` with a link to it in `site/index.html`, under the right school
    (`section`) and subject (`details`), and correct the number of courses there.
