@@ -81,6 +81,11 @@
   .pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:2px 10px;font-size:14px;font-weight:600}
   @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
   @media print{ header,nav.foot,.noprint{display:none!important} body{background:#fff} .card{box-shadow:none} }
+  sub,sup{font-size:.68em;line-height:0;position:relative}
+  sub{vertical-align:-.3em} sup{vertical-align:.55em}
+  .cheat td:first-child{width:auto;white-space:nowrap;padding-right:18px}
+  .cheat td{vertical-align:middle}
+  .cheat .frac{font-size:.9em}
 </style>
 </head>
 <body>
@@ -152,7 +157,7 @@ function guided(container, steps, onAll){
   steps.forEach((s, i) => {
     const box = el(`<div class="sub ${i? 'hidden':''}">
       <div><b>Krok ${i+1}.</b> ${s.q}</div>
-      <div class="row">${s.pre||''}<input class="num" inputmode="decimal" autocomplete="off"> ${s.unit||''}
+      <div class="row">${s.pre||''}<input class="num" inputmode="decimal" autocomplete="off"> <span>${s.unit||''}</span>
       <button class="btn small check">Sprawdź</button></div>
       <div class="fb"></div></div>`);
     container.appendChild(box);
@@ -261,19 +266,19 @@ const STEPS = [
     <div class="formula">m · v · r = <span class="frac"><span>n · h</span><span>2π</span></span><small>postulat II Bohra</small></div>
     <table class="sym">
       <tr><td>L</td><td>moment pędu [J·s]</td></tr>
-      <tr><td>m</td><td>masa elektronu = 9,11·10⁻³¹ kg</td></tr>
+      <tr><td>m</td><td>masa elektronu = 9,11·10<sup>−31</sup> kg</td></tr>
       <tr><td>v</td><td>prędkość elektronu [m/s]</td></tr>
       <tr><td>r</td><td>promień orbity [m]</td></tr>
       <tr><td>n</td><td>numer powłoki</td></tr>
-      <tr><td>h</td><td>stała Plancka = 6,63·10⁻³⁴ J·s</td></tr>
+      <tr><td>h</td><td>stała Plancka = 6,63·10<sup>−34</sup> J·s</td></tr>
     </table>
     <div class="task"><h3>✏️ Zadanie z tablicy: L dla n = 5</h3><div id="g"></div></div>
     <div class="done-banner">✓ Krok zrobiony! Tak samo liczy się L dla każdego n.</div>
   </div>`;
   guided(m.querySelector('#g'), [
-    {q:'Policz licznik: n · h = 5 · 6,63. (Potęgę 10⁻³⁴ dopiszemy na końcu.)', target:33.15, tol:0.01, unit:'· 10⁻³⁴', hint:'5 × 6,63 = ?'},
+    {q:'Policz licznik: n · h = 5 · 6,63. (Potęgę 10<sup>−34</sup> dopiszemy na końcu.)', target:33.15, tol:0.01, unit:'· 10<sup>−34</sup>', hint:'5 × 6,63 = ?'},
     {q:'Policz mianownik: 2π = 2 · 3,14', target:6.28, tol:0.005, hint:'2 × 3,14'},
-    {q:'Podziel: 33,15 / 6,28', target:5.28, tol:0.02, unit:'· 10⁻³⁴ J·s', hint:'Wynik jest trochę większy niż 5.', answer:'L₅ ≈ 5,28·10⁻³⁴ J·s'}
+    {q:'Podziel: 33,15 / 6,28', target:5.28, tol:0.02, unit:'· 10<sup>−34</sup> J·s', hint:'Wynik jest trochę większy niż 5.', answer:'L<sub>5</sub> ≈ 5,28·10<sup>−34</sup> J·s'}
   ], () => complete(2));
 }},
 
@@ -282,13 +287,13 @@ const STEPS = [
     <h2>3. Promień orbity</h2>
     <div class="meta">ok. 3 min</div>
     <div class="goal">🎯 <b>Cel:</b> umieć policzyć promień n-tej orbity.</div>
-    <div class="formula">r<sub>n</sub> = r<sub>1</sub> · n²<small>r₁ = 5,3·10⁻¹¹ m (promień pierwszej orbity)</small></div>
+    <div class="formula">r<sub>n</sub> = r<sub>1</sub> · n<sup>2</sup><small>r<sub>1</sub> = 5,3·10<sup>−11</sup> m (promień pierwszej orbity)</small></div>
     <p>Czyli: orbita nr 2 jest <b>4 razy</b> dalej, nr 3 jest <b>9 razy</b> dalej.</p>
     <p class="pill">Przesuń suwak 👇</p>
     <div class="center"><input type="range" min="1" max="5" value="1" class="slider" id="sl"></div>
     <svg id="bars" width="100%" height="60" viewBox="0 0 520 60"></svg>
     <div class="info" id="rInfo"></div>
-    <div class="task"><h3>✏️ Zadanie z tablicy: r₃ = ?</h3><div id="g"></div></div>
+    <div class="task"><h3>✏️ Zadanie z tablicy: r<sub>3</sub> = ?</h3><div id="g"></div></div>
     <div class="done-banner">✓ Krok zrobiony!</div>
   </div>`;
   const sl = m.querySelector('#sl'), bars = m.querySelector('#bars'), info = m.querySelector('#rInfo');
@@ -297,12 +302,12 @@ const STEPS = [
     bars.innerHTML = `<circle cx="10" cy="30" r="7" fill="#c0504d"/>
       <line x1="10" y1="30" x2="${10+w}" y2="30" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
       <circle cx="${10+w}" cy="30" r="7" fill="#2f6f8f"/>`;
-    info.innerHTML = `n = ${n} → r = 5,3·10⁻¹¹ · ${n}² = 5,3 · ${n*n} · 10⁻¹¹ = <b>${fmt(5.3*n*n,1)}·10⁻¹¹ m</b>`;
+    info.innerHTML = `n = ${n} → r = 5,3·10<sup>−11</sup> · ${n}<sup>2</sup> = 5,3 · ${n*n} · 10<sup>−11</sup> = <b>${fmt(5.3*n*n,1)}·10<sup>−11</sup> m</b>`;
   };
   sl.oninput = upd; upd();
   guided(m.querySelector('#g'), [
-    {q:'Ile to jest n² dla n = 3?', target:9, tol:0, hint:'3 · 3'},
-    {q:'Policz r₃ = 5,3 · 9', target:47.7, tol:0.01, unit:'· 10⁻¹¹ m', answer:'r₃ = 47,7·10⁻¹¹ m — tak jak na tablicy.'}
+    {q:'Ile to jest n<sup>2</sup> dla n = 3?', target:9, tol:0, hint:'3 · 3'},
+    {q:'Policz r<sub>3</sub> = 5,3 · 9', target:47.7, tol:0.01, unit:'· 10<sup>−11</sup> m', answer:'r<sub>3</sub> = 47,7·10<sup>−11</sup> m — tak jak na tablicy.'}
   ], () => complete(3));
 }},
 
@@ -311,7 +316,7 @@ const STEPS = [
     <h2>4. Energia elektronu na orbicie</h2>
     <div class="meta">ok. 4 min</div>
     <div class="goal">🎯 <b>Cel:</b> policzyć energię E<sub>n</sub> i zrozumieć minus.</div>
-    <div class="formula">E<sub>n</sub> = <span class="frac"><span>E<sub>1</sub></span><span>n²</span></span><small>E₁ = −13,6 eV</small></div>
+    <div class="formula">E<sub>n</sub> = <span class="frac"><span>E<sub>1</sub></span><span>n<sup>2</sup></span></span><small>E<sub>1</sub> = −13,6 eV</small></div>
     <p><b>Dlaczego minus?</b> Energia 0 oznacza elektron <b>uwolniony</b> z atomu.
     Elektron w atomie jest „uwięziony”, więc ma energię <b>mniejszą niż 0</b>.</p>
     <p>Im wyższe n, tym energia <b>bliżej zera</b> (czyli większa).</p>
@@ -327,8 +332,8 @@ const STEPS = [
     <div class="done-banner">✓ Krok zrobiony!</div>
   </div>`;
   guided(m.querySelector('#g'), [
-    {q:'E₂ = −13,6 / 4 = ?', target:-3.4, tol:0.01, unit:'eV', hint:'Pamiętaj o minusie! 13,6 : 4'},
-    {q:'E₃ = −13,6 / 9 = ? (zaokrąglij do 2 miejsc)', target:-1.51, tol:0.01, unit:'eV', hint:'Pamiętaj o minusie! 13,6 : 9', answer:'To było na tablicy: E₃ = −13,6 eV / 9.'}
+    {q:'E<sub>2</sub> = −13,6 / 4 = ?', target:-3.4, tol:0.01, unit:'eV', hint:'Pamiętaj o minusie! 13,6 : 4'},
+    {q:'E<sub>3</sub> = −13,6 / 9 = ? (zaokrąglij do 2 miejsc)', target:-1.51, tol:0.01, unit:'eV', hint:'Pamiętaj o minusie! 13,6 : 9', answer:'To było na tablicy: E<sub>3</sub> = −13,6 eV / 9.'}
   ], () => complete(4));
 }},
 
@@ -370,8 +375,8 @@ const STEPS = [
     <table class="sym">
       <tr><td>f</td><td>częstotliwość [Hz]</td></tr>
       <tr><td>λ</td><td>długość fali [m]</td></tr>
-      <tr><td>c</td><td>prędkość światła = 3·10⁸ m/s</td></tr>
-      <tr><td>1 eV</td><td>= 1,6·10⁻¹⁹ J (zamiana jednostek!)</td></tr>
+      <tr><td>c</td><td>prędkość światła = 3·10<sup>8</sup> m/s</td></tr>
+      <tr><td>1 eV</td><td>= 1,6·10<sup>−19</sup> J (zamiana jednostek!)</td></tr>
     </table>
     <p>Przekształcamy: <b>λ = h · c / E<sub>f</sub></b></p>
     <div class="task"><h3>✏️ Elektron spada z n = 3 na n = 2. Jaka jest długość fali fotonu?</h3><div id="g"></div></div>
@@ -380,10 +385,10 @@ const STEPS = [
     <div class="done-banner">✓ Krok zrobiony! To najtrudniejszy typ zadania — dałaś radę.</div>
   </div>`;
   guided(m.querySelector('#g'), [
-    {q:'E<sub>f</sub> = E<sub>p</sub> − E<sub>k</sub> = E₃ − E₂ = (−1,51) − (−3,40) = ?', target:1.89, tol:0.01, unit:'eV', hint:'Minus razy minus daje plus: −1,51 + 3,40'},
-    {q:'Zamień na dżule: 1,89 · 1,6 = ?', target:3.02, tol:0.01, unit:'· 10⁻¹⁹ J', hint:'1,89 × 1,6'},
-    {q:'Policz licznik h · c = 6,63 · 3 = ?', target:19.89, tol:0.01, unit:'· 10⁻²⁶ (bo 10⁻³⁴ · 10⁸ = 10⁻²⁶)', hint:'6,63 × 3'},
-    {q:'λ = 19,89·10⁻²⁶ / 3,02·10⁻¹⁹. Najpierw liczby: 19,89 / 3,02 = ?', target:6.59, tol:0.02, unit:'· 10⁻⁷ m', hint:'Potęgi: 10⁻²⁶ : 10⁻¹⁹ = 10⁻⁷. Liczby: 19,89 : 3,02', answer:'λ ≈ 6,6·10⁻⁷ m = 660 nm'}
+    {q:'E<sub>f</sub> = E<sub>p</sub> − E<sub>k</sub> = E<sub>3</sub> − E<sub>2</sub> = (−1,51) − (−3,40) = ?', target:1.89, tol:0.01, unit:'eV', hint:'Minus razy minus daje plus: −1,51 + 3,40'},
+    {q:'Zamień na dżule: 1,89 · 1,6 = ?', target:3.02, tol:0.01, unit:'· 10<sup>−19</sup> J', hint:'1,89 × 1,6'},
+    {q:'Policz licznik h · c = 6,63 · 3 = ?', target:19.89, tol:0.01, unit:'· 10<sup>−26</sup> (bo 10<sup>−34</sup> · 10<sup>8</sup> = 10<sup>−26</sup>)', hint:'6,63 × 3'},
+    {q:'λ = 19,89·10<sup>−26</sup> / 3,02·10<sup>−19</sup>. Najpierw liczby: 19,89 / 3,02 = ?', target:6.59, tol:0.02, unit:'· 10<sup>−7</sup> m', hint:'Potęgi: 10<sup>−26</sup> : 10<sup>−19</sup> = 10<sup>−7</sup>. Liczby: 19,89 : 3,02', answer:'λ ≈ 6,6·10<sup>−7</sup> m = 660 nm'}
   ], () => complete(6));
 }},
 
@@ -392,17 +397,17 @@ const STEPS = [
     <h2>7. Zadanie z tablicy: prędkość elektronu</h2>
     <div class="meta">ok. 4 min</div>
     <div class="goal">🎯 <b>Cel:</b> połączyć postulat II z promieniem.</div>
-    <p>Dane z tablicy: <b>n = 3</b>, r₃ = 47,7·10⁻¹¹ m, m = 9,11·10⁻³¹ kg. Szukamy <b>v₃</b>.</p>
+    <p>Dane z tablicy: <b>n = 3</b>, r<sub>3</sub> = 47,7·10<sup>−11</sup> m, m = 9,11·10<sup>−31</sup> kg. Szukamy <b>v<sub>3</sub></b>.</p>
     <p>Bierzemy postulat II i wyciągamy v:</p>
     <div class="formula">m v r = <span class="frac"><span>n h</span><span>2π</span></span> &nbsp;⟹&nbsp; v = <span class="frac"><span>n · h</span><span>2π · m · r</span></span></div>
-    <div class="task"><h3>✏️ Policz v₃ krok po kroku</h3><div id="g"></div></div>
+    <div class="task"><h3>✏️ Policz v<sub>3</sub> krok po kroku</h3><div id="g"></div></div>
     <div class="done-banner">✓ Krok zrobiony! Elektron leci ok. 730 km na sekundę 🚀</div>
   </div>`;
   guided(m.querySelector('#g'), [
-    {q:'Licznik: n · h = 3 · 6,63 = ?', target:19.89, tol:0.01, unit:'· 10⁻³⁴', hint:'3 × 6,63'},
-    {q:'Mianownik, część 1: 2π · m = 6,28 · 9,11 = ?', target:57.21, tol:0.01, unit:'· 10⁻³¹', hint:'6,28 × 9,11'},
-    {q:'Mianownik, część 2: 57,21 · 47,7 = ? (wynik zaokrąglij do całości)', target:2729, tol:0.01, unit:'· 10⁻⁴² (bo 10⁻³¹ · 10⁻¹¹)', hint:'57,21 × 47,7'},
-    {q:'v = 19,89·10⁻³⁴ / 2729·10⁻⁴². Liczby: 19,89 / 2729 = ? (np. 0,0073)', target:0.00729, tol:0.03, unit:'· 10⁸ m/s', hint:'Potęgi: 10⁻³⁴ : 10⁻⁴² = 10⁸', answer:'v₃ ≈ 0,0073·10⁸ = 7,3·10⁵ m/s'}
+    {q:'Licznik: n · h = 3 · 6,63 = ?', target:19.89, tol:0.01, unit:'· 10<sup>−34</sup>', hint:'3 × 6,63'},
+    {q:'Mianownik, część 1: 2π · m = 6,28 · 9,11 = ?', target:57.21, tol:0.01, unit:'· 10<sup>−31</sup>', hint:'6,28 × 9,11'},
+    {q:'Mianownik, część 2: 57,21 · 47,7 = ? (wynik zaokrąglij do całości)', target:2729, tol:0.01, unit:'· 10<sup>−42</sup> (bo 10<sup>−31</sup> · 10<sup>−11</sup>)', hint:'57,21 × 47,7'},
+    {q:'v = 19,89·10<sup>−34</sup> / 2729·10<sup>−42</sup>. Liczby: 19,89 / 2729 = ? (np. 0,0073)', target:0.00729, tol:0.03, unit:'· 10<sup>8</sup> m/s', hint:'Potęgi: 10<sup>−34</sup> : 10<sup>−42</sup> = 10<sup>8</sup>', answer:'v<sub>3</sub> ≈ 0,0073·10<sup>8</sup> = 7,3·10<sup>5</sup> m/s'}
   ], () => complete(7));
 }},
 
@@ -417,7 +422,7 @@ const STEPS = [
   const t = m.querySelector('#t'); let pts = 0;
   const add = () => { pts++; m.querySelector('#score').textContent = `Wynik: ${pts} / 6`; if (pts===6) complete(8); };
   mc(t, {q:'1. Jak zmienia się promień orbity, gdy n rośnie z 1 do 2?',
-    opts:['Rośnie 2 razy','Rośnie 4 razy','Maleje 4 razy'], right:1, explain:'r = r₁·n², a 2² = 4.', onOk:add});
+    opts:['Rośnie 2 razy','Rośnie 4 razy','Maleje 4 razy'], right:1, explain:'r = r<sub>1</sub>·n<sup>2</sup>, a 2<sup>2</sup> = 4.', onOk:add});
   mc(t, {q:'2. Energia elektronu na n = 4 wynosi:',
     opts:['−3,4 eV','−0,85 eV','−54,4 eV'], right:1, explain:'−13,6 / 16 = −0,85 eV.', onOk:add});
   mc(t, {q:'3. W postulacie IV: E<sub>f</sub> = E<sub>p</sub> − E<sub>k</sub>. Co oznacza E<sub>p</sub>?',
@@ -427,9 +432,9 @@ const STEPS = [
   const b5 = el(`<div class="sub"><div>5. Ile wynosi energia fotonu (w eV) przy przeskoku z n = 2 na n = 1?</div>
     <div class="row"><input class="num" inputmode="decimal"> eV <button class="btn small check">Sprawdź</button></div><div class="fb"></div></div>`);
   t.appendChild(b5);
-  numQ(b5, {target:10.2, tol:0.01, hint:'E₂ − E₁ = (−3,4) − (−13,6)', onOk:add});
+  numQ(b5, {target:10.2, tol:0.01, hint:'E<sub>2</sub> − E<sub>1</sub> = (−3,4) − (−13,6)', onOk:add});
   mc(t, {q:'6. Który wzór to postulat II Bohra?',
-    opts:['E = h·f','m·v·r = n·h / 2π','r = r₁·n²'], right:1, explain:'Postulat II: kwantowanie momentu pędu.', onOk:add});
+    opts:['E = h·f','m·v·r = n·h / 2π','r = r<sub>1</sub>·n<sup>2</sup>'], right:1, explain:'Postulat II: kwantowanie momentu pędu.', onOk:add});
 }},
 
 /* 9 */ {title:'Ściąga', render(m){
@@ -437,22 +442,22 @@ const STEPS = [
     <h2>9. Ściąga — wszystko na jednej stronie</h2>
     <div class="meta">Możesz ją wydrukować i powtórzyć przed sprawdzianem.</div>
     <table class="sym cheat">
-      <tr><td>L = m v r</td><td>moment pędu</td></tr>
-      <tr><td>m v r = nh/2π</td><td><b>postulat II</b> – moment pędu tylko „w porcjach”</td></tr>
-      <tr><td>rₙ = r₁ · n²</td><td>promień orbity, r₁ = 5,3·10⁻¹¹ m</td></tr>
-      <tr><td>Eₙ = E₁ / n²</td><td>energia na orbicie, E₁ = −13,6 eV</td></tr>
-      <tr><td>E_f = E_p − E_k</td><td><b>postulat IV</b> – p = początkowa, k = końcowa</td></tr>
-      <tr><td>E_f = h·f = hc/λ</td><td>energia fotonu</td></tr>
-      <tr><td>v = nh/(2π m r)</td><td>prędkość elektronu (z postulatu II)</td></tr>
+      <tr><td>L = m · v · r</td><td>moment pędu</td></tr>
+      <tr><td>m · v · r = <span class="frac"><span>n · h</span><span>2π</span></span></td><td><b>postulat II</b> – moment pędu tylko „w porcjach”</td></tr>
+      <tr><td>r<sub>n</sub> = r<sub>1</sub> · n<sup>2</sup></td><td>promień orbity, r<sub>1</sub> = 5,3·10<sup>−11</sup> m</td></tr>
+      <tr><td>E<sub>n</sub> = <span class="frac"><span>E<sub>1</sub></span><span>n<sup>2</sup></span></span></td><td>energia na orbicie, E<sub>1</sub> = −13,6 eV</td></tr>
+      <tr><td>E<sub>f</sub> = E<sub>p</sub> − E<sub>k</sub></td><td><b>postulat IV</b> – p = początkowa, k = końcowa</td></tr>
+      <tr><td>E<sub>f</sub> = h · f = <span class="frac"><span>h · c</span><span>λ</span></span></td><td>energia fotonu</td></tr>
+      <tr><td>v = <span class="frac"><span>n · h</span><span>2π · m · r</span></span></td><td>prędkość elektronu (z postulatu II)</td></tr>
     </table>
     <p><b>Emisja</b> ⬇️ elektron spada → foton wylatuje.<br><b>Absorpcja</b> ⬆️ elektron wskakuje wyżej → foton pochłonięty.</p>
     <table class="sym">
-      <tr><td>h</td><td>6,63·10⁻³⁴ J·s</td></tr>
-      <tr><td>c</td><td>3·10⁸ m/s</td></tr>
-      <tr><td>m</td><td>9,11·10⁻³¹ kg (elektron)</td></tr>
-      <tr><td>1 eV</td><td>1,6·10⁻¹⁹ J</td></tr>
+      <tr><td>h</td><td>6,63·10<sup>−34</sup> J·s</td></tr>
+      <tr><td>c</td><td>3·10<sup>8</sup> m/s</td></tr>
+      <tr><td>m</td><td>9,11·10<sup>−31</sup> kg (elektron)</td></tr>
+      <tr><td>1 eV</td><td>1,6·10<sup>−19</sup> J</td></tr>
     </table>
-    <p><b>Energie:</b> E₁ = −13,6 · E₂ = −3,4 · E₃ = −1,51 · E₄ = −0,85 eV</p>
+    <p><b>Energie:</b> E<sub>1</sub> = −13,6 · E<sub>2</sub> = −3,4 · E<sub>3</sub> = −1,51 · E<sub>4</sub> = −0,85 eV</p>
     <div class="center noprint" style="margin-top:14px">
       <button class="btn" onclick="window.print()">🖨️ Drukuj ściągę</button>
       <button class="btn ghost" onclick="resetAll()">Zacznij od nowa</button>
