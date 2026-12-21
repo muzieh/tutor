@@ -27,3 +27,4 @@ configMapGenerator:
     files:
       - site/index.html
       - site/fizyka-jadrowa.html
+      - site/powtorka.html
