@@ -1,0 +1,1363 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Światło na granicy ośrodków</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<style>
+/* Layout: optyczna ława na papierze milimetrowym — slajdy w jednej kolumnie, symulacja po prawej, nawigacja przyklejona na dole */
+:root{
+  --bg:#e8eef1; --grid:rgba(24,58,80,.07); --bar:rgba(232,238,241,.88);
+  --surface:#fbfcfd; --surface-2:#eef3f6; --line:#cbd6de;
+  --ink:#122029; --muted:#53687a;
+  --beam:#e23f27; --on-beam:#ffffff;
+  --glass:#0e8a9d; --mirror:#7a8a97;
+  --good:#15845a; --good-bg:rgba(21,132,90,.12);
+  --bad:#b4234a; --bad-bg:rgba(180,35,74,.10);
+  --warn-bg:rgba(226,63,39,.08);
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --f-math:"STIX Two Text", "Cambria Math", Georgia, serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1117; --grid:rgba(140,190,220,.055); --bar:rgba(10,17,23,.88);
+    --surface:#111b23; --surface-2:#17232d;
+    --line:#263643; --ink:#e3ebf0; --muted:#8fa3b3;
+    --beam:#ff6a4e; --on-beam:#1b0904;
+    --glass:#4cc3d6; --mirror:#9fb1be;
+    --good:#3ccf8e; --good-bg:rgba(60,207,142,.14);
+    --bad:#ff6d8c; --bad-bg:rgba(255,109,140,.13);
+    --warn-bg:rgba(255,106,78,.10);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1117; --grid:rgba(140,190,220,.055); --bar:rgba(10,17,23,.88);
+  --surface:#111b23; --surface-2:#17232d;
+  --line:#263643; --ink:#e3ebf0; --muted:#8fa3b3;
+  --beam:#ff6a4e; --on-beam:#1b0904;
+  --glass:#4cc3d6; --mirror:#9fb1be;
+  --good:#3ccf8e; --good-bg:rgba(60,207,142,.14);
+  --bad:#ff6d8c; --bad-bg:rgba(255,109,140,.13);
+  --warn-bg:rgba(255,106,78,.10);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+  color:var(--ink); font-family:var(--f-body); font-size:17px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bar)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.08;letter-spacing:-.015em}
+h1{font-size:clamp(2.5rem,7vw,5rem);font-weight:800}
+h2{font-size:clamp(1.9rem,4.4vw,3rem);font-weight:750}
+h3{font-size:1.2rem;font-weight:700;letter-spacing:-.005em}
+p{margin:0}
+.math{font-family:var(--f-math);font-style:italic;font-weight:500}
+.mono{font-family:var(--f-mono)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--glass);outline-offset:2px;border-radius:6px}
+
+/* top bar */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bar);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px}
+.topbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:750;white-space:nowrap}
+.brand-dot{width:12px;height:12px;border-radius:50%;background:var(--beam);box-shadow:0 0 0 4px color-mix(in srgb,var(--beam) 22%,transparent),0 0 16px var(--beam)}
+.sec-name{color:var(--muted);font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.counter{font-family:var(--f-mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover{border-color:var(--glass)}
+.icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* stage */
+.stage{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 130px}
+.slide{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+.slide.enter{animation:slideIn .45s cubic-bezier(.2,.7,.2,1)}
+.slide.enter.back{animation-name:slideInBack}
+@keyframes slideIn{from{opacity:.0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes slideInBack{from{opacity:.0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--glass);font-weight:600;display:flex;gap:10px;align-items:center}
+.eyebrow b{color:var(--beam);font-weight:600}
+.head{display:flex;flex-direction:column;gap:12px;max-width:62ch}
+.lead{font-size:1.15rem;color:var(--muted);max-width:60ch}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px;align-items:start}
+.grid2 > *{min-width:0}
+.stack{display:flex;flex-direction:column;gap:16px}
+@media (max-width:880px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card.soft{background:var(--surface-2);border-color:transparent}
+.callout{background:var(--warn-bg);border-radius:var(--r);padding:16px 18px;display:flex;gap:12px;align-items:flex-start}
+.callout .ic{flex:none;width:26px;height:26px;border-radius:50%;background:var(--beam);color:var(--on-beam);display:grid;place-items:center;font-weight:700;font-family:var(--f-display)}
+ul.clean{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
+ul.clean li::marker{color:var(--beam)}
+
+/* formula */
+.formula{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.formula .eq{font-family:var(--f-math);font-style:italic;font-weight:500;font-size:clamp(1.7rem,4.6vw,2.7rem);line-height:1.2}
+.formula .cap{color:var(--muted);font-size:.92rem}
+.eq sub{font-size:.55em;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1}
+.frac > span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 18px;font-weight:600;cursor:pointer;transition:transform .12s, border-color .15s, background .15s}
+.btn:hover{border-color:var(--glass)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--beam);border-color:var(--beam);color:var(--on-beam)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* sims */
+.sim{display:flex;flex-direction:column;gap:14px}
+.sim canvas{width:100%;max-width:100%;aspect-ratio:4/3;display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);touch-action:pan-y;cursor:grab}
+.sim canvas:active{cursor:grabbing}
+.ctrl{display:grid;gap:6px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.92rem;color:var(--muted);font-weight:600}
+.ctrl output{font-family:var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--beam);height:28px}
+.selects{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.selects label{display:grid;gap:4px;font-size:.85rem;color:var(--muted);font-weight:600}
+select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface-2);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.stat .k{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:var(--f-mono)}
+.stat .v{font-family:var(--f-mono);font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.eqline{font-family:var(--f-math);font-style:italic;font-size:1.15rem;background:var(--surface-2);border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:nowrap}
+.hint-drag{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+.hint-drag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--beam);box-shadow:0 0 10px var(--beam)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-weight:700;font-size:.9rem}
+.pill.ok{background:var(--good-bg);color:var(--good)}
+.pill.tir{background:var(--warn-bg);color:var(--beam)}
+.pill.crit{background:var(--surface-2);color:var(--glass)}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 14px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:center;padding-top:10px}
+.hero > *{min-width:0}
+.hero h1 .glow{color:var(--beam);text-shadow:0 0 28px color-mix(in srgb,var(--beam) 45%,transparent)}
+.hero-sim{position:relative}
+.hero-sim canvas{cursor:default}
+.hero-tag{position:absolute;right:12px;bottom:12px;background:var(--bar);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-family:var(--f-mono);font-size:.82rem;font-variant-numeric:tabular-nums}
+@media (max-width:880px){.hero{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem;color:var(--muted);background:var(--surface)}
+
+/* plan */
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.plan button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;display:grid;gap:6px;transition:border-color .15s, transform .15s}
+.plan button:hover{border-color:var(--beam);transform:translateY(-2px)}
+.plan .num{font-family:var(--f-mono);font-size:.8rem;color:var(--beam);font-weight:600}
+.plan .t{font-family:var(--f-display);font-weight:700;font-size:1.12rem}
+.plan .d{color:var(--muted);font-size:.9rem}
+.plan .kind{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--glass)}
+
+/* table */
+.tbl-wrap{overflow-x:auto}
+table.n{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.n th{text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:var(--f-mono);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.n td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.n tr{cursor:pointer}
+table.n tbody tr:hover td{background:var(--surface-2)}
+table.n tr.sel td{background:var(--surface-2)}
+table.n td.num{font-family:var(--f-mono)}
+.vbar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;min-width:80px}
+.vbar i{display:block;height:100%;background:var(--glass);border-radius:4px;transition:width .4s}
+
+/* sky */
+.sky{position:relative;border-radius:var(--r);aspect-ratio:16/9;max-width:100%;overflow:hidden;border:1px solid var(--line)}
+.sky .sun{position:absolute;width:44px;height:44px;border-radius:50%;left:62%;transform:translate(-50%,-50%);transition:top .2s, background .2s, box-shadow .2s}
+.sky .ground{position:absolute;left:0;right:0;bottom:0;height:16%;background:#1b2a22}
+.sky .cap{position:absolute;left:14px;top:12px;right:14px;color:#fff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.5);font-size:.95rem}
+
+/* quiz */
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:18px;max-width:820px;width:100%}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.qprog{display:flex;gap:5px;flex:1;min-width:140px;max-width:340px}
+.qprog i{flex:1;height:6px;border-radius:3px;background:var(--surface-2)}
+.qprog i.ok{background:var(--good)}
+.qprog i.no{background:var(--bad)}
+.qprog i.now{background:var(--glass)}
+.qmeta{font-family:var(--f-mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.qtext{font-family:var(--f-display);font-weight:650;font-size:clamp(1.2rem,2.6vw,1.55rem);line-height:1.25;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opts.tf{grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 14px;cursor:pointer;font-size:1.02rem;transition:border-color .15s, background .15s, transform .1s}
+.opt:hover:not(:disabled){border-color:var(--glass);transform:translateX(2px)}
+.opt .L{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-mono);font-weight:600;font-size:.85rem}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--good);background:var(--good-bg)}
+.opt.correct .L{background:var(--good);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .L{background:var(--bad);color:var(--surface)}
+.opts.tf .opt{justify-content:center;font-weight:700;font-size:1.1rem;padding:16px}
+.fb{border-radius:12px;padding:14px 16px;display:grid;gap:4px}
+.fb.ok{background:var(--good-bg)}
+.fb.no{background:var(--bad-bg)}
+.fb strong{font-family:var(--f-display)}
+.fb.ok strong{color:var(--good)}
+.fb.no strong{color:var(--bad)}
+.qfoot{display:flex;justify-content:flex-end}
+.result{display:grid;gap:14px;justify-items:start}
+.big-score{font-family:var(--f-display);font-weight:800;font-size:clamp(3rem,10vw,5.5rem);line-height:1;font-variant-numeric:tabular-nums}
+.big-score span{color:var(--muted);font-size:.45em}
+.fig{width:100%;max-width:420px;height:auto;display:block;background:var(--surface-2);border-radius:12px}
+.fig .med{fill:var(--glass)}
+.fig .iface{stroke:var(--ink);stroke-width:1.5;opacity:.6}
+.fig .normal{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 4}
+.fig .inc{stroke:var(--beam);stroke-width:3.2;stroke-linecap:round}
+.fig .arrow{fill:var(--beam)}
+.fig .cand{stroke:var(--muted);stroke-width:2.6;stroke-dasharray:7 5;stroke-linecap:round}
+.fig.revealed .cand.ok{stroke:var(--good);stroke-dasharray:none;stroke-width:3.4}
+.fig text{fill:var(--muted);font-family:var(--f-body);font-size:12px}
+.fig text.lab{fill:var(--ink);font-family:var(--f-mono);font-weight:600;font-size:15px}
+.fig.revealed text.lab.ok{fill:var(--good)}
+
+/* tasks */
+.tasks{display:grid;gap:14px}
+.task{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px}
+.task-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.lvl{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.lvl.l3{color:var(--beam)}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ans input{width:140px;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--surface);font-family:var(--f-mono)}
+.ans input.ok{border-color:var(--good)}
+.ans input.no{border-color:var(--bad)}
+.ans .unit{font-family:var(--f-mono);color:var(--muted)}
+.tmsg{font-weight:600;font-size:.95rem}
+.tmsg.ok{color:var(--good)}
+.tmsg.no{color:var(--bad)}
+.steps{background:var(--surface-2);border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.steps .math{font-size:1.08rem}
+.linkish{background:none;border:0;padding:4px 2px;color:var(--glass);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.calc{display:grid;gap:10px}
+.calc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--f-math);font-style:italic;font-size:1.15rem}
+.calc-row input{width:92px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--surface);font-family:var(--f-mono);font-style:normal;font-size:1rem}
+.calc-row output{font-family:var(--f-mono);font-style:normal;font-weight:600}
+.sticky-side{position:sticky;top:84px}
+@media (max-width:880px){.sticky-side{position:static}}
+
+/* summary */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.fgrid .formula .eq{font-size:clamp(1.4rem,3vw,1.9rem)}
+.scores{display:grid;gap:12px}
+.score-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.score-row .bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.score-row .bar i{display:block;height:100%;background:var(--good);border-radius:5px;transition:width .5s}
+.score-row .s{font-family:var(--f-mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+
+/* nav */
+.navbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.nav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.dots{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-width:0}
+.dots button{width:11px;height:11px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer;transition:width .25s, background .2s}
+.dots button.quizdot{border-radius:3px}
+.dots button[aria-current="true"]{width:30px;border-radius:6px;background:var(--beam)}
+.dots button.done{background:var(--good)}
+.navbtn{min-width:120px;justify-content:center}
+.kbd-hint{font-size:.8rem;color:var(--muted)}
+@media (max-width:620px){
+  .dots{display:none}
+  .nav-in{justify-content:space-between}
+  .navbtn{min-width:0;flex:1}
+  .sec-name{display:none}
+  .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .opts.tf{grid-template-columns:1fr 1fr}
+  .stage{padding-block:20px 120px}
+}
+@media (prefers-reduced-motion: reduce){
+  .slide.enter{animation:none}
+  *{transition:none!important}
+}
+</style>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="brand-dot" aria-hidden="true"></span>Optyka · 2 LO</div>
+    <div class="sec-name" id="secName">Start</div>
+    <div class="counter" id="counter">1 / 12</div>
+    <button class="icon-btn" id="fsBtn" type="button" title="Pełny ekran (tryb tablicy)" aria-label="Pełny ekran">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+
+<!-- 1 START -->
+<section class="slide" id="start" data-title="Start">
+  <div class="hero">
+    <div class="stack" style="gap:20px">
+      <div class="eyebrow">Fizyka · klasa 2 liceum · optyka geometryczna</div>
+      <h1>Światło na <span class="glow">granicy</span> ośrodków</h1>
+      <p class="lead">Odbicie, rozproszenie, załamanie i całkowite wewnętrzne odbicie. Każde zjawisko sprawdzisz w symulacji, utrwalisz w quizie i przećwiczysz w zadaniach z prawem Snelliusa.</p>
+      <div class="row">
+        <button class="btn primary" type="button" data-go="plan">Zaczynamy →</button>
+        <button class="btn" type="button" data-go="zadania">Od razu do zadań</button>
+      </div>
+      <div class="chips" aria-label="Zawartość">
+        <span class="chip">4 symulacje</span><span class="chip">3 quizy · 18 pytań</span><span class="chip">5 zadań z rozwiązaniami</span>
+      </div>
+    </div>
+    <div class="sim hero-sim">
+      <canvas id="heroCanvas" aria-label="Animacja: promień lasera przechodzi z powietrza do szkła, częściowo się odbija i załamuje"></canvas>
+      <div class="hero-tag" id="heroTag">α = 40° · β = 25°</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 PLAN -->
+<section class="slide" id="plan" data-title="Plan lekcji" hidden>
+  <div class="head">
+    <div class="eyebrow">Plan lekcji</div>
+    <h2>Cztery zjawiska, jedna zasada: liczy się normalna</h2>
+    <p class="lead">Wszystkie kąty w optyce mierzymy od normalnej, czyli prostej prostopadłej do powierzchni w punkcie padania. Zapamiętaj to już teraz, a połowa zadań rozwiąże się sama.</p>
+  </div>
+  <div class="plan">
+    <button type="button" data-go="odbicie"><span class="num">01</span><span class="t">Odbicie</span><span class="d">Prawo odbicia i lustro płaskie</span><span class="kind">symulacja</span></button>
+    <button type="button" data-go="rozproszenie"><span class="num">02</span><span class="t">Rozproszenie</span><span class="d">Odbicie rozproszone i kolor nieba</span><span class="kind">symulacja</span></button>
+    <button type="button" data-go="quiz-1"><span class="num">03</span><span class="t">Quiz: odbicie</span><span class="d">5 pytań z wyjaśnieniami</span><span class="kind">quiz</span></button>
+    <button type="button" data-go="zalamanie"><span class="num">04</span><span class="t">Załamanie</span><span class="d">Współczynnik załamania i prędkość światła</span><span class="kind">tabela</span></button>
+    <button type="button" data-go="snellius"><span class="num">05</span><span class="t">Prawo Snelliusa</span><span class="d">Wzór i laboratorium promienia</span><span class="kind">symulacja</span></button>
+    <button type="button" data-go="calkowite"><span class="num">06</span><span class="t">Całkowite odbicie</span><span class="d">Kąt graniczny i światłowody</span><span class="kind">symulacja</span></button>
+    <button type="button" data-go="quiz-2"><span class="num">07</span><span class="t">Quiz: którędy promień?</span><span class="d">Przewiduj bieg promienia</span><span class="kind">quiz</span></button>
+    <button type="button" data-go="zadania"><span class="num">08</span><span class="t">Zadania</span><span class="d">5 zadań, podpowiedzi, rozwiązania</span><span class="kind">ćwiczenia</span></button>
+    <button type="button" data-go="quiz-koncowy"><span class="num">09</span><span class="t">Prawda czy fałsz</span><span class="d">Szybki test na koniec</span><span class="kind">quiz</span></button>
+  </div>
+  <div class="card soft row" style="gap:18px">
+    <strong>Jak korzystać:</strong>
+    <span class="kbd-hint">strzałki ← → na klawiaturze</span>
+    <span class="kbd-hint">przesunięcie palcem na telefonie</span>
+    <span class="kbd-hint">przeciągnij promień na symulacji</span>
+    <span class="kbd-hint">przycisk w rogu włącza pełny ekran</span>
+  </div>
+</section>
+
+<!-- 3 ODBICIE -->
+<section class="slide" id="odbicie" data-title="Odbicie światła" hidden>
+  <div class="grid2">
+    <div class="stack">
+      <div class="eyebrow"><b>01</b> Odbicie światła</div>
+      <h2>Kąt padania równa się kątowi odbicia</h2>
+      <div class="formula">
+        <div class="eq">α = α′</div>
+        <div class="cap">prawo odbicia</div>
+      </div>
+      <ul class="clean">
+        <li>Promień padający, promień odbity i normalna leżą w <strong>jednej płaszczyźnie</strong>.</li>
+        <li>Promień odbity leży po drugiej stronie normalnej niż promień padający.</li>
+        <li>Prawo działa dla każdej powierzchni odbijającej, także dla tafli wody czy szyby.</li>
+      </ul>
+      <div class="callout"><span class="ic">!</span><p><strong>Typowy błąd:</strong> kąt mierzony od powierzchni lustra. Jeśli promień tworzy z lustrem 30°, to kąt padania wynosi 90° − 30° = <strong>60°</strong>.</p></div>
+    </div>
+    <div class="sim" id="simMirror">
+      <canvas aria-label="Symulacja odbicia od lustra płaskiego"></canvas>
+      <div class="hint-drag">Przeciągnij palcem lub myszą po górnej części, aby zmienić kąt</div>
+      <div class="ctrl">
+        <label for="mirAlpha">Kąt padania α <output data-o="alpha">40°</output></label>
+        <input type="range" id="mirAlpha" min="0" max="89" value="40" data-alpha>
+      </div>
+      <div class="readouts">
+        <div class="stat"><span class="k">α</span><span class="v" data-o="a">40°</span></div>
+        <div class="stat"><span class="k">α′</span><span class="v" data-o="b">40°</span></div>
+        <div class="stat"><span class="k">między promieniami</span><span class="v" data-o="sum">80°</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 ROZPROSZENIE -->
+<section class="slide" id="rozproszenie" data-title="Rozproszenie światła" hidden>
+  <div class="head">
+    <div class="eyebrow"><b>02</b> Rozproszenie światła</div>
+    <h2>Gładko czy chropowato? To zmienia wszystko</h2>
+    <p class="lead">Prawo odbicia obowiązuje zawsze, ale na chropowatej powierzchni każdy fragment ma inaczej ustawioną normalną. Równoległe promienie rozbiegają się wtedy w różne strony.</p>
+  </div>
+  <div class="grid2">
+    <div class="sim" id="simDiffuse">
+      <div class="row" style="justify-content:space-between">
+        <div class="seg" role="group" aria-label="Rodzaj powierzchni">
+          <button type="button" aria-pressed="true" data-surf="smooth">Gładka (lustro)</button>
+          <button type="button" aria-pressed="false" data-surf="rough">Chropowata (papier)</button>
+        </div>
+      </div>
+      <canvas aria-label="Porównanie odbicia zwierciadlanego i rozproszonego"></canvas>
+      <p id="diffCap" class="card soft"><strong>Odbicie zwierciadlane.</strong> Wiązka równoległa po odbiciu nadal jest równoległa. Widzisz w lustrze obraz, ale tylko z jednego kierunku.</p>
+    </div>
+    <div class="stack">
+      <div class="card stack">
+        <h3>Rozpraszanie na cząsteczkach powietrza</h3>
+        <p>Cząsteczki azotu i tlenu rozpraszają światło niebieskie znacznie silniej niż czerwone. Natężenie rozpraszania rośnie jak <span class="math">1/λ⁴</span>, więc fiolet i niebieski rozpraszają się kilka razy mocniej niż czerwień.</p>
+        <div class="sky" id="sky">
+          <div class="sun" id="sun"></div>
+          <div class="ground"></div>
+          <div class="cap" id="skyCap">Słońce wysoko: niebieskie światło rozproszone na całym niebie.</div>
+        </div>
+        <div class="ctrl">
+          <label for="sunH">Wysokość Słońca nad horyzontem <output id="sunOut">60°</output></label>
+          <input type="range" id="sunH" min="1" max="80" value="60">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 QUIZ 1 -->
+<section class="slide" id="quiz-1" data-title="Quiz: odbicie i rozproszenie" data-quizslide hidden>
+  <div class="head">
+    <div class="eyebrow"><b>03</b> Quiz · odbicie i rozproszenie</div>
+    <h2>Sprawdź, czy normalna jest już Twoim przyjacielem</h2>
+  </div>
+  <div class="quiz" data-quiz="q1"></div>
+</section>
+
+<!-- 6 ZALAMANIE -->
+<section class="slide" id="zalamanie" data-title="Załamanie światła" hidden>
+  <div class="grid2">
+    <div class="stack">
+      <div class="eyebrow"><b>04</b> Załamanie światła</div>
+      <h2>Światło zmienia kierunek, bo zmienia prędkość</h2>
+      <div class="formula">
+        <div class="eq">n = <span class="frac"><span>c</span><span>v</span></span></div>
+        <div class="cap">bezwzględny współczynnik załamania: c ≈ 300 000 km/s, v — prędkość w ośrodku</div>
+      </div>
+      <div class="card stack">
+        <h3>Wyobraź sobie wózek</h3>
+        <p>Wózek wjeżdża ukośnie z asfaltu na piasek. Koło, które pierwsze trafi na piasek, zwalnia wcześniej, więc wózek skręca. Ze światłem jest tak samo: front fali zwalnia nierówno i promień zmienia kierunek.</p>
+      </div>
+      <div class="row" style="gap:12px;align-items:stretch">
+        <div class="card soft" style="flex:1;min-width:200px"><strong>Do ośrodka gęstszego</strong> (większe <span class="math">n</span>): promień <strong>zbliża się</strong> do normalnej, <span class="math">β &lt; α</span>.</div>
+        <div class="card soft" style="flex:1;min-width:200px"><strong>Do ośrodka rzadszego</strong> (mniejsze <span class="math">n</span>): promień <strong>oddala się</strong> od normalnej, <span class="math">β &gt; α</span>.</div>
+      </div>
+    </div>
+    <div class="card stack">
+      <h3>Jak szybko biegnie światło?</h3>
+      <p class="kbd-hint">Kliknij wiersz, żeby zobaczyć, o ile światło zwalnia.</p>
+      <div class="tbl-wrap">
+        <table class="n" id="nTable">
+          <thead><tr><th>Ośrodek</th><th>n</th><th>v [km/s]</th><th style="width:34%">v / c</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="card soft" id="nInfo"><strong>Woda:</strong> światło biegnie z prędkością około 225 600 km/s, czyli o 25% wolniej niż w próżni.</p>
+      <p class="kbd-hint">Przy załamaniu zmienia się prędkość i długość fali. Częstotliwość, a więc barwa, pozostaje ta sama.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 SNELLIUS -->
+<section class="slide" id="snellius" data-title="Prawo Snelliusa" hidden>
+  <div class="grid2">
+    <div class="stack">
+      <div class="eyebrow"><b>05</b> Prawo Snelliusa</div>
+      <h2>Jeden wzór opisuje każde załamanie</h2>
+      <div class="formula">
+        <div class="eq">n<sub>1</sub> · sin α = n<sub>2</sub> · sin β</div>
+        <div class="cap">α — kąt padania, β — kąt załamania, n₁ i n₂ — współczynniki załamania ośrodków</div>
+      </div>
+      <div class="formula">
+        <div class="eq" style="font-size:clamp(1.4rem,3.6vw,2rem)"><span class="frac"><span>sin α</span><span>sin β</span></span> = <span class="frac"><span>n<sub>2</sub></span><span>n<sub>1</sub></span></span> = <span class="frac"><span>v<sub>1</sub></span><span>v<sub>2</sub></span></span></div>
+        <div class="cap">ta sama zależność w postaci ilorazów: n₂/n₁ to współczynnik względny ośrodka 2 względem 1</div>
+      </div>
+      <ul class="clean">
+        <li>Promień prostopadły do granicy (α = 0°) przechodzi bez zmiany kierunku.</li>
+        <li>Część światła zawsze się odbija. Symulacja pokazuje, jaka (wzory Fresnela).</li>
+        <li>Na kalkulatorze ustaw tryb <strong>DEG</strong>, nie RAD.</li>
+      </ul>
+    </div>
+    <div class="sim" id="simSnell">
+      <div class="selects">
+        <label>Ośrodek 1 (górny)<select data-n1></select></label>
+        <label>Ośrodek 2 (dolny)<select data-n2></select></label>
+      </div>
+      <canvas aria-label="Symulacja prawa Snelliusa"></canvas>
+      <div class="ctrl">
+        <label for="snAlpha">Kąt padania α <output data-o="alpha">40°</output></label>
+        <input type="range" id="snAlpha" min="0" max="89" value="40" data-alpha>
+      </div>
+      <div class="readouts">
+        <div class="stat"><span class="k">α</span><span class="v" data-o="a">40°</span></div>
+        <div class="stat"><span class="k">β</span><span class="v" data-o="b">28,9°</span></div>
+        <div class="stat"><span class="k">odbite</span><span class="v" data-o="R">3%</span></div>
+      </div>
+      <div class="eqline" data-o="eq"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 CALKOWITE -->
+<section class="slide" id="calkowite" data-title="Całkowite wewnętrzne odbicie" hidden>
+  <div class="grid2">
+    <div class="stack">
+      <div class="eyebrow"><b>06</b> Całkowite wewnętrzne odbicie</div>
+      <h2>Za kątem granicznym światło nie wychodzi</h2>
+      <p>Gdy światło przechodzi do ośrodka rzadszego, kąt załamania jest większy od kąta padania. Przy pewnym kącie padania <span class="math">β</span> osiąga 90°. To <strong>kąt graniczny</strong>. Powyżej niego całe światło odbija się z powrotem.</p>
+      <div class="formula">
+        <div class="eq">sin α<sub>gr</sub> = <span class="frac"><span>n<sub>2</sub></span><span>n<sub>1</sub></span></span></div>
+        <div class="cap">warunki: n₁ &gt; n₂ oraz α &gt; α<sub>gr</sub></div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="n" style="cursor:default">
+          <thead><tr><th>Z ośrodka do powietrza</th><th>n</th><th>α<sub>gr</sub></th></tr></thead>
+          <tbody>
+            <tr><td>woda</td><td class="num">1,33</td><td class="num">48,8°</td></tr>
+            <tr><td>szkło</td><td class="num">1,50</td><td class="num">41,8°</td></tr>
+            <tr><td>diament</td><td class="num">2,42</td><td class="num">24,4°</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="sim" id="simTIR">
+        <div class="selects">
+          <label>Ośrodek 1 (górny)<select data-n1></select></label>
+          <label>Ośrodek 2 (dolny)<select data-n2 disabled></select></label>
+        </div>
+        <canvas aria-label="Symulacja całkowitego wewnętrznego odbicia"></canvas>
+        <div class="row" style="justify-content:space-between">
+          <span class="pill ok" data-o="state">Załamanie</span>
+          <span class="mono kbd-hint" data-o="crit">α<sub>gr</sub> = 41,8°</span>
+        </div>
+        <div class="ctrl">
+          <label for="tirAlpha">Kąt padania α <output data-o="alpha">35°</output></label>
+          <input type="range" id="tirAlpha" min="0" max="89" value="35" data-alpha>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card stack">
+      <h3>Światłowód</h3>
+      <p>Rdzeń ma większy współczynnik załamania niż płaszcz. Światło odbija się od granicy rdzenia tysiące razy, nie tracąc energii, i niesie internet pod oceanami.</p>
+      <canvas id="fiberCanvas" style="width:100%;aspect-ratio:3/1;max-width:100%;display:block;border-radius:12px;background:var(--surface-2)" aria-label="Animacja impulsu świetlnego w światłowodzie"></canvas>
+    </div>
+    <div class="card stack">
+      <h3>Gdzie jeszcze to widać?</h3>
+      <ul class="clean">
+        <li><strong>Diament</strong> ma bardzo mały kąt graniczny (24,4°), więc światło wielokrotnie odbija się w środku i błyszczy.</li>
+        <li><strong>Pryzmaty w lornetkach i peryskopach</strong> odbijają światło lepiej niż lustra.</li>
+        <li><strong>Pod wodą</strong> patrząc ukośnie w górę widzisz srebrzystą taflę zamiast nieba.</li>
+        <li><strong>Endoskop</strong> w medycynie prowadzi obraz wiązką światłowodów.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 QUIZ 2 -->
+<section class="slide" id="quiz-2" data-title="Quiz: którędy promień?" data-quizslide hidden>
+  <div class="head">
+    <div class="eyebrow"><b>07</b> Quiz · załamanie i całkowite odbicie</div>
+    <h2>Którędy pobiegnie promień?</h2>
+    <p class="lead">Na rysunkach wybierz właściwy dalszy bieg promienia. Linie przerywane to kandydaci.</p>
+  </div>
+  <div class="quiz" data-quiz="q2"></div>
+</section>
+
+<!-- 10 ZADANIA -->
+<section class="slide" id="zadania" data-title="Zadania" hidden>
+  <div class="head">
+    <div class="eyebrow"><b>08</b> Zadania z prawem Snelliusa</div>
+    <h2>Policz sam, potem sprawdź</h2>
+    <p class="lead">Wpisz wynik i kliknij „Sprawdź”. Przecinek i kropka działają tak samo. Gdy utkniesz, skorzystaj z podpowiedzi albo odsłoń pełne rozwiązanie.</p>
+  </div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+    <div class="tasks" id="tasks"></div>
+    <div class="card calc sticky-side">
+      <h3>Kalkulator sinusów</h3>
+      <p class="kbd-hint">Kąty w stopniach.</p>
+      <div class="calc-row"><label for="cDeg">sin(</label><input id="cDeg" type="text" inputmode="decimal" value="30"><span>°) =</span><output id="cSin">0,5000</output></div>
+      <div class="calc-row"><label for="cVal">arcsin(</label><input id="cVal" type="text" inputmode="decimal" value="0,376"><span>) =</span><output id="cAsin">22,09°</output></div>
+      <div class="card soft" style="padding:12px 14px">
+        <div class="mono kbd-hint" style="margin-bottom:6px">przydatne wartości</div>
+        <div class="mono" style="font-variant-numeric:tabular-nums;font-size:.92rem;display:grid;grid-template-columns:auto auto;gap:2px 16px">
+          <span>sin 30° = 0,500</span><span>sin 45° ≈ 0,707</span>
+          <span>sin 60° ≈ 0,866</span><span>sin 90° = 1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 QUIZ FINAL -->
+<section class="slide" id="quiz-koncowy" data-title="Prawda czy fałsz" data-quizslide hidden>
+  <div class="head">
+    <div class="eyebrow"><b>09</b> Quiz końcowy</div>
+    <h2>Prawda czy fałsz?</h2>
+    <p class="lead">Siedem szybkich stwierdzeń z całej lekcji.</p>
+  </div>
+  <div class="quiz" data-quiz="qf"></div>
+</section>
+
+<!-- 12 PODSUMOWANIE -->
+<section class="slide" id="podsumowanie" data-title="Podsumowanie" hidden>
+  <div class="head">
+    <div class="eyebrow">Podsumowanie</div>
+    <h2>Cztery wzory do zeszytu</h2>
+  </div>
+  <div class="fgrid">
+    <div class="formula"><div class="eq">α = α′</div><div class="cap">prawo odbicia</div></div>
+    <div class="formula"><div class="eq">n = <span class="frac"><span>c</span><span>v</span></span></div><div class="cap">współczynnik załamania</div></div>
+    <div class="formula"><div class="eq">n<sub>1</sub> sin α = n<sub>2</sub> sin β</div><div class="cap">prawo Snelliusa</div></div>
+    <div class="formula"><div class="eq">sin α<sub>gr</sub> = <span class="frac"><span>n<sub>2</sub></span><span>n<sub>1</sub></span></span></div><div class="cap">kąt graniczny, gdy n₁ &gt; n₂</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card stack">
+      <h3>Twoje wyniki</h3>
+      <div class="scores" id="scores"></div>
+      <div class="row">
+        <button class="btn" type="button" id="resetAll">Wyczyść wyniki i zacznij od nowa</button>
+      </div>
+    </div>
+    <div class="card stack">
+      <h3>Najważniejsze w jednym akapicie</h3>
+      <p>Na granicy dwóch ośrodków światło częściowo się odbija (zawsze pod tym samym kątem) i częściowo załamuje (zgodnie z prawem Snelliusa). Na chropowatej powierzchni odbija się w wielu kierunkach, dlatego widzimy przedmioty z każdego miejsca. Przy przejściu do ośrodka rzadszego, powyżej kąta granicznego, załamania już nie ma i zachodzi całkowite wewnętrzne odbicie.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="navbar" aria-label="Nawigacja slajdów">
+  <div class="nav-in">
+    <button class="btn navbtn" type="button" id="prevBtn">← Wstecz</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn ink navbtn" type="button" id="nextBtn">Dalej →</button>
+  </div>
+</nav>
+
+<script>
+(() => {
+"use strict";
+const D2R = Math.PI/180, R2D = 180/Math.PI;
+const fmt = (x,d=1) => (Math.round(x*10**d)/10**d).toFixed(d).replace('.',',').replace('-','−');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s,el=document) => el.querySelector(s);
+const $$ = (s,el=document) => [...el.querySelectorAll(s)];
+
+/* ---------- theme colors ---------- */
+function colors(){
+  const s = getComputedStyle(document.documentElement);
+  const g = k => s.getPropertyValue(k).trim();
+  return {beam:g('--beam'),glass:g('--glass'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),
+          surface:g('--surface'),surface2:g('--surface-2'),mirror:g('--mirror'),good:g('--good')};
+}
+const renderers = [];
+function redrawAll(){ renderers.forEach(r => r()); }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+
+function mountCanvas(canvas, draw){
+  const ctx = canvas.getContext('2d');
+  let w=0,h=0,dpr=1;
+  function render(){
+    if(!w||!h) return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    draw(ctx,w,h);
+  }
+  new ResizeObserver(() => {
+    const r = canvas.getBoundingClientRect();
+    w = r.width; h = r.height; dpr = Math.min(3, window.devicePixelRatio||1);
+    if(!w||!h) return;
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    render();
+  }).observe(canvas);
+  renderers.push(render);
+  return {render, size:()=>({w,h})};
+}
+
+/* ---------- physics ---------- */
+function snell(n1,n2,aDeg){
+  const a = aDeg*D2R, s = n1/n2*Math.sin(a);
+  if(s>1) return {tir:true, b:null, R:1};
+  const b = Math.asin(s), ci=Math.cos(a), ct=Math.cos(b);
+  const rs = ((n1*ci-n2*ct)/(n1*ci+n2*ct))**2;
+  const rp = ((n1*ct-n2*ci)/(n1*ct+n2*ci))**2;
+  let R = (rs+rp)/2; if(!isFinite(R)) R=1;
+  return {tir:false, b:b*R2D, R};
+}
+
+/* ---------- drawing helpers ---------- */
+function ray(ctx, x, y, dx, dy, len, arrowAt, color, alpha){
+  const x2 = x+dx*len, y2 = y+dy*len;
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineCap='round';
+  ctx.globalAlpha = alpha*0.2; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.globalAlpha = alpha; ctx.lineWidth = 2.8;
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x2,y2); ctx.stroke();
+  if(arrowAt!=null){
+    const ax = x+dx*arrowAt, ay = y+dy*arrowAt, s=9;
+    const px=-dy, py=dx;
+    ctx.beginPath();
+    ctx.moveTo(ax+dx*s, ay+dy*s);
+    ctx.lineTo(ax-dx*s*0.6+px*s*0.7, ay-dy*s*0.6+py*s*0.7);
+    ctx.lineTo(ax-dx*s*0.6-px*s*0.7, ay-dy*s*0.6-py*s*0.7);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function arcLabel(ctx, O, r, a0, a1, text, color, fs){
+  if(Math.abs(a1-a0) < 0.03) return;
+  ctx.save();
+  ctx.strokeStyle=color; ctx.lineWidth=1.6; ctx.globalAlpha=.85;
+  ctx.beginPath(); ctx.arc(O.x,O.y,r,Math.min(a0,a1),Math.max(a0,a1)); ctx.stroke();
+  const m=(a0+a1)/2, rr=r+fs*0.85;
+  ctx.globalAlpha=1; ctx.fillStyle=color;
+  ctx.font=`italic 500 ${fs}px "STIX Two Text", Georgia, serif`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(text, O.x+Math.cos(m)*rr, O.y+Math.sin(m)*rr);
+  ctx.restore();
+}
+
+/* ---------- media ---------- */
+const MEDIA = [
+  {id:'air', name:'powietrze', n:1.00},
+  {id:'ice', name:'lód', n:1.31},
+  {id:'water', name:'woda', n:1.33},
+  {id:'glass', name:'szkło', n:1.50},
+  {id:'flint', name:'szkło flint', n:1.62},
+  {id:'diamond', name:'diament', n:2.42},
+];
+const M = id => MEDIA.find(m=>m.id===id);
+
+/* ---------- interface sim ---------- */
+function drawInterface(ctx,w,h,st){
+  const c = colors();
+  const O = {x:w/2, y:h/2}, m = Math.min(w,h), big = Math.hypot(w,h);
+  const fs = Math.max(13, Math.min(19, m*0.05));
+  const op = n => Math.min(.42, .05 + (n-1)*.22);
+  // media
+  ctx.fillStyle=c.glass; ctx.globalAlpha=op(st.n1); ctx.fillRect(0,0,w,O.y);
+  if(st.mode==='mirror'){
+    ctx.globalAlpha=1; ctx.fillStyle=c.surface2; ctx.fillRect(0,O.y,w,h-O.y);
+    ctx.strokeStyle=c.mirror; ctx.globalAlpha=.45; ctx.lineWidth=1;
+    for(let x=-h; x<w; x+=12){ ctx.beginPath(); ctx.moveTo(x,O.y+3); ctx.lineTo(x+(h-O.y), h+3); ctx.stroke(); }
+    ctx.globalAlpha=1; ctx.lineWidth=5; ctx.strokeStyle=c.mirror;
+    ctx.beginPath(); ctx.moveTo(0,O.y); ctx.lineTo(w,O.y); ctx.stroke();
+  } else {
+    ctx.globalAlpha=op(st.n2); ctx.fillRect(0,O.y,w,h-O.y);
+    ctx.globalAlpha=.55; ctx.strokeStyle=c.ink; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(0,O.y); ctx.lineTo(w,O.y); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  // protractor ticks
+  const rp = m*0.37;
+  ctx.strokeStyle=c.muted; ctx.lineWidth=1;
+  for(let d=0; d<360; d+=5){
+    if(st.mode==='mirror' && d>0 && d<180) continue;
+    const len = d%30===0?11:(d%10===0?6:3);
+    const t=d*D2R; ctx.globalAlpha = d%30===0?.5:.28;
+    ctx.beginPath(); ctx.moveTo(O.x+Math.cos(t)*rp,O.y+Math.sin(t)*rp); ctx.lineTo(O.x+Math.cos(t)*(rp-len),O.y+Math.sin(t)*(rp-len)); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  // normal
+  ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle=c.muted; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(O.x, O.y-m*0.46); ctx.lineTo(O.x, st.mode==='mirror'?O.y:O.y+m*0.46); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.fillStyle=c.muted; ctx.font=`600 ${fs*0.72}px "Instrument Sans", system-ui, sans-serif`; ctx.textAlign='left';
+  ctx.fillText('normalna', O.x+6, O.y-m*0.46+fs*0.6); ctx.restore();
+  // critical angle guide
+  const a = st.alpha*D2R;
+  if(st.showCrit && st.n1>st.n2){
+    const ac = Math.asin(st.n2/st.n1);
+    ctx.save(); ctx.setLineDash([3,6]); ctx.strokeStyle=c.glass; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(O.x,O.y); ctx.lineTo(O.x-Math.sin(ac)*big, O.y-Math.cos(ac)*big); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle=c.glass; ctx.font=`600 ${fs*0.8}px "Instrument Sans", system-ui, sans-serif`;
+    ctx.textAlign='right';
+    const lr = m*0.46; ctx.fillText('α gr = '+fmt(ac*R2D,1)+'°', O.x-Math.sin(ac)*lr - 6, O.y-Math.cos(ac)*lr+fs*0.3);
+    ctx.restore();
+  }
+  // rays
+  const r0 = m*0.2;
+  const res = st.mode==='mirror' ? {tir:false,b:null,R:1} : snell(st.n1,st.n2,st.alpha);
+  st.res = res;
+  const dIn = {x:Math.sin(a), y:Math.cos(a)};
+  ray(ctx, O.x-dIn.x*big, O.y-dIn.y*big, dIn.x, dIn.y, big, big-r0*0.9, c.beam, 1);
+  const reflA = st.mode==='mirror' ? 1 : Math.max(.14, res.R);
+  ray(ctx, O.x, O.y, Math.sin(a), -Math.cos(a), big, r0*0.9, c.beam, reflA);
+  if(!res.tir && st.mode!=='mirror'){
+    const b = res.b*D2R;
+    ray(ctx, O.x, O.y, Math.sin(b), Math.cos(b), big, r0*0.9, c.beam, Math.max(.2, 1-res.R));
+    arcLabel(ctx, O, m*0.13, Math.PI/2-b, Math.PI/2, 'β', c.ink, fs);
+  }
+  arcLabel(ctx, O, m*0.13, -Math.PI/2-a, -Math.PI/2, 'α', c.ink, fs);
+  arcLabel(ctx, O, m*0.105, -Math.PI/2, -Math.PI/2+a, 'α′', c.muted, fs*0.85);
+  // impact point
+  ctx.save(); ctx.fillStyle=c.beam; ctx.shadowColor=c.beam; ctx.shadowBlur=14;
+  ctx.beginPath(); ctx.arc(O.x,O.y,4.5,0,Math.PI*2); ctx.fill(); ctx.restore();
+  // medium labels
+  ctx.save(); ctx.textAlign='left'; ctx.fillStyle=c.ink;
+  ctx.font=`700 ${fs}px "Instrument Sans", system-ui, sans-serif`;
+  ctx.fillText(st.m1, 14, fs+10);
+  ctx.font=`500 ${fs*0.85}px "JetBrains Mono", monospace`; ctx.fillStyle=c.muted;
+  ctx.fillText('n₁ = '+fmt(st.n1,2), 14, fs*2+14);
+  ctx.textBaseline='alphabetic';
+  if(st.mode==='mirror'){
+    ctx.font=`700 ${fs}px "Instrument Sans", system-ui, sans-serif`; ctx.fillStyle=c.ink;
+    ctx.fillText('lustro płaskie', 14, h-14);
+  } else {
+    ctx.font=`700 ${fs}px "Instrument Sans", system-ui, sans-serif`; ctx.fillStyle=c.ink;
+    ctx.fillText(st.m2, 14, h-fs*1.2-16);
+    ctx.font=`500 ${fs*0.85}px "JetBrains Mono", monospace`; ctx.fillStyle=c.muted;
+    ctx.fillText('n₂ = '+fmt(st.n2,2), 14, h-14);
+  }
+  ctx.restore();
+}
+
+function interfaceSim(el, cfg){
+  const st = Object.assign({mode:'refract', n1:1, n2:1.33, m1:'powietrze', m2:'woda', alpha:40, showCrit:false}, cfg.state);
+  const canvas = $('canvas', el);
+  const view = mountCanvas(canvas, (ctx,w,h)=>drawInterface(ctx,w,h,st));
+  const slider = $('[data-alpha]', el);
+  const s1 = $('[data-n1]', el), s2 = $('[data-n2]', el);
+  function fill(sel, list, def){
+    if(!sel) return;
+    sel.innerHTML = list.map(m=>`<option value="${m.id}">${m.name} (n = ${fmt(m.n,2)})</option>`).join('');
+    sel.value = def;
+  }
+  if(cfg.list1) fill(s1, cfg.list1, cfg.def1);
+  if(cfg.list2) fill(s2, cfg.list2, cfg.def2);
+  function readMedia(){
+    if(s1){ const m=M(s1.value); st.n1=m.n; st.m1=m.name; }
+    if(s2){ const m=M(s2.value); st.n2=m.n; st.m2=m.name; }
+  }
+  function update(){
+    readMedia();
+    if(slider) slider.value = Math.round(st.alpha);
+    const o = $('[data-o="alpha"]', el); if(o) o.textContent = Math.round(st.alpha)+'°';
+    if(st.mode!=='mirror') st.res = snell(st.n1,st.n2,st.alpha);
+    view.render();
+    cfg.onUpdate && cfg.onUpdate(st, el);
+  }
+  slider && slider.addEventListener('input', () => { st.alpha = +slider.value; update(); });
+  s1 && s1.addEventListener('change', update);
+  s2 && s2.addEventListener('change', update);
+  if(!cfg.static){
+    let drag=false;
+    const setFrom = e => {
+      const r = canvas.getBoundingClientRect();
+      const dx = e.clientX - r.left - r.width/2, dy = r.top + r.height/2 - e.clientY;
+      if(dy < 3) { if(Math.abs(dx)>3) st.alpha = 89; else return; }
+      else st.alpha = Math.min(89, Math.max(0, Math.atan2(Math.abs(dx), dy)*R2D));
+      update();
+    };
+    canvas.addEventListener('pointerdown', e => { drag=true; canvas.setPointerCapture(e.pointerId); setFrom(e); });
+    canvas.addEventListener('pointermove', e => { if(drag) setFrom(e); });
+    const end = () => { drag=false; };
+    canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  }
+  update();
+  return {st, update};
+}
+
+/* mirror */
+interfaceSim($('#simMirror'), {
+  state:{mode:'mirror', m1:'powietrze', n1:1, alpha:40},
+  onUpdate(st, el){
+    $('[data-o="a"]',el).textContent = Math.round(st.alpha)+'°';
+    $('[data-o="b"]',el).textContent = Math.round(st.alpha)+'°';
+    $('[data-o="sum"]',el).textContent = Math.round(2*st.alpha)+'°';
+  }
+});
+
+/* snell */
+interfaceSim($('#simSnell'), {
+  list1: MEDIA, list2: MEDIA, def1:'air', def2:'water', state:{alpha:40, showCrit:true},
+  onUpdate(st, el){
+    const r = st.res, a = st.alpha;
+    $('[data-o="a"]',el).textContent = Math.round(a)+'°';
+    $('[data-o="b"]',el).textContent = r.tir ? '—' : fmt(r.b,1)+'°';
+    $('[data-o="R"]',el).textContent = Math.round(r.R*100)+'%';
+    const lhs = st.n1*Math.sin(a*D2R);
+    $('[data-o="eq"]',el).innerHTML = r.tir
+      ? `${fmt(st.n1,2)} · sin ${Math.round(a)}° = ${fmt(lhs,3)} &gt; ${fmt(st.n2,2)} = n<sub>2</sub> · sin 90°. Brak załamania: całkowite odbicie.`
+      : `${fmt(st.n1,2)} · sin ${Math.round(a)}° = ${fmt(lhs,3)} = ${fmt(st.n2,2)} · sin ${fmt(r.b,1)}°`;
+  }
+});
+
+/* TIR */
+interfaceSim($('#simTIR'), {
+  list1: [M('water'),M('glass'),M('diamond')], list2:[M('air')], def1:'glass', def2:'air',
+  state:{alpha:35, showCrit:true},
+  onUpdate(st, el){
+    const ac = Math.asin(st.n2/st.n1)*R2D;
+    $('[data-o="crit"]',el).innerHTML = `α<sub>gr</sub> = ${fmt(ac,1)}°`;
+    const p = $('[data-o="state"]',el);
+    if(Math.abs(st.alpha-ac) < 0.6){ p.className='pill crit'; p.textContent='Kąt graniczny: β ≈ 90°'; }
+    else if(st.alpha > ac){ p.className='pill tir'; p.textContent='Całkowite wewnętrzne odbicie'; }
+    else { p.className='pill ok'; p.textContent=`Załamanie, β = ${fmt(st.res.b,1)}°`; }
+  }
+});
+
+/* hero */
+const hero = interfaceSim($('.hero-sim'), {
+  static:true, state:{n1:1, n2:1.5, m1:'powietrze', m2:'szkło', alpha:40},
+  onUpdate(st){ $('#heroTag').textContent = `α = ${Math.round(st.alpha)}° · β = ${fmt(st.res.b,0)}°`; }
+});
+let heroRAF=null;
+function heroLoop(t){
+  hero.st.alpha = 42 + 30*Math.sin(t/2600);
+  hero.update();
+  heroRAF = requestAnimationFrame(heroLoop);
+}
+function heroStart(){ if(!reduced && !heroRAF) heroRAF=requestAnimationFrame(heroLoop); }
+function heroStop(){ if(heroRAF){ cancelAnimationFrame(heroRAF); heroRAF=null; } }
+
+/* ---------- diffuse sim ---------- */
+(function(){
+  const el = $('#simDiffuse');
+  let mode='smooth', k=0, target=0, anim=null;
+  let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  const tilts = Array.from({length:8}, ()=> (rnd()*2-1)*38*D2R);
+  const view = mountCanvas($('canvas',el), (ctx,w,h) => {
+    const c = colors();
+    const y0 = h*0.68, n=8, s = w*0.84/n, x0 = w*0.08 + s/2;
+    const inA = 38*D2R, d = {x:Math.sin(inA), y:Math.cos(inA)}, big=Math.hypot(w,h);
+    const facets = [];
+    for(let i=0;i<n;i++){
+      const th = tilts[i]*k, cx = x0+i*s, cy = y0 + (i%2? 6:-6)*k;
+      facets.push({cx, cy, th});
+    }
+    // surface
+    ctx.fillStyle=c.surface2; ctx.strokeStyle=c.mirror; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(0,y0);
+    facets.forEach(f => {
+      const hx = Math.cos(f.th)*s*0.42, hy = Math.sin(f.th)*s*0.42;
+      ctx.lineTo(f.cx-hx, f.cy-hy); ctx.lineTo(f.cx+hx, f.cy+hy);
+    });
+    ctx.lineTo(w,y0); ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0,y0);
+    facets.forEach(f => { const hx=Math.cos(f.th)*s*0.42, hy=Math.sin(f.th)*s*0.42; ctx.lineTo(f.cx-hx,f.cy-hy); ctx.lineTo(f.cx+hx,f.cy+hy); });
+    ctx.lineTo(w,y0); ctx.stroke();
+    // rays
+    facets.forEach((f,i) => {
+      if(i===n-1) return;
+      ray(ctx, f.cx-d.x*big, f.cy-d.y*big, d.x, d.y, big, big - h*0.18, c.beam, .9);
+      const nx = Math.sin(f.th), ny = -Math.cos(f.th);
+      const dot = d.x*nx + d.y*ny;
+      let rx = d.x - 2*dot*nx, ry = d.y - 2*dot*ny;
+      ray(ctx, f.cx, f.cy, rx, ry, big, h*0.16, c.beam, .9);
+      // local normal
+      ctx.save(); ctx.setLineDash([3,4]); ctx.strokeStyle=c.muted; ctx.globalAlpha=.6; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(f.cx,f.cy); ctx.lineTo(f.cx+nx*h*0.12, f.cy+ny*h*0.12); ctx.stroke(); ctx.restore();
+    });
+  });
+  function tween(){
+    if(reduced){ k=target; view.render(); return; }
+    cancelAnimationFrame(anim);
+    const start=performance.now(), k0=k;
+    const step = t => { const p=Math.min(1,(t-start)/550), e=1-(1-p)**3; k=k0+(target-k0)*e; view.render(); if(p<1) anim=requestAnimationFrame(step); };
+    anim=requestAnimationFrame(step);
+  }
+  const caps = {
+    smooth:'<strong>Odbicie zwierciadlane.</strong> Wiązka równoległa po odbiciu nadal jest równoległa. Widzisz w lustrze obraz, ale tylko z jednego kierunku.',
+    rough:'<strong>Odbicie rozproszone.</strong> Każdy fragment powierzchni ma inną normalną (przerywane linie), więc promienie rozbiegają się. Dlatego kartkę papieru widać z każdego miejsca w klasie.'
+  };
+  $$('[data-surf]',el).forEach(b => b.addEventListener('click', () => {
+    mode=b.dataset.surf; target = mode==='rough'?1:0;
+    $$('[data-surf]',el).forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
+    $('#diffCap').innerHTML = caps[mode];
+    tween();
+  }));
+})();
+
+/* ---------- sky ---------- */
+(function(){
+  const sl=$('#sunH'), sky=$('#sky'), sun=$('#sun'), cap=$('#skyCap'), out=$('#sunOut');
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const mix=(c1,c2,t)=>`rgb(${c1.map((v,i)=>Math.round(lerp(v,c2[i],t))).join(',')})`;
+  function upd(){
+    const v=+sl.value, t=Math.min(1,Math.max(0,(v-1)/40)); // 0 low, 1 high
+    out.textContent=v+'°';
+    const top = mix([38,42,98],[33,104,201],t);
+    const hor = mix([255,128,52],[170,212,244],t);
+    sky.style.background=`linear-gradient(to bottom, ${top}, ${hor} 84%)`;
+    const sc = mix([255,96,40],[255,248,220],t);
+    sun.style.background=sc; sun.style.boxShadow=`0 0 40px 14px ${sc}`;
+    sun.style.top = (84 - v/80*70)+'%';
+    cap.textContent = v>25
+      ? 'Słońce wysoko: krótka droga przez powietrze. Rozproszony niebieski wypełnia całe niebo.'
+      : v>8 ? 'Słońce nisko: dłuższa droga, coraz więcej niebieskiego rozprasza się po drodze.'
+            : 'Zachód: światło przechodzi przez grubą warstwę atmosfery. Dociera głównie czerwień i pomarańcz.';
+  }
+  sl.addEventListener('input',upd); upd();
+})();
+
+/* ---------- n table ---------- */
+(function(){
+  const rows = [
+    {name:'próżnia', n:1.000, v:300000},
+    {name:'powietrze', n:1.0003, v:299900},
+    {name:'lód', n:1.31, v:229000},
+    {name:'woda', n:1.33, v:225600},
+    {name:'szkło', n:1.50, v:200000},
+    {name:'diament', n:2.42, v:124000},
+  ];
+  const tb = $('#nTable tbody');
+  tb.innerHTML = rows.map((r,i)=>`<tr data-i="${i}" tabindex="0"><td>${r.name}</td><td class="num">${r.n===1.0003?'1,0003':fmt(r.n,2)}</td><td class="num">${r.v.toLocaleString('pl-PL')}</td><td><div class="vbar"><i style="width:${(r.v/300000*100).toFixed(1)}%"></i></div></td></tr>`).join('');
+  const info = $('#nInfo');
+  function sel(i){
+    $$('tr',tb).forEach(tr=>tr.classList.toggle('sel', +tr.dataset.i===i));
+    const r=rows[i], slow = Math.round((1-r.v/300000)*100);
+    info.innerHTML = i===0 ? '<strong>Próżnia:</strong> to wzorzec. Tu światło ma największą możliwą prędkość c, a n = 1.'
+      : `<strong>${r.name[0].toUpperCase()+r.name.slice(1)}:</strong> światło biegnie z prędkością około ${r.v.toLocaleString('pl-PL')} km/s, czyli ${slow<1?'prawie tak samo jak':'o '+slow+'% wolniej niż'} w próżni.`;
+  }
+  tb.addEventListener('click', e => { const tr=e.target.closest('tr'); if(tr) sel(+tr.dataset.i); });
+  tb.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ const tr=e.target.closest('tr'); if(tr){ e.preventDefault(); sel(+tr.dataset.i);} } });
+  sel(3);
+})();
+
+/* ---------- fiber ---------- */
+(function(){
+  const cv=$('#fiberCanvas');
+  let t0=null, raf=null, visible=false;
+  const view = mountCanvas(cv, (ctx,w,h)=>{
+    const c=colors();
+    const top=h*0.28, bot=h*0.72, ch=bot-top;
+    ctx.fillStyle=c.glass; ctx.globalAlpha=.10; ctx.fillRect(0,h*0.12,w,h*0.76);
+    ctx.globalAlpha=.24; ctx.fillRect(0,top,w,ch); ctx.globalAlpha=1;
+    ctx.strokeStyle=c.glass; ctx.lineWidth=1.5;
+    [top,bot].forEach(y=>{ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();});
+    ctx.fillStyle=c.muted; ctx.font=`600 ${Math.max(11,h*0.085)}px "Instrument Sans", system-ui, sans-serif`;
+    ctx.fillText('płaszcz (mniejsze n)', 10, h*0.12+Math.max(11,h*0.085)+2);
+    ctx.fillText('rdzeń (większe n)', 10, top+Math.max(11,h*0.085)+4);
+    // zigzag
+    const ang=11*D2R, dx = ch/Math.tan(ang);
+    const pts=[{x:-dx*0.5,y:(top+bot)/2}]; let x=pts[0].x+dx*0.5, up=false;
+    while(x<w+dx){ pts.push({x, y: up?top:bot}); x+=dx; up=!up; }
+    ctx.save(); ctx.strokeStyle=c.beam; ctx.globalAlpha=.25; ctx.lineWidth=2;
+    ctx.beginPath(); pts.forEach((p,i)=> i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke(); ctx.restore();
+    // pulse
+    const segLen = Math.hypot(dx,ch), total = segLen*(pts.length-1);
+    const speed = w*0.35; const now = (t0==null?0:(performance.now()-t0)/1000);
+    const pos = reduced ? total*0.45 : (now*speed)%(total*0.8);
+    ctx.save(); ctx.strokeStyle=c.beam; ctx.lineWidth=3.2; ctx.lineCap='round'; ctx.shadowColor=c.beam; ctx.shadowBlur=12;
+    ctx.beginPath();
+    const tail=Math.min(w*0.22,160); let started=false;
+    for(let s=Math.max(0,pos-tail); s<=pos; s+=3){
+      const i=Math.min(pts.length-2, Math.floor(s/segLen)), f=(s-i*segLen)/segLen;
+      const px=pts[i].x+(pts[i+1].x-pts[i].x)*f, py=pts[i].y+(pts[i+1].y-pts[i].y)*f;
+      started?ctx.lineTo(px,py):(ctx.moveTo(px,py),started=true);
+    }
+    ctx.stroke(); ctx.restore();
+  });
+  function loop(){ view.render(); raf=requestAnimationFrame(loop); }
+  window.__fiber = {
+    start(){ if(reduced){ view.render(); return; } if(!raf){ t0=performance.now(); raf=requestAnimationFrame(loop);} },
+    stop(){ if(raf){ cancelAnimationFrame(raf); raf=null; } }
+  };
+})();
+
+/* ---------- quiz data ---------- */
+function rayFig({n1,n2,m1,m2,a,cands,correct}){
+  const W=320,H=210,O={x:160,y:105},R=92;
+  const op=n=>Math.min(.42,.06+(n-1)*.22).toFixed(2);
+  const ar=a*D2R, sx=O.x-R*Math.sin(ar), sy=O.y-R*Math.cos(ar);
+  const dx=Math.sin(ar), dy=Math.cos(ar), mx=(sx+O.x)/2, my=(sy+O.y)/2, s=8, px=-dy, py=dx;
+  const arrow=`${mx+dx*s},${my+dy*s} ${mx-dx*s*.6+px*s*.7},${my-dy*s*.6+py*s*.7} ${mx-dx*s*.6-px*s*.7},${my-dy*s*.6-py*s*.7}`;
+  let c='';
+  cands.forEach((k,i)=>{
+    const t=k.ang*D2R;
+    const ex = O.x+R*Math.sin(t), ey = k.kind==='refl' ? O.y-R*Math.cos(t) : O.y+R*Math.cos(t);
+    const lx = O.x+(R+14)*Math.sin(t), ly = k.kind==='refl' ? O.y-(R+14)*Math.cos(t) : O.y+(R+14)*Math.cos(t);
+    const ok = i===correct?' ok':'';
+    c+=`<line class="cand${ok}" x1="${O.x}" y1="${O.y}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/><text class="lab${ok}" x="${lx.toFixed(1)}" y="${(ly+5).toFixed(1)}" text-anchor="middle">${k.label}</text>`;
+  });
+  return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Promień pada pod kątem ${a} stopni z ośrodka ${m1} do ${m2}">
+    <rect class="med" x="0" y="0" width="${W}" height="${O.y}" opacity="${op(n1)}"/>
+    <rect class="med" x="0" y="${O.y}" width="${W}" height="${H-O.y}" opacity="${op(n2)}"/>
+    <line class="iface" x1="0" y1="${O.y}" x2="${W}" y2="${O.y}"/>
+    <line class="normal" x1="${O.x}" y1="6" x2="${O.x}" y2="${H-6}"/>
+    ${c}
+    <line class="inc" x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${O.x}" y2="${O.y}"/>
+    <polygon class="arrow" points="${arrow}"/>
+    <text x="${O.x-30}" y="${O.y-48}" text-anchor="middle">${a}°</text>
+    <text x="8" y="18">${m1} (n = ${fmt(n1,2)})</text>
+    <text x="8" y="${H-8}">${m2} (n = ${fmt(n2,2)})</text>
+  </svg>`;
+}
+
+const QUIZ = {
+  q1: {name:'Quiz 1 · odbicie i rozproszenie', next:'zalamanie', nextLabel:'Dalej: załamanie', questions:[
+    {q:'Promień pada na lustro pod kątem 35° do powierzchni lustra. Ile wynosi kąt odbicia?',
+     opts:['35°','55°','70°','90°'], c:1,
+     why:'Kąty mierzymy od normalnej: α = 90° − 35° = 55°, a kąt odbicia jest równy kątowi padania.'},
+    {q:'Kąt między promieniem padającym a odbitym wynosi 80°. Ile wynosi kąt padania?',
+     opts:['20°','40°','80°','160°'], c:1,
+     why:'Normalna dzieli ten kąt na dwie równe części: α = α′ = 80° / 2 = 40°.'},
+    {q:'Dlaczego kartkę papieru widać z każdego miejsca w klasie?',
+     opts:['Papier sam świeci','Papier pochłania całe światło','Chropowata powierzchnia rozprasza światło we wszystkich kierunkach','Na papierze nie obowiązuje prawo odbicia'], c:2,
+     why:'Prawo odbicia działa dla każdego mikroskopijnego fragmentu kartki, ale normalne są ustawione różnie. Światło rozchodzi się więc w wielu kierunkach.'},
+    {q:'Dlaczego w południe niebo jest niebieskie?',
+     opts:['Odbija kolor oceanów','Cząsteczki powietrza silniej rozpraszają światło niebieskie','Słońce świeci tylko na niebiesko','Ozon barwi powietrze na niebiesko'], c:1,
+     why:'Rozpraszanie na cząsteczkach powietrza rośnie jak 1/λ⁴, więc krótkie fale (niebieskie) rozpraszają się dużo silniej niż czerwone.'},
+    {q:'Nocą mokra jezdnia oślepia odbitym światłem reflektorów, a sucha nie. Dlaczego?',
+     opts:['Woda wygładza powierzchnię i odbicie staje się zwierciadlane','Woda zwiększa jasność reflektorów','Mokry asfalt pochłania więcej światła','Woda zmienia barwę światła'], c:0,
+     why:'Warstwa wody tworzy gładką taflę. Odbicie rozproszone na chropowatym asfalcie zamienia się w zwierciadlane, kierowane w jedną stronę, także w oczy kierowców.'},
+  ]},
+  q2: {name:'Quiz 2 · załamanie i całkowite odbicie', next:'zadania', nextLabel:'Dalej: zadania', questions:[
+    {q:'Promień przechodzi z powietrza do wody pod kątem 40°. Którędy pobiegnie dalej?',
+     fig:{n1:1,n2:1.33,m1:'powietrze',m2:'woda',a:40,cands:[{label:'A',kind:'refr',ang:29},{label:'B',kind:'refr',ang:40},{label:'C',kind:'refr',ang:60}],correct:0},
+     opts:['A','B','C'], c:0,
+     why:'Woda jest gęstsza optycznie, więc promień zbliża się do normalnej: sin β = sin 40° / 1,33 ≈ 0,483, β ≈ 28,9°.'},
+    {q:'Promień wychodzi ze szkła do powietrza pod kątem 30°. Którędy pobiegnie dalej?',
+     fig:{n1:1.5,n2:1,m1:'szkło',m2:'powietrze',a:30,cands:[{label:'A',kind:'refr',ang:30},{label:'B',kind:'refr',ang:19},{label:'C',kind:'refr',ang:48.6}],correct:2},
+     opts:['A','B','C'], c:2,
+     why:'Powietrze jest rzadsze, promień oddala się od normalnej: sin β = 1,5 · sin 30° = 0,75, β ≈ 48,6°.'},
+    {q:'Promień biegnie w szkle i pada na granicę z powietrzem pod kątem 55°. Co się stanie?',
+     fig:{n1:1.5,n2:1,m1:'szkło',m2:'powietrze',a:55,cands:[{label:'A',kind:'refr',ang:75},{label:'B',kind:'refl',ang:55},{label:'C',kind:'refr',ang:38}],correct:1},
+     opts:['A','B','C'], c:1,
+     why:'Kąt graniczny szkła to 41,8°. Ponieważ 55° > 41,8°, zachodzi całkowite wewnętrzne odbicie: całe światło wraca do szkła pod kątem 55°.'},
+    {q:'Ile w przybliżeniu wynosi kąt graniczny dla szkła (n = 1,5) w powietrzu?',
+     opts:['30°','41,8°','48,8°','60°'], c:1,
+     why:'sin α_gr = 1 / 1,5 ≈ 0,667, więc α_gr ≈ 41,8°. Wartość 48,8° dotyczy wody.'},
+    {q:'Całkowite wewnętrzne odbicie może zajść, gdy światło przechodzi:',
+     opts:['z powietrza do wody','z wody do powietrza','z powietrza do diamentu','z próżni do szkła'], c:1,
+     why:'Warunek konieczny: przejście z ośrodka o większym n do ośrodka o mniejszym n. Tylko woda → powietrze go spełnia.'},
+    {q:'W którym ośrodku światło porusza się najwolniej?',
+     opts:['powietrze','woda','szkło','diament'], c:3,
+     why:'v = c/n. Diament ma największy współczynnik załamania (2,42), więc v ≈ 124 000 km/s.'},
+  ]},
+  qf: {name:'Quiz końcowy · prawda czy fałsz', next:'podsumowanie', nextLabel:'Zobacz podsumowanie', tf:true, questions:[
+    {q:'Kąt padania mierzymy między promieniem a powierzchnią.', c:1, why:'Fałsz. Kąt padania mierzymy od normalnej, czyli prostej prostopadłej do powierzchni.'},
+    {q:'Przy przejściu z powietrza do wody światło zwalnia.', c:0, why:'Prawda. Woda ma n = 1,33, więc v = c/1,33 ≈ 225 600 km/s.'},
+    {q:'W szkle o n = 1,5 światło biegnie z prędkością 200 000 km/s.', c:0, why:'Prawda. v = 300 000 km/s / 1,5 = 200 000 km/s.'},
+    {q:'Całkowite wewnętrzne odbicie może zajść przy przejściu z powietrza do szkła.', c:1, why:'Fałsz. Potrzebne jest przejście do ośrodka rzadszego optycznie (n₁ > n₂).'},
+    {q:'Im większy współczynnik załamania materiału, tym mniejszy jego kąt graniczny względem powietrza.', c:0, why:'Prawda. sin α_gr = 1/n, więc większe n daje mniejszy kąt. Dlatego diament (24,4°) tak błyszczy.'},
+    {q:'Promień padający prostopadle na granicę ośrodków nie zmienia kierunku.', c:0, why:'Prawda. Dla α = 0° mamy sin β = 0, więc β = 0°. Zmienia się tylko prędkość.'},
+    {q:'Przy załamaniu zmienia się częstotliwość światła, dlatego zmienia się jego barwa.', c:1, why:'Fałsz. Zmienia się prędkość i długość fali, a częstotliwość pozostaje stała.'},
+  ]},
+};
+const results = {};
+
+function buildQuiz(root){
+  const key = root.dataset.quiz, Q = QUIZ[key];
+  let i=0, score=0, marks=[];
+  function header(){
+    const segs = Q.questions.map((_,k)=>`<i class="${marks[k]===true?'ok':marks[k]===false?'no':k===i?'now':''}"></i>`).join('');
+    return `<div class="qhead"><div class="qprog" aria-hidden="true">${segs}</div><div class="qmeta">Pytanie ${Math.min(i+1,Q.questions.length)} z ${Q.questions.length} · wynik ${score}</div></div>`;
+  }
+  function render(){
+    const q = Q.questions[i];
+    const opts = Q.tf ? ['Prawda','Fałsz'] : q.opts;
+    root.innerHTML = header()
+      + `<div class="qtext">${q.q}</div>`
+      + (q.fig ? rayFig(q.fig) : '')
+      + `<div class="opts${Q.tf?' tf':''}">${opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}">${Q.tf?'':`<span class="L">${'ABCD'[k]}</span>`}<span>${o}</span></button>`).join('')}</div>`
+      + `<div class="fbwrap" aria-live="polite"></div>`;
+    $$('.opt',root).forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.k)));
+  }
+  function answer(k){
+    const q = Q.questions[i], ok = k===q.c;
+    if(ok) score++;
+    marks[i]=ok;
+    $$('.opt',root).forEach(b=>{ b.disabled=true; const kk=+b.dataset.k; if(kk===q.c) b.classList.add('correct'); else if(kk===k) b.classList.add('wrong'); });
+    const fig=$('.fig',root); if(fig) fig.classList.add('revealed');
+    const last = i===Q.questions.length-1;
+    const opts = Q.tf ? ['Prawda','Fałsz'] : q.opts;
+    $('.fbwrap',root).innerHTML = `<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Dobrze!':'Nie tym razem. Poprawna odpowiedź: '+opts[q.c]+'.'}</strong><span>${q.why}</span></div>
+      <div class="qfoot" style="margin-top:14px"><button type="button" class="btn ${last?'primary':'ink'}" id="${key}-next">${last?'Zobacz wynik':'Następne pytanie →'}</button></div>`;
+    $('.qhead',root).outerHTML = header();
+    const nb = $(`#${key}-next`); nb.focus({preventScroll:true});
+    nb.addEventListener('click',()=>{ if(last) finish(); else { i++; render(); } });
+  }
+  function finish(){
+    const n=Q.questions.length, p=score/n;
+    results[key]={score,n};
+    updateDots();
+    const msg = p===1 ? 'Komplet! Możesz uczyć innych.' : p>=.7 ? 'Bardzo dobrze. Przejrzyj wyjaśnienia do pomyłek.' : p>=.4 ? 'Nieźle, ale wróć jeszcze do symulacji i spróbuj ponownie.' : 'Wróć do poprzednich slajdów i pobaw się symulacją. Potem spróbuj jeszcze raz.';
+    root.innerHTML = header() + `<div class="result"><div class="eyebrow">${Q.name}</div><div class="big-score">${score}<span> / ${n}</span></div><p class="lead">${msg}</p>
+      <div class="row"><button type="button" class="btn" data-retry>Spróbuj ponownie</button><button type="button" class="btn primary" data-go="${Q.next}">${Q.nextLabel} →</button></div></div>`;
+    $('[data-retry]',root).addEventListener('click',reset);
+    $('[data-go]',root).addEventListener('click',e=>go(idx(e.currentTarget.dataset.go)));
+  }
+  function reset(){ i=0; score=0; marks=[]; render(); }
+  root.__reset = reset;
+  render();
+}
+$$('[data-quiz]').forEach(buildQuiz);
+
+/* ---------- tasks ---------- */
+const TASKS = [
+  {lvl:'łatwe', t:'Promień światła pada z powietrza na powierzchnię wody (n = 1,33) pod kątem 30°. Oblicz kąt załamania.',
+   ans:22.08, tol:0.5, unit:'°',
+   hint:'Zapisz prawo Snelliusa dla n₁ = 1 i wyznacz sin β.',
+   steps:['<span class="math">n₁ sin α = n₂ sin β</span>','<span class="math">sin β = (1 · sin 30°) / 1,33 = 0,5 / 1,33 ≈ 0,376</span>','<span class="math">β = arcsin 0,376 ≈ 22,1°</span>','Promień zbliżył się do normalnej, tak jak powinien przy wejściu do ośrodka gęstszego.']},
+  {lvl:'łatwe', t:'Oblicz prędkość światła w szkle o współczynniku załamania n = 1,5. Przyjmij c = 300 000 km/s.',
+   ans:200000, tol:600, unit:'km/s',
+   hint:'Przekształć wzór n = c/v.',
+   steps:['<span class="math">n = c / v ⇒ v = c / n</span>','<span class="math">v = 300 000 km/s / 1,5 = 200 000 km/s</span>','Światło w szkle jest o jedną trzecią wolniejsze niż w próżni.']},
+  {lvl:'średnie', t:'Wyznacz kąt graniczny dla granicy woda (n = 1,33) – powietrze.',
+   ans:48.75, tol:0.5, unit:'°',
+   hint:'Dla kąta granicznego β = 90°, a sin 90° = 1.',
+   steps:['<span class="math">n₁ sin α_gr = n₂ sin 90° ⇒ sin α_gr = n₂ / n₁</span>','<span class="math">sin α_gr = 1 / 1,33 ≈ 0,752</span>','<span class="math">α_gr = arcsin 0,752 ≈ 48,8°</span>']},
+  {lvl:'średnie', t:'Promień pada z powietrza na nieznany materiał pod kątem 45°. Kąt załamania wynosi 28°. Oblicz współczynnik załamania materiału. Z tabeli na slajdzie 6 odgadnij, co to za materiał.',
+   ans:1.506, tol:0.03, unit:'',
+   hint:'Tym razem niewiadomą jest n₂. sin 45° ≈ 0,707, sin 28° ≈ 0,469.',
+   steps:['<span class="math">n₂ = n₁ sin α / sin β</span>','<span class="math">n₂ = 1 · 0,707 / 0,469 ≈ 1,51</span>','Wartość bliska 1,5, czyli prawdopodobnie <strong>szkło</strong>.']},
+  {lvl:'trudniejsze', t:'Światło biegnie w szkle (n = 1,50) i pada na granicę z wodą (n = 1,33). Oblicz kąt graniczny dla tej granicy. Czy przy kącie padania 70° zajdzie całkowite wewnętrzne odbicie?',
+   ans:62.46, tol:0.6, unit:'°',
+   hint:'Drugi ośrodek nie musi być powietrzem. sin α_gr = n₂ / n₁.',
+   steps:['<span class="math">sin α_gr = n₂ / n₁ = 1,33 / 1,50 ≈ 0,887</span>','<span class="math">α_gr = arcsin 0,887 ≈ 62,5°</span>','Ponieważ 70° &gt; 62,5°, <strong>tak</strong>: zajdzie całkowite wewnętrzne odbicie.','Zauważ, że kąt graniczny szkło–woda jest dużo większy niż szkło–powietrze (41,8°), bo współczynniki są bliższe.']},
+];
+(function(){
+  const box=$('#tasks');
+  box.innerHTML = TASKS.map((t,i)=>`
+    <article class="task" data-t="${i}">
+      <div class="task-h"><h3>Zadanie ${i+1}</h3><span class="lvl ${t.lvl==='trudniejsze'?'l3':''}">${t.lvl}</span></div>
+      <p>${t.t}</p>
+      <div class="ans">
+        <label for="ta${i}" class="kbd-hint">Twój wynik:</label>
+        <input id="ta${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="np. ${t.unit==='km/s'?'150000':'12,5'}">
+        ${t.unit?`<span class="unit">${t.unit}</span>`:''}
+        <button type="button" class="btn ink" data-check>Sprawdź</button>
+      </div>
+      <div class="tmsg" aria-live="polite"></div>
+      <div class="row"><button type="button" class="linkish" data-hint>Podpowiedź</button><button type="button" class="linkish" data-sol>Pokaż rozwiązanie</button></div>
+      <p class="kbd-hint" data-hinttext hidden>${t.hint}</p>
+      <div class="steps" data-steps hidden>${t.steps.map(s=>`<div>${s}</div>`).join('')}</div>
+    </article>`).join('');
+  $$('.task',box).forEach(el=>{
+    const t=TASKS[+el.dataset.t], inp=$('input',el), msg=$('.tmsg',el);
+    const check=()=>{
+      const raw=inp.value.replace(/\s/g,'').replace(',','.');
+      const v=parseFloat(raw);
+      inp.classList.remove('ok','no');
+      if(raw===''||isNaN(v)){ msg.className='tmsg no'; msg.textContent='Wpisz liczbę, np. 22,1.'; return; }
+      if(Math.abs(v-t.ans)<=t.tol){ inp.classList.add('ok'); msg.className='tmsg ok'; msg.textContent='Dobrze! '+(t.unit==='km/s'?'v = 200 000 km/s.':''); }
+      else { inp.classList.add('no'); msg.className='tmsg no'; msg.textContent='Jeszcze nie. Sprawdź tryb DEG w kalkulatorze i podstawienie do wzoru.'; }
+    };
+    $('[data-check]',el).addEventListener('click',check);
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter') check(); });
+    const hb=$('[data-hint]',el), ht=$('[data-hinttext]',el);
+    hb.addEventListener('click',()=>{ ht.hidden=!ht.hidden; hb.textContent=ht.hidden?'Podpowiedź':'Ukryj podpowiedź'; });
+    const sb=$('[data-sol]',el), ss=$('[data-steps]',el);
+    sb.addEventListener('click',()=>{ ss.hidden=!ss.hidden; sb.textContent=ss.hidden?'Pokaż rozwiązanie':'Ukryj rozwiązanie'; });
+  });
+  // calculator
+  const cDeg=$('#cDeg'), cSin=$('#cSin'), cVal=$('#cVal'), cAsin=$('#cAsin');
+  const num=s=>parseFloat(String(s).replace(',','.'));
+  const u1=()=>{ const v=num(cDeg.value); cSin.textContent=isNaN(v)?'—':fmt(Math.sin(v*D2R),4); };
+  const u2=()=>{ const v=num(cVal.value); cAsin.textContent=(isNaN(v)||v>1||v<-1)?'poza zakresem':fmt(Math.asin(v)*R2D,2)+'°'; };
+  cDeg.addEventListener('input',u1); cVal.addEventListener('input',u2); u1(); u2();
+})();
+
+/* ---------- summary ---------- */
+function renderScores(){
+  const box=$('#scores');
+  box.innerHTML = Object.keys(QUIZ).map(k=>{
+    const r=results[k], Q=QUIZ[k];
+    const p = r? r.score/r.n : 0;
+    return `<div class="score-row"><span>${Q.name}</span><span class="s">${r?`${r.score} / ${r.n}`:'nierozwiązany'}</span><div class="bar"><i style="width:${(p*100).toFixed(0)}%"></i></div></div>`;
+  }).join('');
+}
+$('#resetAll').addEventListener('click',()=>{
+  Object.keys(results).forEach(k=>delete results[k]);
+  $$('[data-quiz]').forEach(q=>q.__reset());
+  $$('.task input').forEach(i=>{i.value='';i.classList.remove('ok','no');});
+  $$('.task .tmsg').forEach(m=>m.textContent='');
+  updateDots(); go(0);
+});
+
+/* ---------- navigation ---------- */
+const slides = $$('.slide');
+const ids = slides.map(s=>s.id);
+const idx = id => Math.max(0, ids.indexOf(id));
+let cur = 0;
+const dots = $('#dots');
+dots.innerHTML = slides.map((s,i)=>`<button type="button" class="${s.hasAttribute('data-quizslide')?'quizdot':''}" aria-label="Slajd ${i+1}: ${s.dataset.title}" title="${s.dataset.title}"></button>`).join('');
+$$('button',dots).forEach((b,i)=>b.addEventListener('click',()=>go(i)));
+function updateDots(){
+  $$('button',dots).forEach((b,i)=>{
+    b.setAttribute('aria-current', String(i===cur));
+    const q = slides[i].querySelector('[data-quiz]');
+    b.classList.toggle('done', !!(q && results[q.dataset.quiz]) && i!==cur);
+  });
+}
+function show(i, dir){
+  slides.forEach((s,k)=>{ s.hidden = k!==i; });
+  const s=slides[i];
+  s.classList.remove('enter','back'); void s.offsetWidth;
+  s.classList.add('enter'); if(dir<0) s.classList.add('back');
+  cur=i;
+  $('#counter').textContent = `${i+1} / ${slides.length}`;
+  $('#secName').textContent = s.dataset.title;
+  $('#prevBtn').disabled = i===0;
+  const nb=$('#nextBtn');
+  nb.disabled = i===slides.length-1;
+  nb.textContent = i===slides.length-1 ? 'Koniec' : 'Dalej →';
+  updateDots();
+  window.scrollTo({top:0, behavior:'instant' in window ? 'instant':'auto'});
+  ids[i]==='start' ? heroStart() : heroStop();
+  ids[i]==='calkowite' ? window.__fiber.start() : window.__fiber.stop();
+  if(ids[i]==='podsumowanie') renderScores();
+  requestAnimationFrame(redrawAll);
+}
+function go(i){
+  i = Math.max(0, Math.min(slides.length-1, i));
+  if(i===cur && !slides[i].hidden) return;
+  const dir = i<cur?-1:1;
+  show(i, dir);
+  if(location.hash.slice(1)!==ids[i]){ try{ location.hash = ids[i]; }catch(e){} }
+}
+window.addEventListener('hashchange',()=>{
+  const h=location.hash.slice(1); const i=ids.indexOf(h);
+  if(i>=0 && i!==cur) show(i, i<cur?-1:1);
+});
+$('#prevBtn').addEventListener('click',()=>go(cur-1));
+$('#nextBtn').addEventListener('click',()=>go(cur+1));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');
+  if(b && !b.closest('.quiz')) go(idx(b.dataset.go));
+});
+document.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(['input','select','textarea'].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){ e.preventDefault(); go(cur+1); }
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(cur-1); }
+  else if(e.key==='Home'){ go(0); } else if(e.key==='End'){ go(slides.length-1); }
+});
+let tx=null, ty=null;
+const stage=$('#stage');
+stage.addEventListener('touchstart',e=>{
+  if(e.target.closest('input,canvas,select,button,.tbl-wrap,.eqline')){ tx=null; return; }
+  tx=e.touches[0].clientX; ty=e.touches[0].clientY;
+},{passive:true});
+stage.addEventListener('touchend',e=>{
+  if(tx==null) return;
+  const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.6) go(cur + (dx<0?1:-1));
+  tx=null;
+},{passive:true});
+
+/* fullscreen */
+const fsBtn=$('#fsBtn');
+if(!document.fullscreenEnabled) fsBtn.hidden = true;
+fsBtn.addEventListener('click',()=>{
+  try{
+    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    else document.documentElement.requestFullscreen().catch(()=>{});
+  }catch(e){}
+});
+
+/* start */
+const startI = ids.indexOf(location.hash.slice(1));
+show(startI>=0?startI:0, 1);
+})();
+</script>
+
+</body></html>

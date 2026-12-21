@@ -16,11 +16,13 @@ Courses as static HTML pages, public on the internet:
 1. Put the HTML file into `site/`. Use only letters, digits, `.`, `_` and `-`
    in the name. A course should be one self-contained file (no sub-folders).
 2. Add `- site/<name>.html` to the list `tutor-site` in `kustomization.yaml`.
-3. Add one `<li>` with a link to it in `site/index.html`.
+3. Add one `<li>` with a link to it in `site/index.html`, under the right school
+   level (`h2`) and subject (`h3`).
 4. `node scripts/check.mjs`, then commit and push to `main`.
 
 All pages together must stay under about 900 KiB (a ConfigMap holds at most
-1 MiB). If the courses grow past that, move to an image build.
+1 MiB). Argo CD applies this ConfigMap with server-side apply, because a normal
+apply fails above 256 KiB. If the courses grow past that, move to an image build.
 
 Everything in this repo is public. Never put a private file or a secret here.
 

@@ -1,0 +1,320 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Group Nouns Unit 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:opsz,wght@7..72,500;7..72,700&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout: one narrow study column — mastery bar on top, a single question card, word list folded below */
+:root{
+  --bg:#f3f4f9; --surface:#ffffff; --ink:#1a1e33; --muted:#5b6180; --line:#dcdfeb;
+  --accent:#2c3ea8; --accent-soft:#e6e9fb;
+  --good:#1d8656; --good-soft:#e1f4ea; --bad:#c03a34; --bad-soft:#fbe7e5; --mid:#b7791f;
+  --f-ui:"Atkinson Hyperlegible",system-ui,sans-serif;
+  --f-word:"Literata",Georgia,serif;
+  --f-ink:"Caveat","Segoe Print","Comic Sans MS",cursive;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11131d; --surface:#1a1d2b; --ink:#e7e9f4; --muted:#9aa0bd; --line:#2b2f43;
+  --accent:#8d9cff; --accent-soft:#252b4d;
+  --good:#4cc38a; --good-soft:#173628; --bad:#f07a70; --bad-soft:#3d1e1d; --mid:#e0a84a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11131d; --surface:#1a1d2b; --ink:#e7e9f4; --muted:#9aa0bd; --line:#2b2f43;
+  --accent:#8d9cff; --accent-soft:#252b4d;
+  --good:#4cc38a; --good-soft:#173628; --bad:#f07a70; --bad-soft:#3d1e1d; --mid:#e0a84a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding-inline:16px;padding-block:28px 48px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-family:var(--f-word);font-size:26px;line-height:1.2;margin:2px 0 0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+
+.mastery{display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}
+.bar span{transition:width .4s ease}
+.bar .b-m{background:var(--good)} .bar .b-f{background:var(--mid)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 2px rgba(20,25,60,.05)}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.qtype{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.qcount{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.prompt{font-family:var(--f-word);font-size:26px;line-height:1.3;font-weight:500;text-wrap:balance;min-width:0;overflow-wrap:anywhere}
+.prompt small{display:block;font-family:var(--f-ui);font-size:15px;color:var(--muted);font-weight:400;margin-top:6px}
+.ask{font-size:14px;color:var(--muted)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:12px 14px;font-size:17px;min-width:0}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt kbd{flex:none;width:24px;height:24px;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 13px var(--f-ui)}
+.opt span{min-width:0;overflow-wrap:anywhere}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.5}
+
+.write{display:flex;gap:10px;flex-wrap:wrap}
+.write input{flex:1 1 220px;min-width:0;font:500 20px var(--f-word);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 14px}
+.write input:focus{border-color:var(--accent);outline:none}
+.primary{background:var(--accent);color:var(--surface);border:0;border-radius:10px;padding:10px 20px;font-weight:700;font-size:16px}
+.primary:hover{filter:brightness(1.08)}
+.linkish{background:none;border:0;color:var(--accent);padding:4px 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+.fb{border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fb.ok{background:var(--good-soft)} .fb.no{background:var(--bad-soft)}
+.fb .verdict{font-weight:700}
+.fb.ok .verdict{color:var(--good)} .fb.no .verdict{color:var(--bad)}
+.ink{font-family:var(--f-ink);font-size:30px;line-height:1;color:var(--accent)}
+.yours{text-decoration:line-through;color:var(--bad)}
+.tip{font-size:15px}
+.tip b{font-weight:700}
+.ex{font-family:var(--f-word);font-style:italic;font-size:15px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+
+.summary h2{font-family:var(--f-word);font-size:24px;margin:0;text-wrap:balance}
+.slist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.slist li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.slist .w{font-family:var(--f-word);font-weight:700}
+.slist .pl{color:var(--muted);font-size:14px;min-width:0}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.m{background:var(--good-soft);color:var(--good)}
+.pill.f{background:color-mix(in srgb,var(--mid) 18%,transparent);color:var(--mid)}
+.pill.n{background:var(--line);color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%}
+
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 20px}
+summary{cursor:pointer;padding:12px 0;font-weight:700}
+.all li{grid-template-columns:1fr auto}
+.all .syn{display:block;color:var(--muted);font-size:13px}
+.all .w{margin-right:8px}
+.big{font-family:var(--f-ink);font-size:44px;color:var(--good);line-height:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Unit 2 · Group nouns / Collective nouns</div>
+      <h1>Group nouns — tryb Ucz się</h1>
+    </div>
+    <button class="ghost" id="reset" type="button">Zacznij od nowa</button>
+  </header>
+
+  <section class="mastery" aria-label="Postęp">
+    <div class="bar" id="bar"><span class="b-m"></span><span class="b-f"></span></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <main class="card" id="card" aria-live="polite"></main>
+
+  <details id="listbox">
+    <summary>Wszystkie wyrażenia (36)</summary>
+    <ul class="slist all" id="all"></ul>
+  </details>
+</div>
+
+<script>
+const RAW = [
+  ["feat","a","endurance","wyczyn wytrzymałości","<b>feat</b> = wyczyn, osiągnięcie. <i>No mean feat</i> = nie lada wyczyn."],
+  ["pride","a","lions","stado lwów","Lwy są dumne: <b>pride</b> = duma."],
+  ["series","a","events","seria wydarzeń","Jak po polsku: <b>seria</b>. Liczba mnoga też brzmi <i>series</i>."],
+  ["stroke","a","luck","łut szczęścia","<b>stroke</b> = uderzenie. Szczęście, które spada nagle jak uderzenie."],
+  ["troupe","a","dancers","trupa tancerzy","Prawie jak po polsku: <b>trupa</b> teatralna czy taneczna."],
+  ["anthology","an","poems","antologia wierszy","Jak po polsku: <b>antologia</b>. Przed samogłoską: <i>an</i>."],
+  ["course","a","treatment","kuracja, seria zabiegów","<b>course</b> = kurs, cykl. Też <i>a course of antibiotics</i>."],
+  ["medley","a","tunes","składanka melodii","<b>medley</b> = mieszanka, np. składanka piosenek na koncercie."],
+  ["rasher","a","bacon","plasterek bekonu","Słowo używane prawie wyłącznie z bekonem: <b>rasher</b> = cienki plasterek. Rasher = rarytas na śniadanie."],
+  ["spell","a","dry weather","okres suchej pogody","<b>spell</b> = krótki okres, zwłaszcza pogody: <i>a cold spell</i>."],
+  ["wad","a","notes","zwitek banknotów","<b>wad</b> jak <b>wata</b>: zwinięty, gruby zwitek."],
+  ["attack","an","nerves","atak nerwów","Tak jak po polsku: <b>atak</b> nerwów, paniki."],
+  ["collection","a","short stories","zbiór opowiadań","<b>collection</b> = zbiór, kolekcja."],
+  ["quiver","a","arrows","kołczan strzał","<b>quiver</b> to też „drżeć”: strzały drżą w kołczanie."],
+  ["joint","a","meat","sztuka mięsa, pieczeń","<b>joint</b> = staw. Kawałek mięsa ze stawem i kością, np. na niedzielny obiad."],
+  ["tuft","a","grass","kępka trawy","<b>tuft</b> = kępka, kosmyk (też włosów, piór)."],
+  ["shock","a","red hair","czupryna rudych włosów","Włosy sterczą, jakby ktoś przeżył <b>shock</b>."],
+  ["breath","a","fresh air","powiew świeżego powietrza","<b>breath</b> = oddech. Też przenośnie: ktoś jest <i>a breath of fresh air</i>."],
+  ["grain","a","sand","ziarnko piasku","<b>grain</b> = ziarno (też zboże)."],
+  ["plot","a","land","działka ziemi","<b>plot</b> = działka. Nie myl z <i>plot</i> = fabuła, spisek."],
+  ["speck","a","dust","pyłek kurzu","<b>speck</b> = drobinka, plamka. Brzmi malutko, jak pyłek."],
+  ["term","a","imprisonment","wyrok, okres pozbawienia wolności","<b>term</b> = okres, termin (też semestr)."],
+  ["colony","a","ants","kolonia mrówek","Jak po polsku: <b>kolonia</b>. Też <i>a colony of bees</i>."],
+  ["school","a","whales","stado wielorybów","<b>school</b> dla zwierząt morskich: wieloryby, delfiny, ryby płyną jak klasa w szkole."],
+  ["item","an","news","wiadomość, informacja","<i>news</i> jest niepoliczalne, więc jedna wiadomość to <b>an item of news</b>."],
+  ["stretch","a","motorway","odcinek autostrady","<b>stretch</b> = rozciągać. Odcinek drogi, który się ciągnie."],
+  ["clump","a","trees","kępa drzew","<b>clump</b> ≈ kupka, gromadka roślin. Przy trawie: <i>tuft</i>."],
+  ["clap","a","thunder","grzmot, huk pioruna","<b>clap</b> = klaśnięcie. Grzmot to głośne klaśnięcie nieba."],
+  ["block","a","concrete","blok betonu","Jak po polsku: <b>blok</b>. Też <i>a block of ice</i>."],
+  ["state","a","emergency","stan wyjątkowy","<b>state</b> = stan. <i>A state of emergency was declared.</i>"],
+  ["article","an","clothing","część garderoby","<b>article</b> = artykuł, rzecz. <i>clothing</i> jest niepoliczalne."],
+  ["flash","a","lightning","błysk pioruna","<b>flash</b> = błysk (flesz w aparacie). Lightning się błyska, thunder huczy (<i>clap</i>)."],
+  ["gaggle","a","geese","stado gęsi","<b>gaggle</b> brzmi jak gęganie gęsi."],
+  ["panel","a","experts","zespół ekspertów","Jak po polsku: <b>panel</b> ekspertów w dyskusji."],
+  ["bout","a","laughter","napad śmiechu","<b>bout</b> = runda w boksie. Krótki, intensywny napad: też <i>a bout of flu</i>."],
+  ["plague","a","locusts","plaga szarańczy","Jak po polsku: <b>plaga</b>. Biblijna plaga szarańczy."]
+];
+const WORDS = RAW.map(([w,a,of,pl,tip])=>({w,pl,tip,syn:`${a} ___ of ${of}`,ex:`${a} ${w} of ${of}`}));
+// pairs that are easy to mix up — used as preferred distractors
+const CONFUSE = {clump:["tuft"],tuft:["clump"],flash:["clap"],clap:["flash"],grain:["speck"],speck:["grain"],stroke:["spell"],spell:["stroke"],bout:["attack"],attack:["bout"],school:["colony"],colony:["school"],gaggle:["pride"],pride:["gaggle"],series:["course"],course:["series"],anthology:["collection"],collection:["anthology"],wad:["block"],block:["wad"],stretch:["plot"],plot:["stretch"],joint:["rasher"],rasher:["joint"],medley:["troupe"],troupe:["medley"],panel:["troupe"],term:["spell"],breath:["flash"],shock:["tuft"],item:["article"],article:["item"],quiver:["collection"],plague:["colony"],feat:["stroke"],state:["term"]};
+const ROUND = 7, KEY = "group-nouns-gap-v1";
+const byW = Object.fromEntries(WORDS.map(x=>[x.w,x]));
+
+let S; // {lv:{w:0|1|2}, miss:{w:n}, round:n}
+let R; // current round {queue:[...], done:[], idx, total, asked:Set}
+let Q = null, answered = false;
+
+function fresh(){return {lv:Object.fromEntries(WORDS.map(x=>[x.w,0])),miss:{},round:0}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.lv&&Object.keys(v.lv).length===WORDS.length)return v}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+
+function counts(){const c=[0,0,0];for(const w in S.lv)c[S.lv[w]]++;return c}
+function renderBar(){
+  const [n,f,m]=counts(),t=WORDS.length;
+  $("bar").children[0].style.width=(m/t*100)+"%";
+  $("bar").children[1].style.width=(f/t*100)+"%";
+  $("legend").innerHTML=`<span><i style="background:var(--good)"></i>Opanowane ${m}</span><span><i style="background:var(--mid)"></i>Znajome ${f}</span><span><i style="background:var(--line)"></i>Jeszcze nie ${n}</span>`;
+  const lab=["n","f","m"],txt=["nowe","znajome","opanowane"];
+  $("all").innerHTML=WORDS.map(x=>`<li><div><span class="w">${x.w}</span><span class="pl">${esc(x.pl)}</span><span class="syn">${x.ex}</span></div><span class="pill ${lab[S.lv[x.w]]}">${txt[S.lv[x.w]]}</span></li>`).join("");
+}
+
+function newRound(){
+  const left=WORDS.map(x=>x.w).filter(w=>S.lv[w]<2);
+  if(!left.length){R=null;return}
+  // in-progress words first (so they get finished), then most-missed, then new
+  const pick=shuffle(left).sort((a,b)=>(S.lv[b]-S.lv[a])||((S.miss[b]||0)-(S.miss[a]||0))).slice(0,ROUND);
+  R={queue:shuffle(pick),words:pick.slice(),idx:0,total:pick.length,retry:new Set(),right:0,wrong:0};
+  S.round++;save();
+}
+
+function makeQ(w){
+  const x=byW[w], lv=S.lv[w];
+  return {w,type:"write"}; // gap-fill only: every question is typed
+  const mode=["syn","pl","rev"][Math.random()*3|0];
+  let pool=(CONFUSE[w]||[]).slice(0,1);
+  for(const o of shuffle(WORDS.map(y=>y.w)))if(o!==w&&!pool.includes(o)&&pool.length<3)pool.push(o);
+  const opts=shuffle([w,...pool]);
+  return {w,type:"mc",mode,opts};
+}
+
+function next(){
+  answered=false;
+  if(!R||R.idx>=R.queue.length){ if(R) return summary(); newRound(); if(!R) return finished(); }
+  Q=makeQ(R.queue[R.idx]);
+  renderQ();
+}
+
+function head(label){
+  const done=Math.min(R.idx+1,R.queue.length);
+  return `<div class="qhead"><span class="qtype">${label}</span><span class="qcount">Runda ${S.round} · ${done}/${R.queue.length}</span></div>`;
+}
+
+function renderQ(){
+  const x=byW[Q.w], c=$("card");
+  if(Q.type==="mc"){
+    let prompt, ask, label="Wybierz odpowiedź";
+    if(Q.mode==="syn"){prompt=x.syn;ask="Jakie słowo pasuje w lukę?"}
+    else if(Q.mode==="pl"){prompt=esc(x.pl);ask="Jak to jest po angielsku?"}
+    else{prompt=x.ex;ask="Co to znaczy?"}
+    const show=o=>Q.mode==="rev"?esc(byW[o].pl):o;
+    c.innerHTML=head(label)+`<div class="prompt">${prompt}</div><div class="ask">${ask}</div>
+      <div class="opts">${Q.opts.map((o,i)=>`<button class="opt" type="button" data-o="${o}" id="opt${i}"><kbd>${i+1}</kbd><span>${show(o)}</span></button>`).join("")}</div>
+      <div id="fb"></div>`;
+    c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pickMC(b.dataset.o));
+  } else {
+    c.innerHTML=head("Uzupełnij lukę")+`<div class="prompt">${x.syn}</div>
+      <form class="write" id="wf" autocomplete="off"><input id="ans" type="text" spellcheck="false" autocapitalize="off" placeholder="Wpisz brakujące słowo" aria-label="Twoja odpowiedź"><button class="primary" type="submit">Sprawdź</button></form>
+      <div class="row"><button class="linkish" type="button" id="hint">Podpowiedź</button><button class="linkish" type="button" id="idk">Nie wiem</button></div>
+      <div id="fb"></div>`;
+    $("wf").onsubmit=e=>{e.preventDefault();const v=$("ans").value.trim();if(v)checkWrite(v)};
+    $("idk").onclick=()=>checkWrite("");
+    let h=1;$("hint").onclick=()=>{const w=Q.w;$("ans").placeholder=w.slice(0,h)+"_ ".repeat(w.length-h).trim();h=Math.min(h+1,Math.max(1,w.length-2));Q.hinted=true;$("ans").focus()};
+    setTimeout(()=>$("ans")&&$("ans").focus(),30);
+  }
+}
+
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+
+function pickMC(o){
+  if(answered)return;answered=true;
+  const ok=o===Q.w;
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.o===Q.w)b.classList.add("right");else if(b.dataset.o===o)b.classList.add("wrong");else b.classList.add("dim")});
+  grade(ok);
+  feedback(ok,null);
+}
+
+function checkWrite(v){
+  if(answered)return;answered=true;
+  const a=v.toLowerCase().replace(/\s+/g,"");
+  const ok=a===Q.w;
+  $("ans").disabled=true;$("wf").querySelector("button").disabled=true;
+  grade(ok);
+  feedback(ok,v,!ok&&a&&lev(a,Q.w)<=2);
+}
+
+function grade(ok){
+  const w=Q.w;Q.prev=S.lv[w];
+  if(ok){ S.lv[w]=Math.min(2,S.lv[w]+1); R.right++; if(S.lv[w]<2&&!R.retry.has(w+S.lv[w])){R.queue.push(w);R.retry.add(w+S.lv[w])} }
+  else { S.miss[w]=(S.miss[w]||0)+1; S.lv[w]=0; R.wrong++; if(!R.retry.has(w+"x")){R.queue.push(w);R.retry.add(w+"x")} }
+  R.idx++;save();renderBar();
+}
+
+function feedback(ok,typed,close){
+  const x=byW[Q.w];
+  let h=`<div class="fb ${ok?"ok":"no"}">`;
+  if(ok) h+=`<div class="verdict">${S.lv[Q.w]===2?"Dobrze! Słowo opanowane.":"Dobrze! Wpiszesz je jeszcze raz, żeby utrwalić."}</div>`;
+  else{
+    h+=`<div class="verdict">${typed===""?"Zapamiętaj to słowo:":close?"Prawie! Sprawdź pisownię:":"Jeszcze nie. Poprawna odpowiedź:"}</div>`;
+    if(typed) h+=`<div>Twoja odpowiedź: <span class="yours">${esc(typed)}</span></div>`;
+  }
+  h+=`<div class="ink">${x.w}</div><div class="tip">${esc(x.pl)}. ${x.tip}</div><div class="ex">${x.ex}</div>`;
+  h+=`<div class="row">${!ok&&typed?`<button class="linkish" type="button" id="override">Miałam rację (literówka / inna forma)</button>`:"<span></span>"}<button class="primary" type="button" id="go">Dalej ↵</button></div></div>`;
+  $("fb").innerHTML=h;
+  $("go").onclick=next;
+  const ov=$("override"); if(ov) ov.onclick=()=>{ // undo the miss
+    S.miss[Q.w]=Math.max(0,(S.miss[Q.w]||1)-1); S.lv[Q.w]=Math.min(2,Q.prev+1); R.wrong--;R.right++;
+    if(S.lv[Q.w]===2){const i=R.queue.lastIndexOf(Q.w);if(i>=R.idx)R.queue.splice(i,1)}
+    save();renderBar();next();
+  };
+  setTimeout(()=>$("go")&&$("go").focus(),30);
+}
+
+function summary(){
+  const lab=["n","f","m"],txt=["do powtórki","znajome","opanowane"];
+  const [n,f,m]=counts();
+  $("card").innerHTML=`<div class="qhead"><span class="qtype">Koniec rundy ${S.round}</span><span class="qcount">${R.right} dobrze · ${R.wrong} źle</span></div>
+    <div class="summary"><h2>${m===WORDS.length?"Wszystko opanowane!":`Opanowane: ${m} z ${WORDS.length}`}</h2></div>
+    <ul class="slist">${R.words.map(w=>`<li><span class="dot" style="background:var(--${["line","mid","good"][S.lv[w]]})"></span><div><span class="w">${w}</span> <span class="pl">${esc(byW[w].pl)}</span></div><span class="pill ${lab[S.lv[w]]}">${txt[S.lv[w]]}</span></li>`).join("")}</ul>
+    <div class="row"><span class="qcount">Każde słowo trzeba wpisać dobrze dwa razy.</span><button class="primary" type="button" id="go">Następna runda ↵</button></div>`;
+  R=null;$("go").onclick=next;setTimeout(()=>$("go").focus(),30);
+}
+
+function finished(){
+  const hard=Object.entries(S.miss).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $("card").innerHTML=`<div class="qhead"><span class="qtype">Gotowe</span><span class="qcount">${S.round-1} rund</span></div>
+    <div class="big">${WORDS.length} / ${WORDS.length}</div>
+    <div class="summary"><h2>Znasz wszystkie rzeczowniki zbiorowe z Unit 2.</h2></div>
+    ${hard.length?`<div class="ask">Najwięcej pomyłek, warto zerknąć jeszcze raz:</div><ul class="slist">${hard.map(([w,k])=>`<li><span class="dot" style="background:var(--bad)"></span><div><span class="w">${w}</span> <span class="pl">${esc(byW[w].pl)}</span></div><span class="pill n">${k}×</span></li>`).join("")}</ul>`:""}
+    <div class="row"><span class="qcount">Powtórz jutro, żeby utrwalić.</span><button class="primary" type="button" id="again">Ucz się od nowa</button></div>`;
+  $("again").onclick=restart;
+}
+
+function restart(){S=fresh();R=null;save();renderBar();next()}
+$("reset").onclick=()=>{
+  const b=$("reset");
+  if(b.dataset.sure){delete b.dataset.sure;b.textContent="Zacznij od nowa";restart()}
+  else{b.dataset.sure=1;b.textContent="Na pewno? Kliknij ponownie";setTimeout(()=>{delete b.dataset.sure;b.textContent="Zacznij od nowa"},3000)}
+};
+
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
+  if(!answered&&Q&&Q.type==="mc"&&/^[1-4]$/.test(e.key)){const b=$("opt"+(e.key-1));if(b)b.click()}
+});
+
+S=load();renderBar();next();
+</script>
+
+</body></html>

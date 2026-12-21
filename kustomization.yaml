@@ -24,7 +24,21 @@ configMapGenerator:
   # Every page in site/ must be listed here (kustomize has no wildcards).
   # scripts/check.mjs fails when one is missing.
   - name: tutor-site
+    options:
+      annotations:
+        # The pages are larger than 256 KiB. A normal apply copies the whole
+        # object into an annotation, which holds at most 256 KiB, and fails.
+        argocd.argoproj.io/sync-options: ServerSideApply=true
     files:
       - site/index.html
+      - site/angielski-adjectives.html
+      - site/angielski-domy.html
+      - site/angielski-film.html
+      - site/angielski-group-nouns.html
       - site/fizyka-jadrowa.html
+      - site/genetyka-molekularna.html
+      - site/lowcy-liczb.html
+      - site/lowczyni-pierwiastkow.html
       - site/powtorka.html
+      - site/rzut-ukosny.html
+      - site/swiatlo-granica-osrodkow.html

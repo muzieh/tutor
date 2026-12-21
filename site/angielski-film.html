@@ -1,0 +1,613 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Eigo Dojo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Anton&family=Nunito:wght@400;700;900&family=Noto+Sans+JP:wght@900&display=swap">
+<style>
+:root{
+  --paper:#fbfbf7; --ink:#0a0a0a; --tone:#8c8c88; --tone2:#dcdcd6; --tone3:#f0f0ea;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --paper:#0d0d0d; --ink:#f5f5ef; --tone:#8a8a86; --tone2:#2b2b2a; --tone3:#1a1a19; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --paper:#0d0d0d; --ink:#f5f5ef; --tone:#8a8a86; --tone2:#2b2b2a; --tone3:#1a1a19; color-scheme:dark; }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-size:17px;line-height:1.45;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;
+  background-image:radial-gradient(var(--ink) 1px, transparent 1.5px);background-size:9px 9px}
+.app{position:relative;z-index:1;max-width:980px;margin:0 auto;padding-block:16px 48px;padding-inline:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+h1,h2,h3{margin:0;font-family:'Anton','Nunito',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;text-wrap:balance;line-height:1}
+.bang{font-family:'Bangers','Anton',sans-serif;letter-spacing:.04em}
+.kanji{font-family:'Noto Sans JP','Nunito',sans-serif;font-weight:900}
+
+/* ---------- masthead ---------- */
+.masthead{position:relative;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;background:var(--ink);color:var(--paper);padding:22px 22px 26px;
+  clip-path:polygon(0 0,100% 0,100% 82%,72% 100%,0 92%);margin-bottom:22px}
+.masthead::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
+  background-image:radial-gradient(var(--paper) 1.2px, transparent 1.8px);background-size:8px 8px;
+  -webkit-mask-image:linear-gradient(115deg,transparent 55%,#000 100%);mask-image:linear-gradient(115deg,transparent 55%,#000 100%)}
+.masthead h1{font-size:clamp(44px,9vw,84px);line-height:.9}
+.masthead h1 small{display:block;font-family:'Nunito';font-weight:900;font-size:clamp(12px,2vw,16px);letter-spacing:.35em;margin-bottom:8px;opacity:.85}
+.masthead .kana{font-size:clamp(28px,5vw,44px);line-height:1;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.1em;
+  border-left:3px solid var(--paper);padding-left:10px;align-self:start;position:relative;z-index:1}
+.masthead .stats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:1}
+.stat{border:3px solid var(--paper);padding:6px 12px;font-weight:900;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.stat b{font-family:'Anton';font-size:22px;letter-spacing:0;margin-right:4px;font-weight:400}
+
+/* ---------- panels ---------- */
+.panel{position:relative;border:4px solid var(--ink);background:var(--paper);box-shadow:8px 8px 0 var(--ink);padding:18px}
+.panel.tilt-l{transform:rotate(-.8deg)} .panel.tilt-r{transform:rotate(.7deg)}
+.panel.ink{background:var(--ink);color:var(--paper);box-shadow:8px 8px 0 var(--paper),8px 8px 0 4px var(--ink)}
+.tone::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;
+  background-image:radial-gradient(var(--ink) 1.2px, transparent 1.7px);background-size:7px 7px;
+  -webkit-mask-image:linear-gradient(160deg,transparent 45%,#000 100%);mask-image:linear-gradient(160deg,transparent 45%,#000 100%)}
+.chapter{position:absolute;top:-16px;left:14px;background:var(--ink);color:var(--paper);font-family:'Anton';font-size:14px;letter-spacing:.14em;padding:4px 10px;text-transform:uppercase}
+.chapter .kanji{margin-right:6px}
+.grid{display:grid;gap:26px 22px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
+.grid > .wide{grid-column:1/-1}
+
+/* ---------- buttons ---------- */
+.btn{font-family:'Anton','Nunito',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:20px;line-height:1;
+  border:3px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px 22px;
+  display:inline-flex;align-items:center;gap:10px;transition:transform .08s,box-shadow .08s;user-select:none}
+.btn:active,.btn.pressed{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ink{background:var(--ink);color:var(--paper);box-shadow:5px 5px 0 var(--paper),5px 5px 0 3px var(--ink)}
+.btn.ink:active{box-shadow:1px 1px 0 var(--paper),1px 1px 0 3px var(--ink)}
+.btn.big{font-size:26px;padding:18px 28px}
+.btn.sm{font-size:15px;padding:9px 14px;box-shadow:3px 3px 0 var(--ink)}
+.btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+.btn .key{font-family:'Nunito';font-weight:900;font-size:11px;border:2px solid currentColor;padding:1px 5px;letter-spacing:0}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.row.center{justify-content:center}
+.row.between{justify-content:space-between}
+
+/* ---------- gauge (power bar) ---------- */
+.gauge{display:inline-flex;gap:3px;transform:skewX(-14deg)}
+.gauge i{display:block;width:16px;height:12px;border:2px solid var(--ink);background:transparent}
+.gauge i.on{background:var(--ink)}
+.gauge.inv i{border-color:var(--paper)} .gauge.inv i.on{background:var(--paper)}
+.bar{height:16px;border:3px solid var(--ink);background:var(--paper);position:relative;overflow:hidden}
+.bar > i{position:absolute;inset:0;right:auto;background:var(--ink);transition:width .4s}
+.bar > i::after{content:"";position:absolute;inset:0;opacity:.35;background-image:repeating-linear-gradient(-45deg,transparent 0 4px,var(--paper) 4px 6px)}
+
+/* ---------- home ---------- */
+.mission{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.mission h2{font-size:clamp(30px,6vw,48px)}
+.mission .sub{font-weight:700;margin-top:6px}
+.bubble{position:relative;border:3px solid var(--ink);border-radius:26px;background:var(--paper);color:var(--ink);padding:12px 16px;font-weight:700;display:inline-block;max-width:100%}
+.bubble::before{content:"";position:absolute;left:28px;bottom:-16px;border:9px solid transparent;border-top:10px solid var(--ink);border-left-width:4px}
+.bubble::after{content:"";position:absolute;left:31px;bottom:-9px;border:7px solid transparent;border-top:8px solid var(--paper);border-left-width:2px}
+.catlist{display:grid;gap:14px}
+.cat{display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:center;border:3px solid var(--ink);padding:12px 14px;background:var(--paper);position:relative}
+.cat:nth-child(odd){transform:rotate(-.3deg)} .cat:nth-child(even){transform:rotate(.35deg)}
+.cat h3{font-size:24px}
+.cat .en{font-family:'Nunito';font-weight:900;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--tone);display:block;margin-bottom:2px}
+.cat .meta{font-size:14px;font-weight:700;color:var(--tone);grid-column:1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cat .bar{grid-column:1/-1}
+.due{font-family:'Anton';font-size:13px;letter-spacing:.1em;background:var(--ink);color:var(--paper);padding:2px 8px}
+.note{font-size:15px}
+.note p{margin:0 0 10px} .note p:last-child{margin:0}
+.sfx-side{position:absolute;right:-8px;top:-30px;transform:rotate(8deg);font-size:54px;line-height:1;color:var(--paper);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink);pointer-events:none}
+
+/* ---------- session ---------- */
+.stagebar{display:flex;gap:0;border:4px solid var(--ink);margin-bottom:26px;background:var(--paper)}
+.stagebar div{flex:1;padding:8px 6px;text-align:center;font-family:'Anton';font-size:14px;letter-spacing:.1em;text-transform:uppercase;border-right:4px solid var(--ink);position:relative}
+.stagebar div:last-child{border-right:0}
+.stagebar div.on{background:var(--ink);color:var(--paper)}
+.stagebar div.done{background:repeating-linear-gradient(-45deg,transparent 0 5px,var(--tone2) 5px 8px)}
+.stagebar div .kanji{display:block;font-size:11px;opacity:.7}
+.stage{position:relative}
+.arena{position:relative;padding:36px 0 20px;display:grid;justify-items:center;gap:22px;overflow:hidden}
+.burst{position:absolute;inset:-30%;pointer-events:none;opacity:.55;
+  background:repeating-conic-gradient(from 0deg at 50% 50%, var(--ink) 0deg .7deg, transparent .7deg 7.5deg);
+  -webkit-mask-image:radial-gradient(circle at 50% 50%, transparent 28%, #000 62%, transparent 78%);mask-image:radial-gradient(circle at 50% 50%, transparent 28%, #000 62%, transparent 78%)}
+.counter{font-family:'Anton';font-size:16px;letter-spacing:.15em;text-transform:uppercase;display:flex;gap:14px;align-items:center;position:relative;z-index:1}
+
+.card{position:relative;z-index:1;width:min(100%,560px);aspect-ratio:16/10;max-width:100%;perspective:1400px;cursor:pointer}
+.card-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.card.flipped .card-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);background:var(--paper);
+  box-shadow:10px 10px 0 var(--ink);display:grid;place-items:center;padding:22px;text-align:center;overflow:hidden}
+.face.back{transform:rotateY(180deg);background:var(--ink);color:var(--paper);box-shadow:10px 10px 0 var(--paper),10px 10px 0 4px var(--ink)}
+.face .tag{position:absolute;top:10px;left:12px;font-family:'Anton';font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
+.face .hint{position:absolute;bottom:10px;right:14px;font-size:12px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;opacity:.6}
+.face .q{position:absolute;right:-10px;top:-24px;font-size:120px;line-height:1;opacity:.08;font-family:'Bangers'}
+.face .pl{font-weight:900;font-size:clamp(26px,5.5vw,42px);line-height:1.15;text-wrap:balance}
+.face .en{font-family:'Anton';font-size:clamp(30px,6.5vw,56px);line-height:1.05;text-wrap:balance}
+.face .ipa{font-family:'Nunito';font-size:clamp(15px,2.5vw,20px);opacity:.8;margin-top:8px}
+.face .plsm{font-weight:700;font-size:15px;margin-top:10px;opacity:.85}
+.speak{border:2px solid currentColor;background:transparent;border-radius:999px;width:38px;height:38px;display:inline-grid;place-items:center;font-size:18px;margin-top:10px}
+.speak:active{transform:scale(.92)}
+.meetcard{position:relative;z-index:1;width:min(100%,560px);border:4px solid var(--ink);background:var(--paper);box-shadow:10px 10px 0 var(--ink);padding:26px 22px;text-align:center}
+.meetcard .en{font-family:'Anton';font-size:clamp(32px,7vw,58px);line-height:1.05}
+.meetcard .ipa{opacity:.8;font-size:18px;margin-top:6px}
+.meetcard .pl{font-weight:900;font-size:clamp(20px,4vw,28px);margin-top:14px;border-top:3px solid var(--ink);padding-top:12px}
+
+/* typing */
+.typebox{position:relative;z-index:1;width:min(100%,600px);display:grid;gap:14px}
+.prompt{border:4px solid var(--ink);background:var(--paper);box-shadow:10px 10px 0 var(--ink);padding:26px 22px;text-align:center;position:relative}
+.prompt .pl{font-weight:900;font-size:clamp(24px,5vw,38px);line-height:1.15;text-wrap:balance}
+.prompt .tag{position:absolute;top:8px;left:12px;font-family:'Anton';font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+.prompt .hinttxt{margin-top:10px;font-family:'Anton';font-size:22px;letter-spacing:.25em;opacity:.7;min-height:1em}
+.answer{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px}
+.answer input{width:100%;min-width:0;font:900 clamp(20px,4vw,28px) 'Nunito';border:4px solid var(--ink);background:var(--paper);color:var(--ink);padding:12px 14px;box-shadow:6px 6px 0 var(--ink)}
+.answer input::placeholder{color:var(--tone);font-weight:700}
+.verdict{border:4px solid var(--ink);padding:14px 16px;font-weight:700;background:var(--paper);display:grid;gap:8px}
+.verdict.bad{background:repeating-linear-gradient(-45deg,var(--paper) 0 6px,var(--tone3) 6px 9px)}
+.verdict .correct{font-family:'Anton';font-size:clamp(24px,5vw,34px);letter-spacing:.02em}
+.verdict s{opacity:.6}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+
+/* SFX overlay */
+.sfx{position:fixed;inset:0;z-index:50;display:grid;place-items:center;pointer-events:none}
+.sfx .w{font-family:'Bangers';font-size:clamp(90px,24vw,220px);line-height:1;color:var(--paper);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;
+  text-shadow:10px 10px 0 var(--ink);transform:rotate(-8deg);animation:pop .7s cubic-bezier(.2,1.4,.3,1) forwards}
+.sfx .w.kanji{font-family:'Noto Sans JP';font-size:clamp(70px,20vw,190px)}
+.sfx .lines{position:absolute;inset:-20%;opacity:.5;
+  background:repeating-conic-gradient(from 0deg at 50% 50%, var(--ink) 0deg 1deg, transparent 1deg 5deg);
+  -webkit-mask-image:radial-gradient(circle, transparent 22%, #000 55%, transparent 75%);mask-image:radial-gradient(circle, transparent 22%, #000 55%, transparent 75%);
+  animation:fadein .7s forwards}
+@keyframes pop{0%{transform:rotate(-8deg) scale(.2);opacity:0}60%{transform:rotate(-8deg) scale(1.15);opacity:1}100%{transform:rotate(-8deg) scale(1);opacity:1}}
+@keyframes fadein{from{opacity:0}to{opacity:.5}}
+
+/* splash between stages */
+.splash{display:grid;justify-items:center;gap:18px;text-align:center;padding:30px 0}
+.splash .big{font-size:clamp(56px,14vw,130px);line-height:.95;color:var(--paper);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:8px 8px 0 var(--ink);transform:rotate(-4deg)}
+.splash .unlock{border:4px dashed var(--ink);padding:14px 20px;font-weight:900;letter-spacing:.05em}
+
+/* summary */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 8px;border-bottom:2px solid var(--tone2);text-align:left;vertical-align:middle}
+th{font-family:'Anton';font-weight:400;letter-spacing:.12em;text-transform:uppercase;font-size:12px;border-bottom:3px solid var(--ink)}
+td.en{font-weight:900} td.r{text-align:right;white-space:nowrap}
+.mark{font-family:'Bangers';font-size:22px;letter-spacing:.05em}
+.tablewrap{overflow-x:auto}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:2px solid var(--ink);background:var(--paper);font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px}
+.chip.on{background:var(--ink);color:var(--paper)}
+.muted{color:var(--tone)}
+kbd{font-family:'Nunito';font-weight:900;font-size:12px;border:2px solid var(--ink);padding:0 5px;border-radius:3px}
+.danger{border:3px solid var(--ink);padding:12px 14px;display:grid;gap:10px;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:560px){
+  .masthead{grid-template-columns:1fr;clip-path:polygon(0 0,100% 0,100% 88%,60% 100%,0 94%)}
+  .masthead .kana{display:none}
+  .mission{grid-template-columns:1fr}
+  .panel{box-shadow:6px 6px 0 var(--ink)}
+  .panel.tilt-l,.panel.tilt-r{transform:none}
+  .answer{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  .card-inner{transition:none} .sfx .w,.sfx .lines{animation:none} .shake{animation:none} .bar > i{transition:none}
+}
+</style>
+
+<div class="app">
+  <header class="masthead">
+    <h1><small>UNIT 1 · FILM · ANGIELSKI</small>EIGO<br>DOJO</h1>
+    <div class="kana kanji" aria-hidden="true">英語道場</div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <main id="view" aria-live="polite"></main>
+</div>
+<div id="sfx" class="sfx" hidden></div>
+
+<script>
+/* ===================== DANE: słówka ze zdjęcia (Vocabulary summary, Unit 1) ===================== */
+const CATS = [
+  {id:'people', en:'People in film',  pl:'Ludzie w filmie', kanji:'人'},
+  {id:'types',  en:'Types of films',  pl:'Gatunki filmów',  kanji:'型'},
+  {id:'cinema', en:'At the cinema',   pl:'W kinie',         kanji:'館'},
+  {id:'making', en:'Film-making',     pl:'Robienie filmu',  kanji:'作'},
+  {id:'other',  en:'Other',           pl:'Inne słówka',     kanji:'他'},
+];
+const RAW = [
+  // People in film
+  ['people','cast','/kɑːst/','obsada'],
+  ['people','director','/daɪˈrektə(r)/','reżyser'],
+  ['people','extra','/ˈekstrə/','statysta / statystka'],
+  ['people','lead actor','/ˌliːd ˈæktə(r)/','aktor pierwszoplanowy'],
+  ['people','lead actress','/ˌliːd ˈæktrəs/','aktorka pierwszoplanowa'],
+  ['people','main character','/ˌmeɪn ˈkærɪktə(r)/','główny bohater'],
+  ['people','supporting actor','/səˌpɔːtɪŋ ˈæktə(r)/','aktor drugoplanowy'],
+  ['people','supporting actress','/səˌpɔːtɪŋ ˈæktrəs/','aktorka drugoplanowa'],
+  // Types of films
+  ['types','action film','/ˌækʃ(ə)n ˈfɪlm/','film akcji'],
+  ['types','animated film','/ˌænɪmeɪtɪd ˈfɪlm/','film animowany'],
+  ['types','comedy','/ˈkɒmədi/','komedia'],
+  ['types','fantasy film','/ˌfæntəsi ˈfɪlm/','film fantasy'],
+  ['types','horror film','/ˌhɒrə ˈfɪlm/','horror'],
+  ['types','musical','/ˈmjuːzɪk(ə)l/','musical'],
+  ['types','romantic film','/rəʊˌmæntɪk ˈfɪlm/','romans (film o miłości)'],
+  ['types','science fiction film','/ˌsaɪəns ˈfɪkʃən ˌfɪlm/','film science fiction'],
+  ['types','thriller','/ˈθrɪlə(r)/','thriller, dreszczowiec'],
+  // At the cinema
+  ['cinema','Shall I (buy) ...?','','Może (kupię)...?',['shall i buy']],
+  ['cinema','Shall we watch ...?','','Obejrzymy...?',['shall we watch']],
+  ['cinema','Would you like something to drink as well?','','Chciałbyś / Chciałabyś też coś do picia?'],
+  ['cinema','Would you like to go to the cinema tonight?','','Chciałbyś / Chciałabyś pójść dziś wieczorem do kina?'],
+  ['cinema',"Yes, I'd love to!",'','Tak, bardzo!',['yes i would love to']],
+  // Film-making
+  ['making','audience','/ˈɔːdiəns/','widownia'],
+  ['making','costume designer','/ˌkɒstjuːm dɪˈzaɪnə(r)/','kostiumograf / kostiumografka'],
+  ['making','make-up artist','/ˌmeɪkˌʌp ˈɑːtɪst/','wizażysta / wizażystka',['makeup artist','make up artist']],
+  ['making','plot','/plɒt/','fabuła'],
+  ['making','record a soundtrack','/rɪˌkɔːd ə ˈsaʊn(d)ˌtræk/','nagrywać ścieżkę dźwiękową'],
+  ['making','shoot a film','/ˌʃuːt ə ˈfɪlm/','nakręcić film'],
+  ['making','subtitles','/ˈsʌbˌtaɪt(ə)lz/','napisy (w filmie)'],
+  ['making','write a script','/ˌraɪt ə ˈskrɪpt/','napisać scenariusz'],
+  // Other
+  ['other','admire','/ədˈmaɪə(r)/','podziwiać'],
+  ['other','alien','/ˈeɪliən/','obcy, kosmita'],
+  ['other','athlete','/ˈæθliːt/','sportowiec'],
+  ['other','average','/ˈæv(ə)rɪdʒ/','średni'],
+  ['other','big screen','/ˌbɪg ˈskriːn/','duży ekran (kino)'],
+  ['other','budget','/ˈbʌdʒɪt/','budżet'],
+  ['other','century','/ˈsentʃəri/','wiek, stulecie'],
+  ['other','CGI','/ˌsiː ˌdʒiː ˈaɪ/','obraz generowany komputerowo (computer-generated imagery)',['computer generated imagery','computer-generated imagery']],
+  ['other','colonise','/ˈkɒlənaɪz/','kolonizować',['colonize']],
+  ['other','concessions','/kənˈseʃ(ə)nz/','bilety ulgowe'],
+  ['other','develop','/dɪˈveləp/','rozwinąć'],
+  ['other','digital','/ˈdɪdʒɪt(ə)l/','cyfrowy'],
+  ['other','drama','/ˈdrɑːmə/','dramat'],
+  ['other','edit the film','/ˌedɪt ðə ˈfɪlm/','montować film'],
+  ['other','especially','/ɪˈspeʃ(ə)li/','szczególnie'],
+  ['other','exist','/ɪgˈzɪst/','istnieć'],
+  ['other','explain','/ɪkˈspleɪn/','tłumaczyć, wyjaśniać'],
+  ['other','famous for','/ˈfeɪməs fə(r)/','znany z'],
+  ['other','film buff','/ˈfɪlm ˌbʌf/','kinoman'],
+  ['other','film industry','/ˌfɪlm ˈɪndəstri/','przemysł filmowy'],
+  ['other','film-maker','/ˈfɪlmˌmeɪkə(r)/','filmowiec',['filmmaker','film maker']],
+  ['other','kindergarten','/ˈkɪndəˌgɑːt(ə)n/','przedszkole'],
+  ['other','martial arts','/ˌmɑːʃ(ə)l ˌɑːts/','sztuki walki'],
+  ['other','motion capture','/ˈməʊʃ(ə)n ˌkæptʃə(r)/','przechwytywanie ruchów'],
+  ['other','period','/ˈpɪəriəd/','okres'],
+  ['other','purpose','/ˈpɜːpəs/','cel'],
+  ['other','recommend','/ˌrekəˈmend/','rekomendować, polecać'],
+  ['other','review','/rɪˈvjuː/','recenzja'],
+  ['other','reviewer','/rɪˈvjuːə(r)/','recenzent'],
+  ['other','rom-com','/ˈrɒmˌkɒm/','komedia romantyczna',['romcom','rom com']],
+  ['other','sci-fi','/ˈsaɪˌfaɪ/','film science fiction (skrót)',['scifi','sci fi']],
+  ['other','screen','/skriːn/','ekran, sala kinowa'],
+  ['other','seat','/siːt/','miejsce (siedzenie)'],
+  ['other','sequel','/ˈsiːkwəl/','dalszy ciąg, kontynuacja'],
+  ['other','silent film','/ˈsaɪlənt ˌfɪlm/','film niemy'],
+  ['other','space','/speɪs/','kosmos'],
+  ['other','special effect','/ˌspeʃəl ɪˈfekt/','efekt specjalny'],
+  ['other','spy','/spaɪ/','szpieg'],
+  ['other','take place','/ˌteɪk ˈpleɪs/','dziać się (gdzieś, kiedyś)'],
+  ['other',"What's on?",'/wɒts ˈɒn/','Co grają? (repertuar w kinie)',['whats on']],
+];
+const WORDS = RAW.map((r,i)=>({id:'w'+i, c:r[0], en:r[1], ipa:r[2], pl:r[3], alt:r[4]||[]}));
+const BY_ID = Object.fromEntries(WORDS.map(w=>[w.id,w]));
+
+/* ===================== USTAWIENIA NAUKI (na podstawie badań) ===================== */
+const SET_SIZE = 8;                          // 5–8 słówek na sesję
+const MAX_NEW  = 6;                          // max nowych słówek w misji dnia
+const INTERVALS = [0,1,3,7,14,30,60];        // dni przerwy dla poziomu 1..6
+const INT_LABEL = ['dziś','jutro','za 3 dni','za tydzień','za 2 tygodnie','za miesiąc','za 2 miesiące'];
+const MASTER_LVL = 3;                        // 3 poprawne sesje z rosnącą przerwą = opanowane
+const DAY = 86400000;
+const today = ()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+
+/* ===================== STAN ===================== */
+const KEY='eigo-dojo-v1';
+let S = {p:{}, xp:0, streak:0, last:0, sessions:0};
+let session=null; let view='home'; let ui={};
+function load(){ try{const j=localStorage.getItem(KEY); if(j){S=Object.assign(S,JSON.parse(j));}}catch(e){} }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+function P(id){ return S.p[id] || (S.p[id]={l:0,due:0,seen:0,ok:0,bad:0}); }
+const isNew = id => P(id).seen===0;
+const isDue = id => P(id).seen>0 && P(id).due<=today();
+const isMastered = id => P(id).l>=MASTER_LVL;
+
+/* ===================== POMOCNICZE ===================== */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function norm(s){ return s.toLowerCase().replace(/[’']/g,"'").replace(/[.,!?…"()\[\]]/g,'').replace(/-/g,' ').replace(/\s+/g,' ').trim(); }
+function speak(text){ try{ if(!('speechSynthesis' in window)) return; const u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=.9; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+function sfx(word, kanji){
+  const el=$('#sfx'); el.innerHTML=`<div class="lines"></div><div class="w ${kanji?'kanji':''}">${esc(word)}</div>`;
+  el.hidden=false; clearTimeout(ui.sfxT); ui.sfxT=setTimeout(()=>{el.hidden=true;},750);
+}
+function gauge(l,inv){ let s=`<span class="gauge ${inv?'inv':''}" title="poziom ${l}/6">`; for(let i=1;i<=6;i++) s+=`<i class="${i<=l?'on':''}"></i>`; return s+'</span>'; }
+function catOf(w){ return CATS.find(c=>c.id===w.c); }
+function pluralS(n,a,b,c){ // 1 słówko, 2-4 słówka, 5+ słówek
+  if(n===1) return a; const m=n%10, h=n%100; if(m>=2&&m<=4&&!(h>=12&&h<=14)) return b; return c; }
+
+/* ===================== BUDOWANIE SESJI ===================== */
+function pickSet(catId){
+  let pool = WORDS.filter(w=>!catId || w.c===catId);
+  const due = pool.filter(w=>isDue(w.id)).sort((a,b)=>P(a.id).due-P(b.id).due);
+  const fresh = pool.filter(w=>isNew(w.id));
+  let set = due.slice(0,SET_SIZE);
+  const roomNew = Math.min(SET_SIZE-set.length, catId?SET_SIZE:MAX_NEW);
+  set = set.concat(fresh.slice(0,Math.max(0,roomNew)));
+  if(set.length<SET_SIZE && catId){ // nic nowego i nic do powtórki → ćwicz najsłabsze
+    const rest = pool.filter(w=>!set.includes(w)).sort((a,b)=>P(a.id).l-P(b.id).l || P(a.id).due-P(b.id).due);
+    set = set.concat(rest.slice(0,SET_SIZE-set.length));
+  }
+  return set;
+}
+function startSession(catId){
+  const set = pickSet(catId);
+  if(!set.length) return;
+  session = {cat:catId, ids:set.map(w=>w.id), stage:'meet', q:[], res:{}, cur:null, flipped:false, attempts:0, copy:false, hint:'', verdict:null};
+  set.forEach(w=>session.res[w.id]={fcBad:0,tyBad:0});
+  session.meet = set.filter(w=>isNew(w.id)).map(w=>w.id);
+  set.forEach(w=>{ if(isNew(w.id)){ const p=P(w.id); p.seen=1; p.due=today()+DAY; } });
+  save();
+  if(session.meet.length){ session.q=session.meet.slice(); }
+  else { session.stage='fc'; session.q=shuffle(session.ids); }
+  session.cur=session.q.shift();
+  view='session'; render();
+}
+function nextStage(){
+  if(session.stage==='meet'){ session.stage='fc'; session.q=shuffle(session.ids); session.cur=session.q.shift(); session.flipped=false; }
+  else if(session.stage==='fc'){ session.stage='splash'; }
+  else if(session.stage==='splash'){ session.stage='type'; session.q=shuffle(session.ids); session.cur=session.q.shift(); session.attempts=0; session.copy=false; session.hint=''; session.verdict=null; }
+  else if(session.stage==='type'){ finishSession(); return; }
+  render();
+}
+function finishSession(){
+  const t=today(); let gained=0; session.summary=[];
+  session.ids.forEach(id=>{
+    const p=P(id), r=session.res[id];
+    if(r.tyBad===0 && r.fcBad===0){ p.l=Math.min(6,p.l+1); gained+=10; }
+    else if(r.tyBad===0){ p.l=Math.max(1,p.l); gained+=6; }
+    else { p.l=1; gained+=3; }
+    p.due = t + INTERVALS[p.l]*DAY; p.ok += (r.tyBad===0?1:0); p.bad += (r.tyBad>0?1:0);
+    session.summary.push({id, r, l:p.l, next:INT_LABEL[p.l]});
+  });
+  S.xp+=gained; S.sessions++;
+  if(S.last===t){} else if(S.last===t-DAY){ S.streak++; } else { S.streak=1; }
+  S.last=t; session.gained=gained; session.stage='done'; save(); render();
+}
+
+/* ===================== WIDOKI ===================== */
+function renderStats(){
+  const due=WORDS.filter(w=>isDue(w.id)).length, m=WORDS.filter(w=>isMastered(w.id)).length;
+  $('#stats').innerHTML = `<span class="stat"><b>${S.xp}</b>XP</span><span class="stat"><b>${S.streak}</b>${pluralS(S.streak,'dzień','dni','dni')} z rzędu</span><span class="stat"><b>${m}/${WORDS.length}</b>opanowane</span><span class="stat"><b>${due}</b>do powtórki</span>`;
+}
+function render(){ renderStats(); const v=$('#view'); if(view==='home') v.innerHTML=homeHTML(); else if(view==='list') v.innerHTML=listHTML(); else v.innerHTML=sessionHTML(); bind(); }
+
+function homeHTML(){
+  const due=WORDS.filter(w=>isDue(w.id)), fresh=WORDS.filter(w=>isNew(w.id));
+  const set=pickSet(null); const nDue=set.filter(w=>isDue(w.id)).length, nNew=set.filter(w=>isNew(w.id)).length;
+  const allDone = set.length===0;
+  const bubble = allDone ? 'Na dziś wszystko zrobione! Wróć jutro albo poćwicz jedną kategorię.' :
+    (S.sessions===0 ? 'Cześć! Zaczynamy od karteczek. Najpierw poznasz słówka, potem sprawdzimy, czy je pamiętasz, a na końcu je wpiszesz.' :
+    `Dziś: ${nDue} ${pluralS(nDue,'powtórka','powtórki','powtórek')} i ${nNew} ${pluralS(nNew,'nowe słówko','nowe słówka','nowych słówek')}. Dasz radę!`);
+  const cats = CATS.map(c=>{
+    const ws=WORDS.filter(w=>w.c===c.id); const m=ws.filter(w=>isMastered(w.id)).length; const d=ws.filter(w=>isDue(w.id)).length; const n=ws.filter(w=>isNew(w.id)).length;
+    return `<div class="cat">
+      <div><span class="en">${esc(c.en)}</span><h3><span class="kanji" aria-hidden="true">${c.kanji}</span> ${esc(c.pl)}</h3></div>
+      <button class="btn sm ink" data-cat="${c.id}">Ćwicz</button>
+      <div class="meta">${m}/${ws.length} opanowane ${d?`<span class="due">${d} do powtórki</span>`:''} ${n?`<span>${n} ${pluralS(n,'nowe','nowe','nowych')}</span>`:''}</div>
+      <div class="bar"><i style="width:${Math.round(100*m/ws.length)}%"></i></div>
+    </div>`; }).join('');
+  return `
+  <div class="grid">
+    <section class="panel tone wide tilt-l" style="padding-top:26px">
+      <span class="chapter"><span class="kanji">今日</span>Misja dnia</span>
+      <div class="mission">
+        <div>
+          <h2>${allDone?'Koniec na dziś!':'Gotowa?'}</h2>
+          <div class="sub">${allDone?'Wszystkie powtórki zrobione.':`Zestaw: ${set.length} ${pluralS(set.length,'słówko','słówka','słówek')} · karteczki, potem pisanie`}</div>
+          <div style="margin-top:16px"><div class="bubble">${esc(bubble)}</div></div>
+        </div>
+        <button class="btn big ink" id="startMission" ${allDone?'disabled':''}>START <span class="kanji" aria-hidden="true">行</span></button>
+      </div>
+      <div class="bang sfx-side" aria-hidden="true">GO!</div>
+    </section>
+
+    <section class="panel tilt-r" style="padding-top:26px">
+      <span class="chapter"><span class="kanji">章</span>Kategorie</span>
+      <div class="catlist">${cats}</div>
+    </section>
+
+    <section class="panel" style="padding-top:26px">
+      <span class="chapter"><span class="kanji">道</span>Jak działa dojo</span>
+      <div class="note">
+        <p><b>1. Poznaj.</b> Nowe słówko widzisz najpierw w całości: po angielsku, z wymową i po polsku.</p>
+        <p><b>2. Karteczki.</b> Widzisz polskie słowo i próbujesz przypomnieć sobie angielskie <i>zanim</i> odwrócisz kartę. Takie przypominanie buduje pamięć dużo mocniej niż samo czytanie.</p>
+        <p><b>3. Pisanie.</b> Gdy wszystkie karteczki są zaliczone, odblokowuje się wpisywanie z klawiatury. Po błędzie od razu widzisz poprawną pisownię i piszesz ją jeszcze raz.</p>
+        <p><b>Powtórki.</b> Dobrze napisane słówko wraca po 1 dniu, potem po 3, 7, 14 i 30 dniach. Błąd cofa je na jutro. Po 3 udanych powtórkach słówko jest <b>opanowane</b>.</p>
+        <p class="muted">Sesja to najwyżej ${SET_SIZE} słówek, bo małe porcje mieszane z powtórkami zapamiętuje się lepiej niż długie listy.</p>
+        <div class="row" style="margin-top:14px"><button class="btn sm" id="goList">Wszystkie słówka</button></div>
+      </div>
+    </section>
+
+    <section class="panel wide" style="padding-top:26px">
+      <span class="chapter"><span class="kanji">設</span>Dla rodzica</span>
+      <div class="note">
+        <p>Postępy zapisują się w tej przeglądarce na tym urządzeniu. Najlepiej ćwiczyć codziennie na tym samym telefonie lub komputerze. Skróty na klawiaturze: <kbd>Spacja</kbd> odwraca kartę, <kbd>1</kbd> = nie wiem, <kbd>2</kbd> = wiem, <kbd>Enter</kbd> sprawdza wpisane słowo.</p>
+        <div class="danger" id="dangerBox">
+          <div>Usunąć wszystkie postępy i zacząć od zera?</div>
+          <div class="row"><button class="btn sm" id="resetAsk">Wyczyść postępy</button></div>
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+function listHTML(){
+  const f = ui.filter||'all';
+  const chips = [['all','Wszystkie'],...CATS.map(c=>[c.id,c.pl]),['due','Do powtórki'],['mastered','Opanowane']].map(([id,n])=>`<button class="chip ${f===id?'on':''}" data-f="${id}">${esc(n)}</button>`).join('');
+  const ws = WORDS.filter(w=> f==='all' || (f==='due'&&isDue(w.id)) || (f==='mastered'&&isMastered(w.id)) || w.c===f);
+  const rows = ws.map(w=>{const p=P(w.id); const st = isNew(w.id)?'<span class="muted">nowe</span>':(isDue(w.id)?'<span class="due">powtórka</span>':esc(INT_LABEL[p.l]||''));
+    return `<tr><td class="en">${esc(w.en)} <button class="speak" style="width:28px;height:28px;font-size:13px;margin:0 0 0 4px" data-say="${esc(w.en)}" aria-label="posłuchaj">▶</button></td><td class="muted">${esc(w.ipa)}</td><td>${esc(w.pl)}</td><td>${gauge(p.l)}</td><td class="r">${st}</td></tr>`;}).join('');
+  return `<section class="panel" style="padding-top:26px"><span class="chapter"><span class="kanji">語</span>Słówka · ${ws.length}</span>
+    <div class="row between" style="margin-bottom:12px"><div class="filters">${chips}</div><button class="btn sm" id="goHome">← Dojo</button></div>
+    <div class="tablewrap"><table><thead><tr><th>English</th><th>Wymowa</th><th>Polski</th><th>Poziom</th><th class="r">Następna</th></tr></thead><tbody>${rows}</tbody></table></div>
+  </section>`;
+}
+
+function stageBar(){
+  const st=[['meet','Poznaj','一'],['fc','Karteczki','二'],['type','Pisanie','三']];
+  const order=['meet','fc','splash','type','done']; const ci=order.indexOf(session.stage);
+  return `<div class="stagebar">${st.map(([id,n,k])=>{const i=order.indexOf(id); const cls = (id===session.stage||(session.stage==='splash'&&id==='fc'))?'on':(i<ci?'done':''); return `<div class="${cls}"><span class="kanji">第${k}話</span>${n}</div>`;}).join('')}</div>`;
+}
+function sessionHTML(){
+  const w=BY_ID[session.cur]; const total=session.ids.length;
+  const back = `<div class="row between" style="margin-bottom:14px"><button class="btn sm" id="quit">← Przerwij</button><span class="counter">${catLabel()}</span></div>`;
+  if(session.stage==='meet'){
+    const i=session.meet.length-session.q.length;
+    return back+stageBar()+`<section class="panel stage" style="padding-top:28px"><span class="chapter"><span class="kanji">第一話</span>Poznaj nowe słówka</span>
+      <div class="arena"><div class="counter">${i} / ${session.meet.length}</div>
+        <div class="meetcard"><div class="en">${esc(w.en)}</div><div class="ipa">${esc(w.ipa)}</div>
+          <button class="speak" data-say="${esc(w.en)}" aria-label="posłuchaj">▶</button>
+          <div class="pl">${esc(w.pl)}</div></div>
+        <div class="row center"><button class="btn ink big" id="meetNext">Dalej <span class="key">Spacja</span></button></div>
+      </div></section>`;
+  }
+  if(session.stage==='fc'){
+    const done=total-session.q.length-1; const c=catOf(w);
+    return back+stageBar()+`<section class="panel stage" style="padding-top:28px"><span class="chapter"><span class="kanji">第二話</span>Karteczki · przypomnij sobie po angielsku</span>
+      <div class="arena"><div class="burst" aria-hidden="true"></div>
+        <div class="counter">${done} / ${total} zaliczone</div>
+        <div class="card ${session.flipped?'flipped':''}" id="card" role="button" tabindex="0" aria-label="Odwróć kartę">
+          <div class="card-inner">
+            <div class="face front"><span class="tag">${esc(c.pl)}</span><span class="q" aria-hidden="true">?</span><div class="pl">${esc(w.pl)}</div><span class="hint">dotknij, aby odwrócić</span></div>
+            <div class="face back"><span class="tag">English</span><div><div class="en">${esc(w.en)}</div><div class="ipa">${esc(w.ipa)}</div><div class="plsm">${esc(w.pl)}</div><button class="speak" data-say="${esc(w.en)}" aria-label="posłuchaj">▶</button></div></div>
+          </div>
+        </div>
+        <div class="row center">
+          ${session.flipped
+            ? `<button class="btn" id="fcBad">Nie wiem <span class="key">1</span></button><button class="btn ink" id="fcGood">Wiem! <span class="key">2</span></button>`
+            : `<button class="btn ink" id="flip">Odwróć <span class="key">Spacja</span></button>`}
+        </div>
+      </div></section>`;
+  }
+  if(session.stage==='splash'){
+    const bad=Object.values(session.res).reduce((a,r)=>a+r.fcBad,0);
+    return back+stageBar()+`<section class="panel ink stage"><div class="splash">
+      <div class="bang big">KARTECZKI<br>ZALICZONE!</div>
+      <div>${bad===0?'Wszystko za pierwszym razem. Niesamowite!':`Pomyłek: ${bad}. Teraz utrwalimy to pisaniem.`}</div>
+      <div class="unlock"><span class="kanji">第三話</span> ODBLOKOWANO: PISANIE Z KLAWIATURY</div>
+      <button class="btn big" id="toType" style="color:var(--ink);background:var(--paper)">Piszę! <span class="key">Spacja</span></button>
+    </div></section>`;
+  }
+  if(session.stage==='type'){
+    const done=total-session.q.length-1; const c=catOf(w); const v=session.verdict;
+    return back+stageBar()+`<section class="panel stage" style="padding-top:28px"><span class="chapter"><span class="kanji">第三話</span>Pisanie · wpisz po angielsku</span>
+      <div class="arena"><div class="burst" aria-hidden="true" style="opacity:.25"></div>
+        <div class="counter">${done} / ${total} zaliczone</div>
+        <div class="typebox">
+          <div class="prompt ${v&&v.bad?'shake':''}"><span class="tag">${esc(c.pl)}</span><div class="pl">${esc(w.pl)}</div><div class="hinttxt">${esc(session.hint)}</div></div>
+          ${v ? `<div class="verdict ${v.bad?'bad':''}">${v.html}</div>` : ''}
+          <form class="answer" id="typeForm" autocomplete="off">
+            <label class="sr" for="ans">Wpisz po angielsku</label>
+            <input id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${session.copy?'przepisz poprawnie':'po angielsku...'}" ${v&&!v.bad?'disabled':''}>
+            ${v&&!v.bad ? `<button class="btn ink" type="button" id="typeNext">Dalej <span class="key">Enter</span></button>` : `<button class="btn ink" type="submit">Sprawdź <span class="key">Enter</span></button>`}
+          </form>
+        </div>
+      </div></section>`;
+  }
+  if(session.stage==='done'){
+    const rows=session.summary.map(s=>{const w=BY_ID[s.id]; const ok=s.r.tyBad===0&&s.r.fcBad===0; const mark= ok?'BAM!':(s.r.tyBad===0?'OK':'ガーン');
+      return `<tr><td class="en">${esc(w.en)}</td><td>${esc(w.pl)}</td><td><span class="mark ${mark==='ガーン'?'kanji':''}">${mark}</span></td><td>${gauge(s.l)}</td><td class="r">${esc(s.next)}</td></tr>`;}).join('');
+    const perfect=session.summary.every(s=>s.r.tyBad===0&&s.r.fcBad===0);
+    return back+stageBar()+`<section class="panel ink stage"><div class="splash">
+      <div class="bang big">${perfect?'PERFEKT!':'SESJA<br>ZALICZONA'}</div>
+      <div style="font-family:'Anton';font-size:28px;letter-spacing:.06em">+${session.gained} XP · seria: ${S.streak} ${pluralS(S.streak,'dzień','dni','dni')}</div>
+    </div></section>
+    <section class="panel" style="margin-top:28px;padding-top:26px"><span class="chapter"><span class="kanji">次</span>Kiedy powtórka</span>
+      <div class="tablewrap"><table><thead><tr><th>English</th><th>Polski</th><th>Wynik</th><th>Poziom</th><th class="r">Następna</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="row" style="margin-top:16px"><button class="btn ink" id="goHome">Wróć do dojo</button><button class="btn" id="again">Jeszcze jedna sesja</button></div>
+    </section>`;
+  }
+  return '';
+}
+function catLabel(){ if(!session.cat) return 'Misja dnia'; return catOf({c:session.cat}).pl; }
+
+/* ===================== LOGIKA PISANIA ===================== */
+function checkAnswer(raw){
+  const w=BY_ID[session.cur]; const a=norm(raw); if(!a) return;
+  const answers=[w.en,...w.alt].map(norm);
+  const r=session.res[w.id];
+  if(answers.includes(a)){
+    if(session.copy){ // przepisane poprawnie po błędzie → wraca do kolejki
+      session.verdict={bad:false,html:`<div>Dobrze przepisane. Słówko wróci jeszcze raz w tej sesji.</div><div class="correct">${esc(w.en)}</div>`};
+      session.q.push(w.id); session.requeued=true;
+    } else {
+      sfx(session.attempts?'OK!':'BAM!'); speak(w.en);
+      session.verdict={bad:false,html:`<div>${session.attempts?'Jest!':'Idealnie!'}</div><div class="correct">${esc(w.en)} <span class="muted" style="font-family:'Nunito';font-size:15px;font-weight:700">${esc(w.ipa)}</span></div>`};
+    }
+    render(); setTimeout(()=>{ const b=$('#typeNext'); if(b) b.focus(); },30);
+    return;
+  }
+  // błąd
+  r.tyBad++; session.attempts++;
+  if(session.copy || session.attempts>=2){
+    sfx('ガーン',true);
+    session.copy=true; session.hint='';
+    session.verdict={bad:true,html:`<div>Twoja wersja: <s>${esc(raw)}</s></div><div>Poprawnie:</div><div class="correct">${esc(w.en)}</div><div>Przepisz to słowo dokładnie.</div>`};
+    speak(w.en);
+  } else {
+    sfx('ガーン',true);
+    session.hint = w.en.split(' ').map(x=>x[0]+'_'.repeat(Math.max(0,x.length-1))).join('  ');
+    session.verdict={bad:true,html:`<div>Prawie. Podpowiedź: zaczyna się na <b>${esc(w.en[0].toUpperCase())}</b>, ${w.en.length} ${pluralS(w.en.length,'znak','znaki','znaków')}. Spróbuj jeszcze raz.</div>`};
+  }
+  render(); const i=$('#ans'); if(i){ i.focus(); }
+}
+function typeNext(){
+  if(session.q.length===0){ nextStage(); return; }
+  session.cur=session.q.shift(); session.attempts=0; session.copy=false; session.hint=''; session.verdict=null; render(); const i=$('#ans'); if(i) i.focus();
+}
+
+/* ===================== ZDARZENIA ===================== */
+function bind(){
+  const v=$('#view');
+  v.querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation(); speak(b.dataset.say);}));
+  v.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>startSession(b.dataset.cat)));
+  v.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{ui.filter=b.dataset.f; render();}));
+  const on=(id,fn)=>{const el=$('#'+id); if(el) el.addEventListener('click',fn);};
+  on('startMission',()=>startSession(null));
+  on('goList',()=>{view='list';render();window.scrollTo(0,0);});
+  on('goHome',()=>{view='home';session=null;render();window.scrollTo(0,0);});
+  on('quit',()=>{view='home';session=null;render();window.scrollTo(0,0);});
+  on('again',()=>startSession(session.cat));
+  on('resetAsk',()=>{ const box=$('#dangerBox'); box.innerHTML=`<div><b>Na pewno?</b> Wszystkie poziomy, XP i seria dni znikną.</div><div class="row"><button class="btn sm ink" id="resetYes">Tak, wyczyść</button><button class="btn sm" id="resetNo">Nie</button></div>`;
+    $('#resetYes').addEventListener('click',()=>{S={p:{},xp:0,streak:0,last:0,sessions:0}; save(); render();}); $('#resetNo').addEventListener('click',render); });
+  on('meetNext',()=>{ if(session.q.length===0){ nextStage(); } else { session.cur=session.q.shift(); render(); } });
+  on('flip',flipCard); on('card',flipCard);
+  on('fcGood',()=>fcAnswer(true)); on('fcBad',()=>fcAnswer(false));
+  on('toType',()=>{ nextStage(); setTimeout(()=>{const i=$('#ans'); if(i) i.focus();},50); });
+  on('typeNext',typeNext);
+  const f=$('#typeForm'); if(f){ f.addEventListener('submit',e=>{e.preventDefault(); checkAnswer($('#ans').value);}); }
+  const i=$('#ans'); if(i && !i.disabled && session && session.stage==='type' && !ui.noAutoFocus){ i.focus(); }
+}
+function flipCard(){ if(session.flipped) return; session.flipped=true; render(); }
+function fcAnswer(good){
+  const id=session.cur; const r=session.res[id];
+  if(good){ sfx('BAM!'); if(session.q.length===0){ session.flipped=false; nextStage(); return; } }
+  else { r.fcBad++; sfx('ガーン',true); const pos=Math.min(session.q.length,2); session.q.splice(pos,0,id); }
+  session.cur=session.q.shift(); session.flipped=false; render();
+}
+document.addEventListener('keydown',e=>{
+  if(!session || view!=='session') return;
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(session.stage==='type'){ if(e.key==='Enter' && $('#typeNext')){ e.preventDefault(); typeNext(); } return; }
+  if(tag==='input'||tag==='textarea') return;
+  if(e.key===' '){ e.preventDefault(); if(session.stage==='meet') $('#meetNext').click(); else if(session.stage==='fc') flipCard(); else if(session.stage==='splash') $('#toType').click(); }
+  if(session.stage==='fc' && session.flipped){ if(e.key==='1') fcAnswer(false); if(e.key==='2') fcAnswer(true); }
+});
+
+/* ===================== START ===================== */
+function start(hot){
+  load();
+  if(hot && hot.S){ S=hot.S; session=hot.session||null; view=hot.view||'home'; ui.filter=hot.filter; }
+  try{ window.claude?.hot?.snapshot?.(()=>({S,session,view,filter:ui.filter})); }catch(e){}
+  render();
+}
+(window.claude?.hot?.ready) ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+
+</body></html>

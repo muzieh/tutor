@@ -1,0 +1,317 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Genetyka molekularna</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: jedna wąska kolumna "kartka z zadaniem", nad nią pasek postępu i nić DNA w kolorach zasad */
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#18232e; --muted:#5c6b78; --line:#d9e0e6;
+  --accent:#2f5d8a; --accent-ink:#ffffff;
+  --ok:#1f7a4d; --ok-bg:#e3f4ea; --bad:#b03a2e; --bad-bg:#fbe9e6;
+  --A:#2e8b57; --T:#c0392b; --G:#c98a12; --C:#2f6db5; --U:#8e44ad;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --paper:#18212a; --ink:#e6edf3; --muted:#9aabb9; --line:#2b3844;
+  --accent:#7fb0e0; --accent-ink:#0d1620;
+  --ok:#6fd39c; --ok-bg:#183326; --bad:#f08b7f; --bad-bg:#3a1f1c;
+  --A:#5cc98b; --T:#ee7a6d; --G:#e8b54a; --C:#78a9ea; --U:#c08ae0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --paper:#18212a; --ink:#e6edf3; --muted:#9aabb9; --line:#2b3844;
+  --accent:#7fb0e0; --accent-ink:#0d1620;
+  --ok:#6fd39c; --ok-bg:#183326; --bad:#f08b7f; --bad-bg:#3a1f1c;
+  --A:#5cc98b; --T:#ee7a6d; --G:#e8b54a; --C:#78a9ea; --U:#c08ae0; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body)}
+.wrap{max-width:680px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font:800 clamp(28px,6vw,40px)/1.1 var(--display);margin:0;text-wrap:balance}
+h2{font:600 22px/1.25 var(--display);margin:0;text-wrap:balance}
+.strand{font:700 13px/1 var(--mono);letter-spacing:.25em;overflow:hidden;white-space:nowrap}
+.b-A{color:var(--A)}.b-T{color:var(--T)}.b-G{color:var(--G)}.b-C{color:var(--C)}.b-U{color:var(--U)}
+.lead{color:var(--muted);margin:0;max-width:60ch}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.eyebrow{font:600 12px/1 var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;background:var(--paper)}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt .k{font:700 14px/1.6 var(--mono);color:var(--muted);min-width:1.2em}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt[disabled]{cursor:default}
+.seq{font:700 20px/1.4 var(--mono);letter-spacing:.18em;word-break:break-all}
+input[type=text]{font:700 18px var(--mono);letter-spacing:.12em;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box;text-transform:uppercase}
+.fb{border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.fb.ok{background:var(--ok-bg)}.fb.bad{background:var(--bad-bg)}
+.fb strong{font-family:var(--display)}
+.fb.ok strong{color:var(--ok)}.fb.bad strong{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;background:var(--accent);color:var(--accent-ink);font:600 16px/1 var(--body);padding:13px 20px;border-radius:10px}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.hint{color:var(--muted);font-size:14px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.big{font:800 54px/1 var(--display);font-variant-numeric:tabular-nums}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px 14px;font-size:15px;background:var(--bg);border-radius:10px;padding:12px}
+.codes b{font-family:var(--mono);letter-spacing:.08em}
+textarea{font:17px/1.5 var(--body);padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box;min-height:120px;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.model{border-left:4px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.model ul{margin:0;padding-left:20px}
+.model .lbl{font:600 12px/1 var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="strand" id="strand" aria-hidden="true"></div>
+  <div id="app"></div>
+</div>
+
+<script>
+const TOPICS=["Kwasy nukleinowe","Replikacja DNA","Geny i genom","Kod genetyczny","Transkrypcja","Translacja","Zadania z sekwencjami"];
+// a[0] to zawsze poprawna odpowiedź; kolejność jest losowana przy wyświetlaniu
+const BANK=[
+ {t:0,q:"Monomerem (podstawową jednostką budulcową) kwasów nukleinowych jest:",a:["nukleotyd","aminokwas","monosacharyd","kwas tłuszczowy"],e:"Nukleotyd = cukier (pentoza) + reszta kwasu fosforowego + zasada azotowa."},
+ {t:0,q:"Jaki cukier wchodzi w skład nukleotydów DNA?",a:["deoksyryboza","ryboza","glukoza","fruktoza"],e:"DNA = kwas deoksyrybonukleinowy, więc deoksyryboza. RNA zawiera rybozę."},
+ {t:0,q:"Która zasada azotowa występuje w RNA, a nie ma jej w DNA?",a:["uracyl","tymina","adenina","guanina"],e:"W RNA uracyl (U) zastępuje tyminę (T) i paruje się z adeniną."},
+ {t:0,q:"Zasady purynowe (dwupierścieniowe) to:",a:["adenina i guanina","cytozyna i tymina","cytozyna i uracyl","adenina i tymina"],e:"Puryny: A i G. Pirymidyny: C, T, U. Para zawsze łączy purynę z pirymidyną."},
+ {t:0,q:"Ile wiązań wodorowych powstaje między guaniną a cytozyną?",a:["3","2","1","4"],e:"G≡C – trzy wiązania wodorowe, A=T – dwa. Dlatego DNA bogate w G i C jest trwalsze."},
+ {t:0,q:"DNA zawiera 30% adeniny. Ile procent stanowi cytozyna?",a:["20%","30%","40%","70%"],e:"Reguła Chargaffa: A = T = 30%, razem 60%. Na G + C zostaje 40%, czyli C = 20%."},
+ {t:0,q:"Dwie nici w cząsteczce DNA są względem siebie:",a:["komplementarne i antyrównoległe","identyczne i równoległe","komplementarne i równoległe","połączone wiązaniami peptydowymi"],e:"Nici biegną w przeciwnych kierunkach (5'→3' i 3'→5') i pasują do siebie zasadami: A–T, G–C."},
+ {t:0,q:"Nukleotydy w obrębie jednej nici DNA łączą się wiązaniami:",a:["fosfodiestrowymi","wodorowymi","peptydowymi","jonowymi"],e:"Fosfodiestrowe łączą cukier jednego nukleotydu z resztą fosforanową następnego. Wodorowe łączą dwie nici ze sobą."},
+ {t:0,q:"Które zdanie poprawnie opisuje RNA w porównaniu z DNA?",a:["Zwykle jest jednoniciowy i zawiera rybozę","Jest dwuniciowy i zawiera deoksyrybozę","Zawiera tyminę zamiast uracylu","Występuje wyłącznie w jądrze komórkowym"],e:"RNA: jedna nić, ryboza, uracyl. Powstaje w jądrze, ale działa głównie w cytoplazmie."},
+ {t:0,q:"Funkcją tRNA jest:",a:["przenoszenie aminokwasów do rybosomu","przenoszenie informacji genetycznej z jądra do cytoplazmy","budowa rybosomów","przechowywanie informacji genetycznej"],e:"tRNA – transportowy (niesie aminokwas, ma antykodon). mRNA – informacyjny. rRNA – rybosomalny."},
+ {t:1,q:"Replikacja DNA jest semikonserwatywna. Oznacza to, że:",a:["każda cząsteczka potomna ma jedną nić starą i jedną nową","obie nici cząsteczki potomnej są nowe","jedna cząsteczka potomna jest całkiem stara, a druga całkiem nowa","DNA kopiowane jest na RNA"],e:"Semi = pół. Każda nić rodzicielska staje się matrycą i zostaje w jednej z cząsteczek potomnych."},
+ {t:1,q:"Enzym, który dobudowuje nukleotydy do nowej nici DNA, to:",a:["polimeraza DNA","helikaza","ligaza","polimeraza RNA"],e:"Polimeraza DNA dobudowuje nukleotydy komplementarnie do matrycy, zawsze w kierunku 5'→3'."},
+ {t:1,q:"Rozplatanie podwójnej helisy (zrywanie wiązań wodorowych między niciami) przeprowadza:",a:["helikaza","ligaza","polimeraza DNA","rybosom"],e:"Helikaza rozplata DNA i tworzy widełki replikacyjne."},
+ {t:1,q:"W którym momencie cyklu komórkowego zachodzi replikacja DNA?",a:["w fazie S interfazy","w profazie mitozy","w anafazie","w cytokinezie"],e:"Faza S (syntezy) interfazy – dzięki temu przed podziałem każdy chromosom ma dwie chromatydy."},
+ {t:1,q:"Fragmenty Okazaki powstają podczas replikacji na nici:",a:["opóźnionej","wiodącej","mRNA","obu niciach w równym stopniu"],e:"Polimeraza działa tylko 5'→3', więc nić opóźniona jest budowana kawałkami, które potem łączy ligaza."},
+ {t:1,q:"Funkcją ligazy w replikacji jest:",a:["łączenie fragmentów Okazaki w ciągłą nić","rozplatanie helisy","dobudowywanie starterów","odczytywanie kodonów"],e:"Ligaza „skleja” fragmenty nici, tworząc wiązania fosfodiestrowe."},
+ {t:2,q:"Gen to:",a:["fragment DNA zawierający informację o budowie białka lub RNA","cały chromosom","pojedynczy nukleotyd","białko zbudowane z aminokwasów"],e:"Gen to odcinek DNA – jednostka informacji genetycznej."},
+ {t:2,q:"Eksony to fragmenty genu, które:",a:["kodują informację i pozostają w dojrzałym mRNA","są wycinane z pre-mRNA","nie są przepisywane na RNA","występują tylko u bakterii"],e:"Eksony – zostają (eXprimowane). Introny – wycinane podczas splicingu."},
+ {t:2,q:"Nukleosom to:",a:["odcinek DNA nawinięty na rdzeń z białek histonowych","organellum syntetyzujące białka","fragment RNA","miejsce replikacji w cytoplazmie"],e:"DNA owinięty wokół histonów tworzy nukleosomy – jak koraliki na nitce. Tak upakowana jest chromatyna."},
+ {t:2,q:"Które zdanie dotyczy DNA bakterii (prokariontów)?",a:["Ma postać kolistą, leży w cytoplazmie, geny zwykle nie mają intronów","Jest zamknięty w jądrze komórkowym","Jest nawinięty na histony i tworzy wiele chromosomów liniowych","Zawiera uracyl"],e:"Bakterie nie mają jądra – DNA tworzy nukleoid. Mogą mieć też plazmidy."},
+ {t:2,q:"Oprócz jądra komórkowego DNA w komórce roślinnej występuje w:",a:["mitochondriach i chloroplastach","rybosomach","aparacie Golgiego","wakuoli"],e:"Mitochondria i chloroplasty mają własne koliste DNA i rybosomy (dowód na teorię endosymbiozy)."},
+ {t:2,q:"Genom to:",a:["całość materiału genetycznego organizmu","jeden gen","zestaw białek w komórce","jeden chromosom"],e:"Genom = całe DNA komórki/organizmu, razem z sekwencjami niekodującymi."},
+ {t:3,q:"Kodon to:",a:["trójka nukleotydów w mRNA, która odpowiada jednemu aminokwasowi","trójka nukleotydów w tRNA","pojedynczy nukleotyd","odcinek białka"],e:"Kodon jest w mRNA. Komplementarna trójka w tRNA to antykodon."},
+ {t:3,q:"Kod genetyczny jest zdegenerowany (nadmiarowy). Oznacza to, że:",a:["ten sam aminokwas może być kodowany przez kilka różnych kodonów","jeden kodon koduje kilka aminokwasów","kodony mogą na siebie zachodzić","kod jest różny u różnych organizmów"],e:"Np. leucynę kodują aż 4–6 kodonów. Kodonów jest 64, aminokwasów tylko 20."},
+ {t:3,q:"Kod genetyczny jest jednoznaczny. Oznacza to, że:",a:["każdy kodon odpowiada tylko jednemu aminokwasowi","każdy aminokwas ma tylko jeden kodon","między kodonami są przerwy","kod jest taki sam u wszystkich organizmów"],e:"Jednoznaczny: kodon → jeden konkretny aminokwas. Nie myl z degeneracją (aminokwas → wiele kodonów)."},
+ {t:3,q:"Kod genetyczny jest uniwersalny, ponieważ:",a:["u niemal wszystkich organizmów te same kodony oznaczają te same aminokwasy","każdy kodon koduje wszystkie aminokwasy","działa tylko u człowieka","nie zawiera kodonów stop"],e:"Dzięki uniwersalności bakteria może produkować np. ludzką insulinę."},
+ {t:3,q:"Kod genetyczny jest bezprzecinkowy, co oznacza, że:",a:["kodony są odczytywane jeden po drugim, bez przerw między nimi","jeden nukleotyd należy do dwóch kodonów","kodony są oddzielone nukleotydem przerwy","kod nie ma kodonu start"],e:"Między kodonami nie ma „przecinków”. Do tego jest niezachodzący – każdy nukleotyd należy do jednego kodonu."},
+ {t:3,q:"Kodon inicjujący (START) translacji to:",a:["AUG","UAA","UGA","AAA"],e:"AUG koduje metioninę i rozpoczyna translację."},
+ {t:3,q:"Ile jest kodonów STOP i które to?",a:["3: UAA, UAG, UGA","1: AUG","2: UAA i UGG","4: UAA, UAG, UGA, AUG"],e:"Kodony stop (nonsensowne) nie kodują aminokwasu – kończą translację."},
+ {t:3,q:"Ile jest wszystkich możliwych kodonów?",a:["64","20","61","4"],e:"4 zasady na 3 pozycjach: 4³ = 64. Z tego 61 koduje aminokwasy, 3 to stop."},
+ {t:4,q:"Transkrypcja to:",a:["synteza RNA na matrycy DNA","synteza białka na matrycy mRNA","kopiowanie DNA przed podziałem","wycinanie intronów"],e:"Transkrypcja = przepisanie informacji z DNA na RNA. Pomaga skojarzenie: trans-SKRYPCJA – przepisywanie tym samym „alfabetem” nukleotydów."},
+ {t:4,q:"Gdzie zachodzi transkrypcja w komórce eukariotycznej?",a:["w jądrze komórkowym","na rybosomach w cytoplazmie","w aparacie Golgiego","w lizosomach"],e:"DNA jest w jądrze, więc tam powstaje pre-mRNA. Translacja zachodzi już w cytoplazmie."},
+ {t:4,q:"Enzym przeprowadzający transkrypcję to:",a:["polimeraza RNA","polimeraza DNA","helikaza","ligaza"],e:"Polimeraza RNA sama rozplata DNA i buduje RNA komplementarny do nici matrycowej."},
+ {t:4,q:"Splicing to:",a:["wycinanie intronów i łączenie eksonów w pre-mRNA","łączenie aminokwasów w białko","rozplatanie DNA","przyłączanie aminokwasu do tRNA"],e:"Splicing to część obróbki posttranskrypcyjnej u eukariontów."},
+ {t:4,q:"Co oprócz splicingu zachodzi podczas obróbki pre-mRNA u eukariontów?",a:["dodanie czapeczki na końcu 5' i ogona poli-A na końcu 3'","dodanie histonów","zamiana uracylu na tyminę","przyłączenie rybosomu w jądrze"],e:"Czapeczka i ogon poli-A chronią mRNA przed rozkładem i pomagają w translacji."},
+ {t:4,q:"Ekspresja genu to:",a:["odczytanie informacji z genu i wytworzenie jego produktu (białka lub RNA)","powielenie genu przed podziałem","zmiana sekwencji genu","przekazanie genu potomstwu"],e:"Ekspresja: DNA → (transkrypcja) → mRNA → (translacja) → białko."},
+ {t:5,q:"Translacja zachodzi:",a:["na rybosomach","w jądrze komórkowym","w jąderku","na błonie jądrowej bez udziału rybosomów"],e:"Rybosomy są wolne w cytoplazmie albo związane z siateczką śródplazmatyczną szorstką."},
+ {t:5,q:"Antykodon znajduje się w cząsteczce:",a:["tRNA","mRNA","rRNA","DNA"],e:"Antykodon tRNA paruje się z kodonem mRNA – tak właściwy aminokwas trafia na miejsce."},
+ {t:5,q:"Matrycą (wzorem) podczas translacji jest:",a:["mRNA","DNA","tRNA","białko"],e:"Rybosom odczytuje kolejne kodony mRNA."},
+ {t:5,q:"Aminokwasy w powstającym łańcuchu białka łączą się wiązaniami:",a:["peptydowymi","wodorowymi","fosfodiestrowymi","glikozydowymi"],e:"Wiązanie peptydowe tworzy się między grupą karboksylową jednego aminokwasu a aminową drugiego."},
+ {t:5,q:"Translacja kończy się, gdy:",a:["rybosom dotrze do kodonu STOP","rybosom napotka kodon AUG","skończą się wolne aminokwasy","tRNA odłączy się od aminokwasu"],e:"Na kodon stop nie pasuje żadne tRNA – białko zostaje uwolnione, rybosom się rozpada."},
+ {t:5,q:"Polisom (polirybosom) to:",a:["kilka rybosomów jednocześnie tłumaczących tę samą cząsteczkę mRNA","rybosom zbudowany z wielu podjednostek","duże białko","kilka cząsteczek mRNA na jednym rybosomie"],e:"Dzięki polisomom z jednego mRNA szybko powstaje wiele kopii białka."},
+ {t:5,q:"Prawidłowa kolejność przepływu informacji genetycznej to:",a:["DNA → mRNA → białko","białko → mRNA → DNA","mRNA → DNA → białko","DNA → białko → mRNA"],e:"To tzw. centralny dogmat biologii molekularnej."},
+];
+BANK.forEach((x,i)=>x.b=i);
+
+// Pytania otwarte – odpowiadasz własnymi słowami, potem porównujesz ze wzorem i oceniasz się sama
+const OPEN=[
+ {t:0,q:"Opisz budowę nukleotydu DNA.",m:"Nukleotyd DNA składa się z trzech części: cukru deoksyrybozy, reszty kwasu fosforowego i zasady azotowej (A, T, G lub C).",p:["deoksyryboza","reszta fosforanowa","zasada azotowa – jedna z czterech: A, T, G, C"]},
+ {t:0,q:"Podaj trzy różnice między DNA a RNA.",m:"DNA zawiera deoksyrybozę, RNA – rybozę. DNA ma tyminę, RNA – uracyl. DNA jest zwykle dwuniciowe (helisa), RNA – jednoniciowe. Dodatkowo: DNA przechowuje informację genetyczną, RNA bierze udział w jej odczytaniu (syntezie białek).",p:["cukier: deoksyryboza vs ryboza","zasada: tymina vs uracyl","liczba nici: dwie vs jedna"]},
+ {t:0,q:"Wyjaśnij, na czym polega komplementarność zasad azotowych.",m:"Zasady łączą się w pary tylko w określony sposób: adenina z tyminą (w RNA z uracylem) dwoma wiązaniami wodorowymi, a guanina z cytozyną trzema. Dzięki temu sekwencja jednej nici wyznacza sekwencję drugiej.",p:["A–T (A–U w RNA), G–C","wiązania wodorowe: 2 i 3","jedna nić wyznacza drugą"]},
+ {t:0,q:"Wyjaśnij, dlaczego DNA z dużą zawartością par G–C trudniej rozdzielić na pojedyncze nici niż DNA bogate w pary A–T.",m:"Między G i C powstają trzy wiązania wodorowe, a między A i T tylko dwa. Więcej wiązań wodorowych oznacza, że do rozdzielenia nici potrzeba więcej energii (np. wyższej temperatury).",p:["G–C: 3 wiązania wodorowe, A–T: 2","więcej wiązań = trwalsze połączenie nici"]},
+ {t:1,q:"Wyjaśnij, dlaczego replikację DNA nazywamy semikonserwatywną.",m:"Podczas replikacji nici rozchodzą się i każda z nich służy jako matryca do syntezy nowej, komplementarnej nici. W efekcie każda cząsteczka potomna ma jedną nić starą (rodzicielską) i jedną nowo zsyntetyzowaną.",p:["każda stara nić jest matrycą","cząsteczka potomna = 1 nić stara + 1 nowa"]},
+ {t:1,q:"Wyjaśnij, dlaczego replikacja DNA musi zajść przed podziałem komórki.",m:"Replikacja podwaja ilość DNA, dzięki czemu każda komórka potomna dostaje pełną, identyczną kopię informacji genetycznej. Bez replikacji komórki potomne miałyby o połowę mniej materiału genetycznego.",p:["podwojenie DNA (faza S)","każda komórka potomna dostaje pełną kopię"]},
+ {t:1,q:"Wymień enzymy biorące udział w replikacji DNA i podaj funkcję każdego z nich.",m:"Helikaza rozplata podwójną helisę (zrywa wiązania wodorowe). Polimeraza DNA dobudowuje nukleotydy do nowej nici komplementarnie do matrycy. Ligaza łączy fragmenty Okazaki na nici opóźnionej.",p:["helikaza – rozplatanie","polimeraza DNA – synteza nowej nici","ligaza – łączenie fragmentów"]},
+ {t:2,q:"Wyjaśnij, dlaczego dojrzałe mRNA u eukariontów jest krótsze niż gen, z którego powstało.",m:"Gen eukariotyczny zawiera eksony i introny. Po transkrypcji, podczas splicingu, introny są wycinane z pre-mRNA, a eksony łączone. Dlatego dojrzałe mRNA jest krótsze od genu.",p:["gen ma introny i eksony","introny wycinane podczas splicingu"]},
+ {t:3,q:"Wyjaśnij, co oznacza, że kod genetyczny jest zdegenerowany, i podaj jedną korzyść z tej cechy.",m:"Jeden aminokwas może być kodowany przez kilka różnych kodonów. Korzyść: zmiana jednego nukleotydu (zwłaszcza trzeciego w kodonie) często nie zmienia aminokwasu, więc białko pozostaje takie samo – część mutacji nie ma skutków.",p:["aminokwas – kilka kodonów","ochrona przed skutkami części mutacji"]},
+ {t:3,q:"Wyjaśnij, dlaczego bakterie mogą produkować ludzką insulinę po wprowadzeniu do nich ludzkiego genu.",m:"Kod genetyczny jest uniwersalny – te same kodony oznaczają te same aminokwasy u bakterii i u człowieka. Bakteria odczyta więc ludzki gen i zbuduje takie samo białko.",p:["uniwersalność kodu","ten sam kodon = ten sam aminokwas u różnych organizmów"]},
+ {t:4,q:"Porównaj transkrypcję i translację: podaj dla każdej miejsce w komórce eukariotycznej, matrycę i produkt.",m:"Transkrypcja: jądro komórkowe, matrycą jest DNA (nić matrycowa), produktem RNA (pre-mRNA). Translacja: cytoplazma – rybosomy, matrycą jest mRNA, produktem łańcuch polipeptydowy (białko).",p:["transkrypcja: jądro, DNA → RNA","translacja: rybosomy w cytoplazmie, mRNA → białko"]},
+ {t:4,q:"Opisz, na czym polega obróbka posttranskrypcyjna pre-mRNA u eukariontów.",m:"Pre-mRNA dojrzewa w jądrze: na końcu 5' dodawana jest czapeczka, na końcu 3' ogon poli-A, a podczas splicingu wycinane są introny i łączone eksony. Dojrzałe mRNA przechodzi przez pory jądrowe do cytoplazmy.",p:["czapeczka (5')","ogon poli-A (3')","splicing – wycięcie intronów"]},
+ {t:5,q:"Wyjaśnij rolę tRNA w translacji.",m:"tRNA przyłącza określony aminokwas i dostarcza go do rybosomu. Antykodon tRNA łączy się komplementarnie z kodonem mRNA, dzięki czemu aminokwasy ustawiają się w kolejności zapisanej w mRNA.",p:["transport aminokwasu do rybosomu","antykodon paruje się z kodonem"]},
+ {t:5,q:"Opisz krótko przebieg translacji – od rozpoczęcia do zakończenia.",m:"Rybosom łączy się z mRNA i odnajduje kodon START (AUG); tRNA przynosi metioninę. Rybosom przesuwa się po mRNA kodon po kodonie, kolejne tRNA dostarczają aminokwasy, które łączą się wiązaniami peptydowymi. Gdy rybosom dojdzie do kodonu STOP, białko zostaje uwolnione, a rybosom rozpada się na podjednostki.",p:["inicjacja: kodon AUG, metionina","elongacja: dołączanie aminokwasów wiązaniami peptydowymi","terminacja: kodon STOP"]},
+].map((x,i)=>({...x,type:"open",o:i}));
+
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const seq=(n,abc="ATGC")=>Array.from({length:n},()=>abc[rnd(abc.length)]).join("");
+const comp=(s,map)=>[...s].map(c=>map[c]).join("");
+const DNA_C={A:"T",T:"A",G:"C",C:"G"}, TO_RNA={A:"U",T:"A",G:"C",C:"G"}, RNA_C={A:"U",U:"A",G:"C",C:"G"};
+const color=s=>[...s].map(c=>`<span class="b-${c}">${c}</span>`).join("");
+
+// Zadania z sekwencjami – losowane od nowa przy każdym podejściu
+function makeTasks(){
+  const d1=seq(12), d2=seq(12), cod=seq(3,"ACGU");
+  const a=10+5*rnd(5), ncod=8+rnd(15), m1=seq(12,"ACGU"), hb=seq(10), naa=50+rnd(250);
+  const hcount=[...hb].reduce((s,c)=>s+("AT".includes(c)?2:3),0);
+  const AA={UUU:"Phe",GGC:"Gly",AAA:"Lys",UGG:"Trp",GCU:"Ala",CAU:"His",UCA:"Ser"}, keys=Object.keys(AA);
+  const mid=shuffle(keys).slice(0,3), tr="AUG"+mid.join("")+"UAA", trAns=["Met",...mid.map(c=>AA[c])];
+  const table=`<div class="codes">${[["AUG","Met"],...keys.map(c=>[c,AA[c]]),["UAA","STOP"]].map(([c,x])=>`<span><b>${color(c)}</b> ${x}</span>`).join("")}</div>`;
+  return [
+   {t:6,k:5,type:"in",q:"Podana sekwencja to fragment mRNA. Zapisz sekwencję nici matrycowej DNA, na której ten fragment powstał:",s:m1,ans:comp(m1,{A:"T",U:"A",G:"C",C:"G"}),e:"Nić matrycowa DNA jest komplementarna do mRNA: A→T, U→A, G→C, C→G. Pamiętaj, że w DNA nie ma uracylu."},
+   {t:6,k:6,type:"num",q:"Ile wiązań wodorowych łączy obie nici tego dwuniciowego fragmentu DNA? Podano jedną nić:",s:hb,ans:String(hcount),e:`Każda para A–T to 2 wiązania, każda para G–C to 3. Tu: ${[...hb].filter(c=>"AT".includes(c)).length} × 2 + ${[...hb].filter(c=>"GC".includes(c)).length} × 3 = ${hcount}.`},
+   {t:6,k:7,type:"num",q:`Białko zbudowane jest z ${naa} aminokwasów. Ile co najmniej nukleotydów liczy odcinek kodujący mRNA tego białka (razem z kodonem STOP)?`,ans:String(3*naa+3),e:`Każdy aminokwas to jeden kodon (3 nukleotydy), plus kodon STOP: (${naa} + 1) × 3 = ${3*naa+3}.`},
+   {t:6,k:8,type:"in",q:`Przetłumacz fragment mRNA na sekwencję aminokwasów. Użyj tabeli kodonów i zapisz skróty po myślnikach.`,extra:table,s:tr,ans:trAns.join("").toUpperCase(),show:trAns.join("-"),ph:"np. Met-Gly-Ala",e:"Czytaj od kodonu START (AUG) po trzy nukleotydy aż do kodonu STOP, który nie koduje aminokwasu."},
+   {t:6,k:0,type:"in",q:"Zapisz nić DNA komplementarną do podanej (zasada po zasadzie):",s:d1,ans:comp(d1,DNA_C),e:"Paruj: A↔T, G↔C."},
+   {t:6,k:1,type:"in",q:"Podana nić DNA jest nicią matrycową. Zapisz sekwencję mRNA powstającą podczas transkrypcji:",s:d2,ans:comp(d2,TO_RNA),e:"W RNA zamiast T jest U: A→U, T→A, G→C, C→G."},
+   {t:6,k:2,type:"in",q:"Kodon w mRNA ma sekwencję podaną niżej. Zapisz antykodon tRNA, który do niego pasuje:",s:cod,ans:comp(cod,RNA_C),e:"Antykodon jest komplementarny do kodonu; w RNA A paruje się z U."},
+   {t:6,k:3,type:"num",q:`W pewnej cząsteczce DNA guanina stanowi ${a}% wszystkich zasad. Ile procent stanowi tymina?`,ans:String(50-a),e:`G = C = ${a}%, razem ${2*a}%. Na A + T zostaje ${100-2*a}%, więc T = ${50-a}%.`},
+   {t:6,k:4,type:"num",q:`Dojrzałe mRNA (odcinek kodujący) liczy ${ncod*3+3} nukleotydów, łącznie z kodonem STOP. Z ilu aminokwasów będzie zbudowane białko?`,ans:String(ncod),e:`${ncod*3+3} : 3 = ${ncod+1} kodonów. Kodon STOP nie koduje aminokwasu, więc ${ncod+1} − 1 = ${ncod}.`},
+  ];
+}
+
+const N_TASKS=makeTasks().length;
+const KEY="genetyka-quiz-historia";
+const loadHist=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}};
+const saveHist=h=>{try{localStorage.setItem(KEY,JSON.stringify(h.slice(-10)))}catch(e){}};
+
+let S=null; // stan bieżącego podejścia
+const app=document.getElementById("app");
+document.getElementById("strand").innerHTML=color(seq(60))+"<br>"+color(seq(60));
+
+const MODES={all:"pełny sprawdzian",wrong:"powtórka błędów",open:"zadania otwarte"};
+function start(mode){
+  let items;
+  if(mode==="wrong"&&S&&S.firstWrong.length){const fresh=makeTasks();items=S.firstWrong.map(it=>it.type==="open"?OPEN[it.o]:it.type?fresh[it.k]:BANK[it.b])}
+  else if(mode==="open") items=[...OPEN,...makeTasks()];
+  else{mode="all";items=[...BANK,...OPEN,...makeTasks()]}
+  items=shuffle(items).map((it,i)=>({...it,id:i,opts:it.a?shuffle(it.a.map((x,k)=>({x,ok:k===0}))):null}));
+  S={queue:items.slice(),allSeen:items,total:items.length,mastered:0,firstTry:{},firstWrong:[],answered:false,cur:null,mode:MODES[mode],last:mode==="wrong"?S.last:mode};
+  next();
+}
+
+function next(){
+  S.answered=false;
+  if(!S.queue.length) return finish();
+  S.cur=S.queue.shift();
+  render();
+}
+
+function render(){
+  const it=S.cur, pct=Math.round(100*S.mastered/S.total), again=it.id in S.firstTry;
+  let body="";
+  if(it.opts){
+    body=`<div class="opts">${it.opts.map((o,i)=>`<button class="opt" id="o${i}" data-i="${i}"><span class="k">${"ABCD"[i]}</span><span>${o.x}</span></button>`).join("")}</div>
+    <p class="hint">Możesz też nacisnąć klawisz A, B, C lub D.</p>`;
+  }else if(it.type==="open"){
+    body=`<textarea id="ta" aria-label="Twoja odpowiedź" placeholder="Napisz odpowiedź własnymi słowami, choćby w punktach."></textarea>
+    <div class="row" id="reveal"><button class="btn" id="show">Porównaj ze wzorem</button></div>
+    <p class="hint">Najpierw napisz, potem porównaj i oceń się uczciwie – tak jak oceniłby to nauczyciel.</p>`;
+  }else{
+    body=`${it.extra||""}${it.s?`<div class="seq">${color(it.s)}</div>`:""}
+    <form id="f" class="row" autocomplete="off"><input type="text" id="inp" inputmode="${it.type==="num"?"numeric":"text"}" placeholder="${it.ph||(it.type==="num"?"wpisz liczbę":"wpisz sekwencję")}" aria-label="Odpowiedź">
+    <button class="btn" type="submit">Sprawdź</button></form>`;
+  }
+  app.innerHTML=`<div class="card">
+    <div class="eyebrow"><span>${TOPICS[it.t]}${again?" · druga szansa":""}</span><span>opanowane ${S.mastered} / ${S.total}</span></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <h2>${it.q}</h2>${body}<div id="fb"></div></div>`;
+  if(it.opts) app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answerOpt(+b.dataset.i));
+  else if(it.type==="open"){document.getElementById("ta").focus();document.getElementById("show").onclick=showModel}
+  else{const f=document.getElementById("f"),inp=document.getElementById("inp");inp.focus();
+    f.onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;answerIn(inp.value)}}
+}
+
+function answerOpt(i){
+  if(S.answered)return;
+  const it=S.cur, ok=it.opts[i].ok;
+  app.querySelectorAll(".opt").forEach((b,k)=>{b.disabled=true;if(it.opts[k].ok)b.classList.add("ok");else if(k===i)b.classList.add("bad")});
+  judge(ok, it.a[0]);
+}
+function showModel(){
+  const it=S.cur;
+  document.getElementById("ta").readOnly=true;
+  document.getElementById("reveal").outerHTML=`<div class="model"><span class="lbl">Wzór odpowiedzi</span><span>${it.m}</span>
+    <span class="lbl">Musi się znaleźć</span><ul>${it.p.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+    <div class="row" id="self"><button class="btn" id="yes">Miałam wszystkie punkty</button><button class="btn ghost" id="no">Czegoś brakowało</button></div>`;
+  document.getElementById("yes").onclick=()=>{document.getElementById("self").remove();judge(true)};
+  document.getElementById("no").onclick=()=>{document.getElementById("self").remove();judge(false)};
+}
+function answerIn(v){
+  if(S.answered)return;
+  const it=S.cur, norm=v.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  document.getElementById("inp").disabled=true;
+  judge(norm===it.ans, it.ans);
+}
+
+function judge(ok,correct){
+  S.answered=true;
+  const it=S.cur;
+  if(!(it.id in S.firstTry)){S.firstTry[it.id]=ok;if(!ok)S.firstWrong.push(it)}
+  if(ok) S.mastered++;
+  else{ // błędne pytanie wraca za kilka pytań
+    const pos=Math.min(S.queue.length,3+rnd(3));
+    S.queue.splice(pos,0,it);
+  }
+  const shown=it.opts||it.type==="open"?"":` Poprawna odpowiedź: <span class="seq" style="font-size:16px">${it.show||(it.s?color(correct):correct)}</span>.`;
+  const msg=it.type==="open"?(ok?"Świetnie, tak trzymaj.":"To pytanie wróci – spróbuj wtedy napisać odpowiedź ze wszystkimi punktami."):(ok?"":shown+" To pytanie jeszcze wróci. ")+it.e;
+  document.getElementById("fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><strong>${ok?"Dobrze!":"Niestety nie."}</strong><span>${msg}</span></div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="nx">Dalej →</button></div>`;
+  document.getElementById("nx").focus();
+  document.getElementById("nx").onclick=next;
+}
+
+document.addEventListener("keydown",e=>{
+  if(!S||!S.cur||S.answered||!S.cur.opts||e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;
+  const i="abcd".indexOf(e.key.toLowerCase());
+  if(i>=0&&i<S.cur.opts.length)answerOpt(i);
+});
+
+function finish(){
+  const n=Object.keys(S.firstTry).length, good=Object.values(S.firstTry).filter(Boolean).length;
+  const pct=Math.round(100*good/n);
+  const hist=loadHist();hist.push({d:new Date().toLocaleString("pl-PL"),pct,mode:S.mode,n});saveHist(hist);
+  const verdict=S.mode===MODES.wrong
+    ? (pct>=90?"Błędy poprawione. Teraz zrób pełny sprawdzian jeszcze raz, żeby sprawdzić, czy wiedza się trzyma.":"Te pytania jeszcze sprawiają kłopot. Przeczytaj wyjaśnienia i powtórz błędne jeszcze raz.")
+    : pct>=90?"Umiesz. Na poziomie podstawowym to jest bardzo dobry wynik – możesz spokojnie iść na sprawdzian.":
+      pct>=75?"Prawie. Większość materiału masz opanowaną – powtórz błędne pytania i zrób test jeszcze raz.":
+      "Jeszcze nie. Przejrzyj tematy poniżej, w których było najwięcej błędów, i spróbuj ponownie.";
+  // statystyka per temat
+  const stats={};
+  S.allSeen.forEach(it=>{const s=stats[it.t]||(stats[it.t]={n:0,ok:0});s.n++;if(S.firstTry[it.id])s.ok++});
+  const rows=Object.keys(stats).sort((a,b)=>a-b).map(t=>`<tr><td>${TOPICS[t]}</td><td class="num">${stats[t].ok} / ${stats[t].n}</td></tr>`).join("");
+  app.innerHTML=`<div class="card">
+    <div class="eyebrow"><span>Koniec · ${S.mode}</span></div>
+    <div class="row" style="gap:18px"><div class="big">${pct}%</div><div style="flex:1;min-width:200px">poprawnych odpowiedzi za pierwszym razem (${good} z ${n})</div></div>
+    <h2>${verdict}</h2>
+    <div style="overflow-x:auto"><table><thead><tr><th>Temat</th><th class="num">za 1. razem</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="row">
+      <button class="btn" id="again">Rozwiąż wszystko jeszcze raz</button>
+      ${S.firstWrong.length?`<button class="btn ghost" id="wrong">Powtórz tylko błędne (${S.firstWrong.length})</button>`:""}
+    </div>
+    <p class="hint">Przy każdym podejściu pytania są w innej kolejności, a zadania z sekwencjami losowane od nowa.</p>
+  </div>${histHtml(hist)}`;
+  document.getElementById("again").onclick=()=>start("open");
+  const w=document.getElementById("wrong");if(w)w.onclick=()=>start("wrong");
+}
+
+function histHtml(h){
+  if(!h.length)return"";
+  return `<div class="card"><div class="eyebrow"><span>Twoje podejścia na tym urządzeniu</span></div>
+  <div style="overflow-x:auto"><table><tbody>${h.slice().reverse().map(x=>`<tr><td>${x.d}</td><td>${x.mode}</td><td class="num">${x.pct}%</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+
+function intro(){
+  const hist=loadHist();
+  app.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">
+    <h1>Genetyka molekularna</h1>
+    <p class="lead">Zadania otwarte do powtórki, liceum, zakres podstawowy. Jeśli pomylisz się, pytanie wróci po kilku następnych – test kończy się dopiero wtedy, gdy na każde odpowiesz dobrze.</p>
+    <div class="chips">${TOPICS.map(t=>`<span class="chip">${t}</span>`).join("")}</div>
+    <div class="row"><button class="btn" id="go">Zaczynamy</button></div>
+    <p class="hint">${OPEN.length} pytań typu „wyjaśnij” i ${N_TASKS} zadań z sekwencjami i obliczeniami – wszystkie otwarte.</p>
+  </div>${histHtml(hist)}`;
+  document.getElementById("go").onclick=()=>start("open");
+}
+intro();
+</script>
+
+</body></html>

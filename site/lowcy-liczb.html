@@ -1,0 +1,854 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Łowcy Liczb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+<style>
+:root{
+  --paper:#fffdf5; --paper2:#fff3cf; --ink:#1b1b2f; --ink-soft:#4b4b66; --ink-faint:#8a8aa3;
+  --sun:#ffc51f; --red:#e63946; --sea:#1e96d6; --leaf:#22b14c; --grape:#8e44ad;
+  --ok-bg:#e3f9e8; --bad-bg:#ffe5e8; --soft-bg:#fff6d5;
+  --shadow:#1b1b2f; --dot:rgba(27,27,47,.09); --panel-lines:rgba(27,27,47,.06);
+  --input:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#1d1d2c; --paper2:#15151f; --ink:#f3efe2; --ink-soft:#c2bfd0; --ink-faint:#8b89a0;
+    --sun:#ffd23f; --red:#ff5c6c; --sea:#4fb3f2; --leaf:#4ade80; --grape:#c084fc;
+    --ok-bg:#163b25; --bad-bg:#4a1f27; --soft-bg:#4a3d12;
+    --shadow:#000; --dot:rgba(243,239,226,.09); --panel-lines:rgba(243,239,226,.06);
+    --input:#12121a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#1d1d2c; --paper2:#15151f; --ink:#f3efe2; --ink-soft:#c2bfd0; --ink-faint:#8b89a0;
+  --sun:#ffd23f; --red:#ff5c6c; --sea:#4fb3f2; --leaf:#4ade80; --grape:#c084fc;
+  --ok-bg:#163b25; --bad-bg:#4a1f27; --soft-bg:#4a3d12;
+  --shadow:#000; --dot:rgba(243,239,226,.09); --panel-lines:rgba(243,239,226,.06);
+  --input:#12121a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{height:100%}
+body{
+  margin:0; min-height:100%; color:var(--ink);
+  background:var(--paper2);
+  background-image:radial-gradient(var(--dot) 1.3px, transparent 1.4px);
+  background-size:13px 13px;
+  font-family:"M PLUS Rounded 1c","Nunito","Segoe UI",system-ui,sans-serif;
+  font-size:17px; line-height:1.5;
+  font-variant-numeric:tabular-nums;
+  padding-inline:16px; padding-block:12px 40px;
+}
+h1,h2,h3,.display{font-family:"Bangers","Impact","Arial Black",sans-serif;font-weight:400;letter-spacing:.04em;text-wrap:balance}
+h3{margin:14px 0 4px;font-size:1.35rem}
+p{margin:.35em 0}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+.wrap{max-width:1100px;margin:0 auto}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;background:none;border:0;color:var(--ink);padding:0}
+.logo h1{margin:0;font-size:2.4rem;line-height:1;transform:rotate(-2deg);text-shadow:3px 3px 0 var(--sun)}
+.logo small{display:block;font-family:"M PLUS Rounded 1c",sans-serif;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.poster{
+  display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;
+  background:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);
+  padding:6px 12px;transform:rotate(1.2deg);min-width:240px;cursor:pointer;color:inherit;text-align:left;
+}
+.poster .wanted{grid-column:1/-1;font-family:"Bangers",sans-serif;font-size:1.05rem;letter-spacing:.2em;text-align:center;border-bottom:2px dashed var(--ink);padding-bottom:2px}
+.poster .pname{font-family:"Bangers",sans-serif;font-size:1.6rem;line-height:1;grid-row:span 2}
+.poster .meta{font-size:.78rem;color:var(--ink-soft);letter-spacing:.06em;text-transform:uppercase}
+.poster .meta b{color:var(--ink);font-size:.95rem;letter-spacing:0;text-transform:none}
+
+/* ---------- panels ---------- */
+.panel{background:var(--paper);border:3px solid var(--ink);box-shadow:7px 7px 0 var(--shadow);padding:18px 20px;position:relative}
+.panel.tilt{transform:rotate(-.6deg)}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-bottom:26px}
+.bubble{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:14px 18px;box-shadow:5px 5px 0 var(--shadow)}
+.bubble::before{content:"";position:absolute;left:-18px;top:28px;border:10px solid transparent;border-right-color:var(--ink);border-left:0}
+.bubble::after{content:"";position:absolute;left:-13px;top:31px;border:7px solid transparent;border-right-color:var(--paper);border-left:0}
+.bubble p{margin:0}
+.bubble .who{font-family:"Bangers",sans-serif;letter-spacing:.08em;color:var(--red);font-size:1.05rem}
+.sensei{width:96px;height:96px;flex:none}
+
+/* ---------- islands ---------- */
+.islands{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px 22px;margin-top:8px}
+.island{
+  position:relative;background:var(--paper);border:3px solid var(--ink);box-shadow:7px 7px 0 var(--shadow);
+  padding:14px 16px 16px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:6px;
+  transition:transform .15s ease;
+}
+.island:nth-child(odd){transform:rotate(-.8deg)} .island:nth-child(even){transform:rotate(.7deg)}
+.island:not(.locked):hover{transform:rotate(0) translate(-2px,-2px);box-shadow:9px 9px 0 var(--shadow)}
+.island .vol{font-family:"Bangers",sans-serif;letter-spacing:.15em;font-size:.95rem;color:var(--paper);background:var(--ink);display:inline-block;padding:2px 10px;align-self:flex-start}
+.island h2{margin:4px 0 0;font-size:1.75rem;line-height:1.05}
+.island .sub{color:var(--ink-soft);font-size:.9rem;margin:0}
+.island .stars{font-size:1.25rem;letter-spacing:.06em;color:var(--sun);text-shadow:0 0 0 var(--ink)}
+.island .stars i{font-style:normal;color:var(--ink-faint)}
+.island .prog{font-size:.85rem;color:var(--ink-soft)}
+.island .stripe{position:absolute;top:0;right:0;width:14px;height:100%;background:repeating-linear-gradient(-45deg,var(--c) 0 8px,transparent 8px 14px);opacity:.9}
+.island.locked{opacity:.75;cursor:not-allowed}
+.island.locked .lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;background:var(--panel-lines);backdrop-filter:blur(1px);font-weight:700;font-size:.95rem}
+.island.locked .lock span{background:var(--paper);border:3px solid var(--ink);padding:8px 12px;transform:rotate(-3deg);box-shadow:4px 4px 0 var(--shadow)}
+.island.done::after{content:"ZALICZONA!";position:absolute;right:18px;bottom:44px;font-family:"Bangers",sans-serif;color:var(--red);border:3px solid var(--red);padding:2px 8px;transform:rotate(-14deg);font-size:1.1rem;letter-spacing:.1em;opacity:.85}
+
+/* ---------- island view ---------- */
+.island-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.island-head h2{margin:0;font-size:2.3rem;line-height:1;text-shadow:3px 3px 0 var(--c,var(--sun))}
+.island-head .stars{font-size:1.3rem;color:var(--sun)} .island-head .stars i{font-style:normal;color:var(--ink-faint)}
+.cols{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:820px){.cols{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.bubble::before,.bubble::after{display:none}}
+.lesson summary{font-family:"Bangers",sans-serif;font-size:1.5rem;letter-spacing:.06em;cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+.lesson summary::before{content:"▶";font-size:.9rem;transition:transform .2s}
+.lesson details[open] summary::before{transform:rotate(90deg)}
+.lesson .body{font-size:.95rem;border-top:2px dashed var(--ink);margin-top:10px;padding-top:6px}
+.lesson table{border-collapse:collapse;width:100%;font-size:.9rem;margin:6px 0}
+.lesson td,.lesson th{border:2px solid var(--ink);padding:3px 6px;text-align:left}
+.lesson th{background:var(--soft-bg)}
+.tip{background:var(--soft-bg);border-left:5px solid var(--sun);padding:6px 10px;margin:8px 0;font-size:.92rem}
+
+.quests{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:3px solid var(--ink);background:var(--paper);padding:5px 12px;font-weight:700;font-size:.9rem;box-shadow:3px 3px 0 var(--shadow);color:var(--ink);display:flex;gap:8px;align-items:center}
+.chip.active{background:var(--sun);color:#1b1b2f;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
+.chip .cnt{font-size:.78rem;background:var(--ink);color:var(--paper);padding:0 7px;border-radius:10px}
+.chip.active .cnt{background:#1b1b2f;color:#ffc51f}
+.chip.done .cnt{background:var(--leaf);color:#fff}
+
+.task{min-height:260px;overflow:hidden}
+.task .qlabel{font-family:"Bangers",sans-serif;letter-spacing:.1em;color:var(--red);font-size:1.1rem;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.task .qlabel .streak{color:var(--ink);font-size:1rem}
+.qtext{font-size:1.35rem;margin:10px 0 18px;line-height:1.6;font-weight:500}
+.qtext .big{font-size:1.6rem}
+.answer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.answer input{width:200px;max-width:100%;font-size:1.4rem;padding:8px 12px;border:3px solid var(--ink);background:var(--input);color:var(--ink);box-shadow:4px 4px 0 var(--shadow);font-weight:700}
+.answer input:focus{outline:3px solid var(--sea);outline-offset:2px}
+.answer .unit{font-size:1.3rem;font-weight:700}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choice{border:3px solid var(--ink);background:var(--paper);color:var(--ink);padding:10px 16px;font-size:1.15rem;font-weight:700;box-shadow:4px 4px 0 var(--shadow);min-width:64px}
+.choice:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}
+.choice.good{background:var(--ok-bg);border-color:var(--leaf)} .choice.bad{background:var(--bad-bg);border-color:var(--red)}
+.choice:disabled{cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{border:3px solid var(--ink);background:var(--paper);color:var(--ink);padding:9px 18px;font-weight:800;font-size:1rem;box-shadow:4px 4px 0 var(--shadow);letter-spacing:.02em}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+.btn:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.btn.red{background:var(--red);color:#fff}
+.btn.sun{background:var(--sun);color:#1b1b2f}
+.btn.ghost{background:transparent;box-shadow:none;border-color:transparent;text-decoration:underline;font-weight:700}
+.btn.ghost:hover{transform:none}
+.feedback{margin-top:16px;padding:12px 14px;border:3px solid var(--ink);display:none;font-size:1.02rem}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-bg);border-color:var(--leaf)}
+.feedback.bad{background:var(--bad-bg);border-color:var(--red)}
+.feedback.soft{background:var(--soft-bg);border-color:var(--sun)}
+.feedback .sol{margin-top:8px;padding-top:8px;border-top:2px dashed var(--ink);font-size:.98rem}
+.feedback .sol .lbl{font-family:"Bangers",sans-serif;letter-spacing:.1em;color:var(--sea);font-size:1.05rem}
+.task.burst::before{content:"";position:absolute;inset:-40%;pointer-events:none;z-index:0;
+  background:repeating-conic-gradient(from 0deg,var(--sun) 0 3deg,transparent 3deg 11deg);
+  -webkit-mask:radial-gradient(circle,transparent 20%,#000 45%,transparent 70%);mask:radial-gradient(circle,transparent 20%,#000 45%,transparent 70%);
+  opacity:.55;animation:burst .8s ease-out forwards}
+.task>*{position:relative;z-index:1}
+@keyframes burst{from{transform:scale(.3) rotate(0);opacity:.7}to{transform:scale(1.4) rotate(25deg);opacity:0}}
+
+/* fractions */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15;font-weight:700}
+.fr .n{border-bottom:2.5px solid currentColor;padding:0 4px}
+.fr .d{padding:0 4px}
+.mx{display:inline-flex;align-items:center;gap:1px}
+.op{margin:0 6px;font-weight:700}
+
+/* SFX */
+#sfx{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(0) rotate(-8deg);font-family:"Bangers",sans-serif;font-size:5rem;color:var(--sun);-webkit-text-stroke:3px #1b1b2f;text-shadow:6px 6px 0 #1b1b2f;pointer-events:none;z-index:50;opacity:0;letter-spacing:.06em;white-space:nowrap}
+#sfx.show{animation:pop .9s cubic-bezier(.2,1.6,.4,1) forwards}
+#sfx.bad{color:var(--red)}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0) rotate(-8deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15) rotate(3deg);opacity:1}75%{transform:translate(-50%,-56%) scale(1) rotate(-2deg);opacity:1}100%{transform:translate(-50%,-70%) scale(.9) rotate(0);opacity:0}}
+
+/* formula triangle */
+.tri{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;width:200px;margin:8px auto;text-align:center;font-family:"Bangers",sans-serif;font-size:1.8rem;border:3px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--shadow)}
+.tri button{font:inherit;background:none;border:0;color:var(--ink);padding:8px;cursor:pointer;letter-spacing:.08em}
+.tri button:hover{background:var(--soft-bg)}
+.tri .top{grid-column:1/-1;border-bottom:3px solid var(--ink)}
+.tri .l{border-right:3px solid var(--ink)}
+.tri button.cover{background:var(--ink);color:var(--paper)}
+.triOut{text-align:center;font-size:1.3rem;font-weight:700;min-height:1.6em}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}
+.modal .panel{max-width:640px;width:100%;max-height:92vh;overflow:auto}
+.report{overflow-x:auto;margin-top:6px}
+.report table{border-collapse:collapse;font-size:.82rem;width:100%}
+.report th,.report td{border:2px solid var(--ink);padding:3px 6px;text-align:right;white-space:nowrap}
+.report td:first-child,.report th:first-child{text-align:left}
+.report th{background:var(--soft-bg)}
+.report tr.warn td{background:var(--bad-bg)}
+.rules{font-size:.82rem;color:var(--ink-soft);margin:-6px 0 12px}
+.modal input[type=password]{padding:8px 10px;border:3px solid var(--ink);background:var(--input);color:var(--ink);font-size:1.05rem;width:100%;max-width:320px}
+.modal label{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-weight:700}
+.modal input[type=text]{padding:8px 10px;border:3px solid var(--ink);background:var(--input);color:var(--ink);font-size:1.05rem}
+.modal .row{display:flex;align-items:center;gap:10px;font-weight:700;margin:10px 0}
+.modal .row input{width:22px;height:22px}
+.exam-sum{text-align:center}
+.exam-sum .grade{font-family:"Bangers",sans-serif;font-size:3.2rem;line-height:1;color:var(--red);margin:6px 0;text-shadow:4px 4px 0 var(--sun)}
+.small{font-size:.85rem;color:var(--ink-soft)}
+.kbd{border:2px solid var(--ink);padding:0 6px;border-radius:4px;font-size:.85em;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:480px){.logo h1{font-size:1.9rem}.qtext{font-size:1.2rem}#sfx{font-size:3.4rem}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <button class="logo" id="goHome" aria-label="Strona główna">
+    <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="20" fill="#ffc51f" stroke="#1b1b2f" stroke-width="3"/><text x="23" y="31" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="24" fill="#1b1b2f">½</text></svg>
+    <span><h1>ŁOWCY LICZB</h1><small>Ułamki · Jednostki · Gęstość</small></span>
+  </button>
+  <button class="poster" id="poster" title="Ustawienia">
+    <span class="wanted">★ POSZUKIWANA ★</span>
+    <span class="pname" id="pname">ŁOWCZYNI</span>
+    <span class="meta">Ranga <b id="prank">Nowicjusz</b> · <b id="pxp">0</b> XP</span>
+    <span class="meta">Nagroda <b id="pbounty">0</b></span>
+  </button>
+</header>
+
+<main>
+<section id="view-map">
+  <div class="hero">
+    <svg class="sensei" viewBox="0 0 100 100" aria-hidden="true">
+      <polygon points="18,48 12,22 30,30 38,10 50,26 62,8 70,30 88,20 82,48" fill="#1b1b2f"/>
+      <circle cx="50" cy="56" r="30" fill="#ffd9b3" stroke="#1b1b2f" stroke-width="3"/>
+      <path d="M20 40 Q50 30 80 40 L80 48 Q50 40 20 48Z" fill="#e63946" stroke="#1b1b2f" stroke-width="3"/>
+      <path d="M80 42 l14 -6 l-4 12 z" fill="#e63946" stroke="#1b1b2f" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="38" cy="60" rx="5" ry="7" fill="#1b1b2f"/><ellipse cx="62" cy="60" rx="5" ry="7" fill="#1b1b2f"/>
+      <circle cx="40" cy="57" r="2" fill="#fff"/><circle cx="64" cy="57" r="2" fill="#fff"/>
+      <path d="M40 74 Q50 82 60 74" fill="none" stroke="#1b1b2f" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="30" cy="70" r="4" fill="#ff9aa2" opacity=".8"/><circle cx="70" cy="70" r="4" fill="#ff9aa2" opacity=".8"/>
+    </svg>
+    <div class="bubble">
+      <span class="who">SENSEI KAI</span>
+      <p id="heroText">Witaj na pokładzie! Przed tobą 9 wysp. Odznakę za misję dostajesz za 5 czystych rozwiązań: bez podpowiedzi, najwyżej w 2 próbach. Zdobądź wszystkie odznaki na wyspie, a odblokujesz następną. Na końcu czeka Wielki Egzamin Łowcy!</p>
+    </div>
+  </div>
+  <div class="islands" id="islands"></div>
+</section>
+
+<section id="view-island" hidden>
+  <div class="island-head">
+    <button class="btn" id="back">← Mapa</button>
+    <h2 id="islandTitle"></h2>
+    <span class="stars" id="islandStars"></span>
+  </div>
+  <div class="cols">
+    <aside class="panel lesson tilt" id="lessonPanel">
+      <details open id="lessonDetails"><summary>Zwój wiedzy</summary><div class="body" id="lessonBody"></div></details>
+    </aside>
+    <div class="work">
+      <div class="quests" id="quests"></div>
+      <p class="rules" id="rules">Do odznaki liczą się tylko czyste rozwiązania (bez podpowiedzi, max 2 próby). Rozwiązanie, zła odpowiedź w teście wyboru lub 3 błędy: −1 punkt misji.</p>
+      <div class="panel task" id="taskPanel">
+        <div class="qlabel"><span id="qlabel">MISJA</span><span class="streak" id="streak"></span></div>
+        <div class="qtext" id="qtext"></div>
+        <div class="answer" id="answerArea"></div>
+        <div class="actions" id="actions"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<div id="sfx" aria-hidden="true"></div>
+
+<div class="modal" id="settings" hidden>
+  <div class="panel">
+    <h2 style="margin:0 0 6px;font-size:2rem">Kajuta kapitana</h2>
+    <label>Imię łowcy <input type="text" id="nameInput" maxlength="16"></label>
+    <div class="actions"><button class="btn sun" id="saveName">Zapisz imię</button><button class="btn" id="closeSettings">Zamknij</button></div>
+    <div id="parentLock" style="margin-top:16px;border-top:2px dashed var(--ink);padding-top:10px">
+      <label>Strefa rodzica – PIN <span style="display:flex;gap:8px;align-items:center"><input type="password" id="pinInput" inputmode="numeric" maxlength="8" autocomplete="off"><button class="btn" id="pinBtn">Otwórz</button></span></label>
+      <p class="small" id="pinMsg"></p>
+    </div>
+    <div id="parentZone" hidden style="margin-top:16px;border-top:2px dashed var(--ink);padding-top:10px">
+      <h3 style="margin-top:0">Raport treningu</h3>
+      <div class="report" id="report"></div>
+      <p class="small">Czyste = liczą się do odznaki. Podp. = wzięte podpowiedzi. Rozw. = kliknięte „Pokaż rozwiązanie”. Błędy = złe odpowiedzi. Nieudane = zadania zakończone bez poprawnej odpowiedzi. Czerwone wiersze: więcej podpowiedzi i rozwiązań niż czystych rozwiązań.</p>
+      <div class="row"><input type="checkbox" id="unlockAll"><label for="unlockAll" style="margin:0">Odblokuj wszystkie wyspy</label></div>
+      <label>Nowy PIN <input type="password" id="newPin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="zostaw puste, by nie zmieniać"></label>
+      <div class="actions">
+        <button class="btn sun" id="saveSettings">Zapisz</button>
+        <button class="btn ghost" id="resetBtn">Wyczyść postępy</button>
+      </div>
+      <div id="resetConfirm" hidden style="margin-top:10px">
+        <p><b>Na pewno?</b> Wszystkie XP, odznaki i raport znikną.</p>
+        <button class="btn red" id="resetYes">Tak, wyczyść</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== MATH CORE ===================== */
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>a*b/gcd(a,b);
+const r9=x=>Math.round(x*1e9)/1e9;
+function decimals(x){const s=String(r9(x));const i=s.indexOf('.');return i<0?0:s.length-i-1}
+function fmt(x){x=r9(x);let s=String(Math.abs(x));let [i,f]=s.split('.');if(i.length>4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (x<0?'−':'')+i+(f?','+f:'')}
+class F{
+  constructor(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;this.n=n/g;this.d=d/g}
+  add(o){return new F(this.n*o.d+o.n*this.d,this.d*o.d)} sub(o){return new F(this.n*o.d-o.n*this.d,this.d*o.d)}
+  mul(o){return new F(this.n*o.n,this.d*o.d)} div(o){return new F(this.n*o.d,this.d*o.n)}
+  eq(o){return this.n===o.n&&this.d===o.d} val(){return this.n/this.d} cmp(o){return Math.sign(this.n*o.d-o.n*this.d)}
+  static fromDec(x){const k=decimals(x);const p=10**k;return new F(Math.round(x*p),p)}
+}
+const fr=(n,d)=>`<span class="fr"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+function fh(f,mixed=true){
+  const s=f.n<0?'−':'';const n=Math.abs(f.n),d=f.d;
+  if(d===1)return s+n;
+  if(mixed&&n>d){const w=Math.floor(n/d);return `${s}<span class="mx">${w}${fr(n%d,d)}</span>`}
+  return s+fr(n,d);
+}
+const mixedH=(w,n,d)=>`<span class="mx">${w}${fr(n,d)}</span>`;
+function redFrac(){let d=R(2,12),n=R(1,d-1);while(gcd(n,d)!==1)n=R(1,d-1);return [n,d]}
+function redFracD(dmax){let d=R(2,dmax),n=R(1,d-1);while(gcd(n,d)!==1)n=R(1,d-1);return [n,d]}
+
+function parseAns(s){
+  s=(s||'').trim().replace(/,/g,'.').replace(/−/g,'-').replace(/\s+/g,' ');
+  let m;
+  if(m=s.match(/^(-)?(\d+) (\d+)\/(\d+)$/)){const w=+m[2],n=+m[3],d=+m[4];if(!d)return null;const sg=m[1]?-1:1;return {form:'mixed',frac:new F(sg*(w*d+n),d),reduced:gcd(n,d)===1&&n<d,value:sg*(w+n/d)}}
+  if(m=s.match(/^(-)?(\d+)\/(\d+)$/)){const n=+m[2],d=+m[3];if(!d)return null;const sg=m[1]?-1:1;return {form:'frac',frac:new F(sg*n,d),reduced:gcd(n,d)===1,value:sg*n/d}}
+  const t=s.replace(/ /g,'');
+  if(/^-?\d+(\.\d+)?$/.test(t)){const v=parseFloat(t);return {form:t.includes('.')?'dec':'int',frac:F.fromDec(v),reduced:true,value:v}}
+  return null;
+}
+function evaluate(task,p){
+  if(task.type==='frac'){
+    const t=task.ans;
+    if(!p.frac.eq(t)){if(task.approx&&(p.form==='dec'||p.form==='int')&&Math.abs(p.value-t.val())<=0.005)return {ok:true,approx:true};return {ok:false}}
+    if((p.form==='frac'||p.form==='mixed')&&!p.reduced)return {ok:false,soft:true,msg:'Wartość się zgadza, ale ułamek trzeba jeszcze skrócić!'};
+    if(task.form==='mixed'&&Math.abs(t.n)>t.d&&p.form!=='mixed')return {ok:false,soft:true,msg:'Wartość dobra! Zapisz ją jako liczbę mieszaną, np. <b>2 1/3</b>.'};
+    if(task.form==='improper'&&p.form!=='frac')return {ok:false,soft:true,msg:'Wartość dobra! Zapisz ją jako ułamek niewłaściwy, np. <b>7/3</b>.'};
+    if(task.form!=='any'&&(p.form==='dec')&&t.d!==1)return {ok:false,soft:true,msg:'Zgadza się, ale tu ćwiczymy ułamki zwykłe – zapisz wynik jako ułamek, np. <b>3/4</b>.'};
+    return {ok:true};
+  }
+  const t=task.ans;const tol=task.tol??Math.max(1e-9,Math.abs(t)*1e-6);
+  return {ok:Math.abs(p.value-t)<=tol};
+}
+
+/* ===================== GENERATORS ===================== */
+const G={};
+/* --- Wyspa 1: podstawy ułamków --- */
+G.reduce=()=>{const [n,d]=redFrac();const k=R(2,6);
+  return {q:`Skróć ułamek ${fr(n*k,d*k)} do postaci nieskracalnej.`,type:'frac',ans:new F(n,d),form:'fracform',ph:'np. 3/4',
+    hint:`Szukaj liczby, przez którą dzielą się i ${n*k}, i ${d*k}. Sprawdź ${k}.`,
+    sol:`Licznik i mianownik dzielimy przez ${k}: ${fr(n*k,d*k)} = ${fr(`${n*k} : ${k}`,`${d*k} : ${k}`)} = ${fr(n,d)}`}};
+G.equiv=()=>{const [n,d]=redFrac();const k=R(2,8);
+  if(Math.random()<.5)return {q:`Uzupełnij brakującą liczbę: ${fr(n,d)} = ${fr('?',d*k)}`,type:'dec',ans:n*k,form:'any',ph:'liczba',
+    hint:`Mianownik ${d} zmienił się w ${d*k}. Przez ile go pomnożono? Licznik pomnóż przez to samo.`,
+    sol:`${d} · ${k} = ${d*k}, więc licznik też mnożymy przez ${k}: ${n} · ${k} = <b>${n*k}</b>.`};
+  return {q:`Uzupełnij brakującą liczbę: ${fr(n,d)} = ${fr(n*k,'?')}`,type:'dec',ans:d*k,form:'any',ph:'liczba',
+    hint:`Licznik ${n} zmienił się w ${n*k}. Przez ile go pomnożono? Mianownik pomnóż przez to samo.`,
+    sol:`${n} · ${k} = ${n*k}, więc mianownik: ${d} · ${k} = <b>${d*k}</b>.`}};
+G.mixed=()=>{const d=R(2,9);let n=R(1,d-1);while(gcd(n,d)!==1)n=R(1,d-1);const w=R(1,5);const a=w*d+n;
+  if(Math.random()<.5)return {q:`Zamień ${fr(a,d)} na liczbę mieszaną.`,type:'frac',ans:new F(a,d),form:'mixed',ph:'np. 2 1/3',
+    hint:`Ile razy ${d} mieści się w ${a}? To całości. Reszta zostaje w liczniku.`,
+    sol:`${a} : ${d} = ${w} i reszta ${n}, więc ${fr(a,d)} = ${mixedH(w,n,d)}`};
+  return {q:`Zamień ${mixedH(w,n,d)} na ułamek niewłaściwy.`,type:'frac',ans:new F(a,d),form:'improper',ph:'np. 7/3',
+    hint:`Pomnóż całości przez mianownik i dodaj licznik. Mianownik zostaje.`,
+    sol:`${w} · ${d} + ${n} = ${a}, więc ${mixedH(w,n,d)} = ${fr(a,d)}`}};
+G.compare=()=>{let [a,b]=redFrac(),[c,d]=redFrac();
+  if(Math.random()<.2){const k=R(2,4);c=a*k;d=b*k}
+  const A=new F(a,b),B=new F(c,d);const cmp=A.cmp(B);const L=lcm(b,d);
+  return {q:`Porównaj ułamki: ${fr(a,b)} <span class="op">?</span> ${fr(c,d)}`,type:'choice',choices:['<','>','='],ans:cmp<0?0:cmp>0?1:2,
+    hint:`Sprowadź oba do wspólnego mianownika ${L} albo zamień na dziesiętne.`,
+    sol:`${fr(a,b)} = ${fr(a*L/b,L)}, a ${fr(c,d)} = ${fr(c*L/d,L)}. Porównaj liczniki: ${a*L/b} ${cmp<0?'<':cmp>0?'>':'='} ${c*L/d}.`}};
+
+/* --- Wyspa 2: dodawanie i odejmowanie --- */
+function resStr(f){return fh(f,true)+(Math.abs(f.n)>f.d&&f.d!==1?` (czyli ${fh(f,false)})`:'')}
+G.addSame=()=>{const n=R(3,12);let a=R(1,n-1),b=R(1,n-1);const sub=Math.random()<.45;if(sub&&a<=b){[a,b]=[b,a];if(a===b)a=Math.min(n-1,a+1)}
+  const res=sub?new F(a-b,n):new F(a+b,n);
+  return {q:`Oblicz: ${fr(a,n)} <span class="op">${sub?'−':'+'}</span> ${fr(b,n)}`,type:'frac',ans:res,form:'fracform',ph:'np. 3/4 lub 1 1/2',
+    hint:`Ten sam mianownik: ${sub?'odejmij':'dodaj'} tylko liczniki. Mianownik zostaje ${n}. Na końcu skróć.`,
+    sol:`${fr(a,n)} ${sub?'−':'+'} ${fr(b,n)} = ${fr(sub?`${a} − ${b}`:`${a} + ${b}`,n)} = ${fr(sub?a-b:a+b,n)}${res.eq(new F(sub?a-b:a+b,n))&&gcd(sub?a-b:a+b,n)===1?'':' = '+resStr(res)}`}};
+G.addDiff=()=>{let d1=R(2,10),d2=R(2,10);while(d2===d1)d2=R(2,10);let a=R(1,d1-1),b=R(1,d2-1);while(gcd(a,d1)!==1)a=R(1,d1-1);while(gcd(b,d2)!==1)b=R(1,d2-1);let sub=Math.random()<.45;
+  let A=new F(a,d1),B=new F(b,d2);if(sub&&A.cmp(B)<=0){[A,B]=[B,A]}
+  const L=lcm(A.d,B.d);const na=A.n*L/A.d,nb=B.n*L/B.d;const res=sub?A.sub(B):A.add(B);
+  return {q:`Oblicz: ${fh(A,false)} <span class="op">${sub?'−':'+'}</span> ${fh(B,false)}`,type:'frac',ans:res,form:'fracform',ph:'np. 5/6',
+    hint:`Wspólny mianownik: NWW(${A.d}, ${B.d}) = ${L}. Rozszerz oba ułamki do ${L}.`,
+    sol:`${fh(A,false)} = ${fr(na,L)}, ${fh(B,false)} = ${fr(nb,L)}. Teraz: ${fr(na,L)} ${sub?'−':'+'} ${fr(nb,L)} = ${fr(sub?na-nb:na+nb,L)}${gcd(sub?na-nb:na+nb,L)===1&&L>Math.abs(sub?na-nb:na+nb)?'':' = '+resStr(res)}`}};
+G.addMixed=()=>{const [n1,d1]=redFracD(6),[n2,d2]=redFracD(6);let w1=R(1,4),w2=R(1,3);const sub=Math.random()<.5;
+  let A=new F(w1*d1+n1,d1),B=new F(w2*d2+n2,d2);if(sub&&A.cmp(B)<=0)[A,B]=[B,A];
+  const res=sub?A.sub(B):A.add(B);const L=lcm(A.d,B.d);
+  return {q:`Oblicz: ${fh(A)} <span class="op">${sub?'−':'+'}</span> ${fh(B)}`,type:'frac',ans:res,form:'mixed',ph:'np. 3 1/4',
+    hint:`Zamień obie liczby na ułamki niewłaściwe, sprowadź do mianownika ${L}, a wynik zapisz jako liczbę mieszaną.`,
+    sol:`${fh(A)} = ${fh(A,false)} = ${fr(A.n*L/A.d,L)}, ${fh(B)} = ${fh(B,false)} = ${fr(B.n*L/B.d,L)}. Razem: ${fr(sub?A.n*L/A.d-B.n*L/B.d:A.n*L/A.d+B.n*L/B.d,L)} = ${fh(res)}`}};
+G.wordAdd=()=>{const t=R(0,3);const [n1,d1]=redFracD(8),[n2,d2]=redFracD(8);let A=new F(n1,d1),B=new F(n2,d2);
+  if(t===0){let rest=new F(1,1).sub(A).sub(B);if(rest.n<=0){A=new F(1,4);B=new F(3,8);rest=new F(3,8)}
+    return {q:`Ola zjadła ${fh(A)} pizzy, a jej brat ${fh(B)}. Jaka część pizzy została?`,type:'frac',ans:rest,form:'fracform',ph:'np. 3/8',
+      hint:`Cała pizza to 1 = ${fr(lcm(A.d,B.d),lcm(A.d,B.d))}. Odejmij obie zjedzone części.`,sol:`1 − ${fh(A)} − ${fh(B)} = ${fh(rest)}`}}
+  if(t===1){const s=A.add(B);return {q:`Do kotła z eliksirem wlano ${fh(A)} litra wody i ${fh(B)} litra soku. Ile litrów płynu jest w kotle?`,type:'frac',ans:s,form:'fracform',unit:'l',ph:'np. 7/8',
+      hint:`Dodaj oba ułamki (wspólny mianownik ${lcm(A.d,B.d)}).`,sol:`${fh(A)} + ${fh(B)} = ${resStr(s)}`}}
+  if(t===2){if(A.cmp(B)<0)[A,B]=[B,A];if(A.eq(B))A=A.add(new F(1,A.d));const s=A.sub(B);return {q:`Załoga miała przepłynąć ${fh(A)} trasy do wyspy, ale sztorm cofnął statek o ${fh(B)} trasy. Jaka część trasy jest przepłynięta?`,type:'frac',ans:s,form:'fracform',ph:'np. 1/4',
+      hint:`Odejmij: ${fh(A)} − ${fh(B)}.`,sol:`${fh(A)} − ${fh(B)} = ${resStr(s)}`}}
+  const w=R(1,3);const M=new F(w*A.d+A.n,A.d);const s=M.add(B);
+  return {q:`Trening trwał ${fh(M)} godziny rano i ${fh(B)} godziny wieczorem. Ile godzin łącznie?`,type:'frac',ans:s,form:'mixed',unit:'h',ph:'np. 2 1/4',
+    hint:`Dodaj całości osobno, ułamki osobno, a jeśli ułamek przekroczy 1 – dopisz całość.`,sol:`${fh(M)} + ${fh(B)} = ${fh(M,false)} + ${fh(B)} = ${fh(s)}`}};
+
+/* --- Wyspa 3: mnożenie i dzielenie --- */
+G.mulWhole=()=>{const [n,d]=redFrac();const k=R(2,9);const res=new F(n*k,d);
+  return {q:`Oblicz: ${fr(n,d)} <span class="op">·</span> ${k}`,type:'frac',ans:res,form:'fracform',ph:'np. 3/4 lub 1 1/2',
+    hint:`Liczbę całkowitą zapisz jako ${fr(k,1)}. Mnóż licznik przez licznik, mianownik przez mianownik.`,
+    sol:`${fr(n,d)} · ${fr(k,1)} = ${fr(`${n} · ${k}`,`${d} · 1`)} = ${fr(n*k,d)}${gcd(n*k,d)===1&&n*k<d?'':' = '+resStr(res)}`}};
+G.mulFrac=()=>{const [a,b]=redFracD(9),[c,d]=redFracD(9);const res=new F(a*c,b*d);
+  return {q:`Oblicz: ${fr(a,b)} <span class="op">·</span> ${fr(c,d)}`,type:'frac',ans:res,form:'fracform',ph:'np. 2/15',
+    hint:`Licznik razy licznik, mianownik razy mianownik. Skracaj na krzyż, zanim pomnożysz – będzie łatwiej!`,
+    sol:`${fr(a,b)} · ${fr(c,d)} = ${fr(`${a} · ${c}`,`${b} · ${d}`)} = ${fr(a*c,b*d)}${gcd(a*c,b*d)===1?'':' = '+fh(res,false)}`}};
+G.divFrac=()=>{const v=R(0,2);const [a,b]=redFracD(9),[c,d]=redFracD(9);const k=R(2,6);
+  if(v===0){const res=new F(a,b).div(new F(c,d));return {q:`Oblicz: ${fr(a,b)} <span class="op">:</span> ${fr(c,d)}`,type:'frac',ans:res,form:'fracform',ph:'np. 5/6',
+    hint:`Dzielenie to mnożenie przez odwrotność. Odwróć drugi ułamek: ${fr(c,d)} → ${fr(d,c)}.`,
+    sol:`${fr(a,b)} : ${fr(c,d)} = ${fr(a,b)} · ${fr(d,c)} = ${fr(a*d,b*c)}${new F(a*d,b*c).eq(res)&&gcd(a*d,b*c)===1&&a*d<b*c?'':' = '+resStr(res)}`}}
+  if(v===1){const res=new F(a,b).div(new F(k,1));return {q:`Oblicz: ${fr(a,b)} <span class="op">:</span> ${k}`,type:'frac',ans:res,form:'fracform',ph:'np. 1/8',
+    hint:`${k} = ${fr(k,1)}, a jego odwrotność to ${fr(1,k)}. Pomnóż przez nią.`,
+    sol:`${fr(a,b)} : ${k} = ${fr(a,b)} · ${fr(1,k)} = ${fr(a,b*k)}${gcd(a,b*k)===1?'':' = '+fh(res,false)}`}}
+  const res=new F(k,1).div(new F(a,b));return {q:`Oblicz: ${k} <span class="op">:</span> ${fr(a,b)}`,type:'frac',ans:res,form:'fracform',ph:'np. 4 1/2',
+    hint:`Odwróć ułamek: ${fr(a,b)} → ${fr(b,a)} i pomnóż: ${k} · ${fr(b,a)}.`,
+    sol:`${k} : ${fr(a,b)} = ${fr(k,1)} · ${fr(b,a)} = ${fr(k*b,a)}${gcd(k*b,a)===1&&k*b<a?'':' = '+resStr(res)}`}};
+G.mulMixed=()=>{const [n,d]=redFracD(5);const w=R(1,3);const M=new F(w*d+n,d);const [c,e]=redFracD(6);const sub=Math.random()<.5;
+  const B=new F(c,e);const res=sub?M.div(B):M.mul(B);
+  return {q:`Oblicz: ${fh(M)} <span class="op">${sub?':':'·'}</span> ${fr(c,e)}`,type:'frac',ans:res,form:'fracform',ph:'np. 2 1/2',
+    hint:`Najpierw zamień ${fh(M)} na ułamek niewłaściwy: ${fh(M,false)}. ${sub?'Potem pomnóż przez odwrotność '+fr(e,c)+'.':'Potem mnóż liczniki i mianowniki.'}`,
+    sol:`${fh(M)} = ${fh(M,false)}. ${sub?`${fh(M,false)} : ${fr(c,e)} = ${fh(M,false)} · ${fr(e,c)} = ${fr(M.n*e,M.d*c)}`:`${fh(M,false)} · ${fr(c,e)} = ${fr(M.n*c,M.d*e)}`} = ${resStr(res)}`}};
+
+/* --- Wyspa 4: ułamki dziesiętne --- */
+G.decConv=()=>{
+  if(Math.random()<.5){const d=pick([2,4,5,8,10,20,25,50,100]);let n=R(1,d-1);while(gcd(n,d)!==1)n=R(1,d-1);const w=Math.random()<.3?R(1,3):0;
+    const p=d===8?1000:(d===2||d===5||d===10)?10:100;const k=p/d;const val=w+n/d;
+    return {q:`Zapisz ${w?mixedH(w,n,d):fr(n,d)} jako ułamek dziesiętny.`,type:'dec',ans:val,form:'any',ph:'np. 0,75',
+      hint:`Rozszerz ułamek tak, by w mianowniku było ${p}: pomnóż licznik i mianownik przez ${k}.`,
+      sol:`${fr(n,d)} = ${fr(`${n} · ${k}`,`${d} · ${k}`)} = ${fr(n*k,p)} = ${fmt(n/d)}${w?`, więc razem <b>${fmt(val)}</b>`:''}`}}
+  const places=R(1,2);const p=10**places;let m=R(1,p-1);const w=Math.random()<.3?R(1,3):0;const val=w+m/p;const res=F.fromDec(val);
+  return {q:`Zapisz ${fmt(val)} jako ułamek zwykły nieskracalny.`,type:'frac',ans:res,form:'fracform',ph:'np. 3/4',
+    hint:`${places===1?'Jedno miejsce po przecinku → mianownik 10.':'Dwa miejsca po przecinku → mianownik 100.'} Potem skróć.`,
+    sol:`${fmt(val)} = ${w?w+' ':''}${fr(m,p)}${gcd(m,p)===1?'':' = '+(w?mixedH(w,new F(m,p).n,new F(m,p).d):fh(new F(m,p)))}`}};
+G.shift=()=>{let places,v,z,p,mul,res;do{places=R(1,3);v=R(1,9999)/10**places;z=R(1,3);p=10**z;mul=Math.random()<.5;res=r9(mul?v*p:v/p)}while(decimals(res)>4);
+  return {q:`Oblicz: ${fmt(v)} <span class="op">${mul?'·':':'}</span> ${fmt(p)}`,type:'dec',ans:res,form:'any',ph:'np. 34,5',
+    hint:`${mul?'Mnożenie':'Dzielenie'} przez ${fmt(p)}: przesuń przecinek o ${z} ${z===1?'miejsce':'miejsca'} w ${mul?'prawo':'lewo'}. Dopisz zera, jeśli brakuje cyfr.`,
+    sol:`${fmt(v)} ${mul?'·':':'} ${fmt(p)} → przecinek ${z} ${z===1?'miejsce':'miejsca'} w ${mul?'prawo':'lewo'} → <b>${fmt(res)}</b>`}};
+G.decAdd=()=>{const a=R(1,999)/100,b=R(1,999)/100;const sub=Math.random()<.5;const [x,y]=sub&&a<b?[b,a]:[a,b];const res=r9(sub?x-y:x+y);
+  return {q:`Oblicz: ${fmt(x)} <span class="op">${sub?'−':'+'}</span> ${fmt(y)}`,type:'dec',ans:res,form:'any',ph:'np. 4,25',
+    hint:`Zapisz liczby jedna pod drugą: przecinek pod przecinkiem. Brakujące miejsca uzupełnij zerami.`,
+    sol:`${fmt(x)} ${sub?'−':'+'} ${fmt(y)} = <b>${fmt(res)}</b> (licz jak na liczbach całkowitych: ${Math.round(x*100)} ${sub?'−':'+'} ${Math.round(y*100)} = ${Math.round(res*100)}, potem 2 miejsca po przecinku)`}};
+G.decMul=()=>{
+  if(Math.random()<.5){const a=R(2,99)/10,b=R(2,99)/10;const res=r9(a*b);
+    return {q:`Oblicz: ${fmt(a)} <span class="op">·</span> ${fmt(b)}`,type:'dec',ans:res,form:'any',ph:'np. 3,52',
+      hint:`Pomnóż bez przecinków: ${Math.round(a*10)} · ${Math.round(b*10)}. Potem policz miejsca po przecinku w obu liczbach (razem 2) i tyle oddziel w wyniku.`,
+      sol:`${Math.round(a*10)} · ${Math.round(b*10)} = ${Math.round(a*10)*Math.round(b*10)}. Razem 2 miejsca po przecinku → <b>${fmt(res)}</b>`}}
+  const r=pick([R(1,99)/10,R(1,30),R(1,99)/10]);const b=pick([2,4,5,0.5,0.2,0.4,1.5,2.5,3,0.25]);const div=r9(r*b);
+  const dec=decimals(b);const p=10**dec;
+  return {q:`Oblicz: ${fmt(div)} <span class="op">:</span> ${fmt(b)}`,type:'dec',ans:r,form:'any',ph:'np. 7,5',
+    hint:dec?`Dzielnik ma przecinek. Przesuń przecinek w obu liczbach o ${dec} w prawo: ${fmt(r9(div*p))} : ${fmt(b*p)}.`:`Dziel normalnie, a przecinek w wyniku postaw w tym samym miejscu, co w dzielnej.`,
+    sol:`${dec?`${fmt(div)} : ${fmt(b)} = ${fmt(r9(div*p))} : ${fmt(b*p)} = `:''}<b>${fmt(r)}</b>`}};
+
+/* --- Wyspa 5: jednostki --- */
+const FAM={
+  len:{units:[['mm',1],['cm',10],['m',1000],['km',1e6]],name:'długości'},
+  mass:{units:[['mg',1],['g',1000],['kg',1e6],['t',1e9]],name:'masy'},
+  vol:{units:[['ml',1],['cm³',1],['dm³',1000],['l',1000],['m³',1e6]],name:'objętości'},
+  area:{units:[['mm²',1],['cm²',100],['dm²',1e4],['m²',1e6]],name:'pola'},
+};
+const CAND=[1,2,3,5,7,8,12,15,25,40,45,60,120,250,350,400,750,1200,2500,0.5,1.5,2.5,3.2,4.5,0.25,0.75,0.8,0.05,0.2,0.003,6.5,0.04];
+function unitTask(fam,maxStep){const U=FAM[fam].units;let i,j,tries=0,from,to;
+  do{i=R(0,U.length-1);j=R(0,U.length-1);tries++}while((i===j||Math.abs(i-j)>maxStep||U[i][1]===U[j][1]&&Math.random()<.6)&&tries<60);
+  if(i===j)j=(i+1)%U.length;
+  tries=0;do{from=pick(CAND);to=r9(from*U[i][1]/U[j][1]);tries++}while((decimals(to)>3||to>5e6||to<0.001)&&tries<80);
+  if(decimals(to)>3||to>5e6||to<0.001){if(U[i][1]<U[j][1]){to=pick([1,2,5,0.5]);from=r9(to*U[j][1]/U[i][1])}else{from=1;to=r9(U[i][1]/U[j][1])}}
+  const toSmaller=U[i][1]>U[j][1];const ratio=toSmaller?U[i][1]/U[j][1]:U[j][1]/U[i][1];
+  return {q:`Zamień jednostki ${FAM[fam].name}: <span class="big">${fmt(from)} ${U[i][0]} = ? ${U[j][0]}</span>`,type:'dec',ans:to,form:'any',unit:U[j][0],ph:'liczba',
+    hint:toSmaller?`1 ${U[i][0]} = ${fmt(ratio)} ${U[j][0]}. Zamieniasz na mniejszą jednostkę, więc liczba rośnie: pomnóż przez ${fmt(ratio)}.`:`1 ${U[j][0]} = ${fmt(ratio)} ${U[i][0]}. Zamieniasz na większą jednostkę, więc liczba maleje: podziel przez ${fmt(ratio)}.`,
+    sol:toSmaller?`1 ${U[i][0]} = ${fmt(ratio)} ${U[j][0]}, więc ${fmt(from)} · ${fmt(ratio)} = <b>${fmt(to)} ${U[j][0]}</b>`:`1 ${U[j][0]} = ${fmt(ratio)} ${U[i][0]}, więc ${fmt(from)} : ${fmt(ratio)} = <b>${fmt(to)} ${U[j][0]}</b>`}}
+G.uLen=()=>unitTask('len',2);
+G.uMass=()=>unitTask('mass',2);
+G.uVol=()=>unitTask('vol',3);
+G.uSq=()=>{const t=Math.random()<.5?unitTask('area',2):unitTask('vol',3);
+  t.hint=`Pamiętaj: 1 m = 100 cm, więc 1 m² = 100 · 100 = 10 000 cm², a 1 m³ = 100 · 100 · 100 = 1 000 000 cm³. Podobnie 1 dm = 10 cm → 1 dm³ = 1000 cm³. `+t.hint;return t};
+const SUBS=[['woda',1],['lód',0.92],['olej',0.9],['drewno sosnowe',0.5],['korek',0.25],['styropian',0.05],['alkohol etylowy',0.8],['aluminium',2.7],['szkło',2.5],['żelazo',7.8],['miedź',8.9],['srebro',10.5],['ołów',11.3],['złoto',19.3],['rtęć',13.6],['mleko',1.03],['beton',2.4],['diament',3.5],['cukier',1.6],['sól',2.2]];
+G.uDens=()=>{const [s,d]=pick(SUBS);const v=R(0,3);
+  if(v===0)return {q:`Gęstość: ${s} ma gęstość ${fmt(d)} g/cm³. Ile to kg/m³?`,type:'dec',ans:r9(d*1000),form:'any',unit:'kg/m³',ph:'liczba',
+    hint:`1 g/cm³ = 1000 kg/m³ (bo 1 kg = 1000 g, a 1 m³ = 1 000 000 cm³: 1000 · 1000 = 1 000 000). Pomnóż przez 1000.`,
+    sol:`${fmt(d)} g/cm³ · 1000 = <b>${fmt(d*1000)} kg/m³</b>`};
+  if(v===1)return {q:`Gęstość: ${s} ma gęstość ${fmt(d*1000)} kg/m³. Ile to g/cm³?`,type:'dec',ans:d,form:'any',unit:'g/cm³',ph:'liczba',
+    hint:`1000 kg/m³ = 1 g/cm³. Podziel przez 1000.`,sol:`${fmt(d*1000)} kg/m³ : 1000 = <b>${fmt(d)} g/cm³</b>`};
+  if(v===2)return {q:`Gęstość: ${s} ma gęstość ${fmt(d)} g/cm³. Ile to kg/dm³?`,type:'dec',ans:d,form:'any',unit:'kg/dm³',ph:'liczba',
+    hint:`1 kg = 1000 g i 1 dm³ = 1000 cm³, więc oba mnożniki się znoszą. Liczba… zostaje taka sama!`,sol:`${fmt(d)} g/cm³ = ${fr('1000 g','1000 cm³')} · ${fmt(d)} = <b>${fmt(d)} kg/dm³</b> (czyli tyle samo kg/l)`};
+  return {q:`Gęstość: ${s} ma gęstość ${fmt(d)} kg/l. Ile to g/cm³?`,type:'dec',ans:d,form:'any',unit:'g/cm³',ph:'liczba',
+    hint:`1 l = 1 dm³ = 1000 cm³, a 1 kg = 1000 g. Mnożniki się znoszą.`,sol:`${fmt(d)} kg/l = ${fmt(d)} kg/dm³ = <b>${fmt(d)} g/cm³</b>`}};
+
+/* --- Wyspa 6: przekształcanie wzorów --- */
+const FORMS=[
+  {top:'m',l:'d',r:'V',name:'gęstości',units:{m:'g',V:'cm³',d:'g/cm³'},words:{m:'masa',V:'objętość',d:'gęstość'}},
+  {top:'s',l:'v',r:'t',name:'prędkości',units:{s:'km',t:'h',v:'km/h'},words:{s:'droga',t:'czas',v:'prędkość'}},
+  {top:'P',l:'a',r:'b',name:'pola prostokąta',units:{P:'cm²',a:'cm',b:'cm'},words:{P:'pole',a:'bok a',b:'bok b'}},
+  {top:'K',l:'c',r:'n',name:'zakupów',units:{K:'zł',c:'zł',n:'szt.'},words:{K:'koszt',c:'cena',n:'liczba sztuk'}},
+];
+const fEq=(f,x)=>x===f.top?`${f.top} = ${f.l} · ${f.r}`:x===f.l?`${f.l} = ${fr(f.top,f.r)}`:`${f.r} = ${fr(f.top,f.l)}`;
+const fBase=f=>f.top==='m'?`d = ${fr('m','V')}`:f.top==='s'?`v = ${fr('s','t')}`:`${f.top} = ${f.l} · ${f.r}`;
+G.which=()=>{const f=pick(FORMS);const vars=[f.top,f.l,f.r];const x=pick(vars);const known=vars.filter(v=>v!==x);
+  const opts=shuffle(vars.map(v=>fEq(f,v)));const ans=opts.indexOf(fEq(f,x));
+  return {q:`Wzór ${f.name}: <b>${fBase(f)}</b>. Znasz <b>${f.words[known[0]]} (${known[0]})</b> i <b>${f.words[known[1]]} (${known[1]})</b>, szukasz <b>${f.words[x]} (${x})</b>. Którego wzoru użyjesz?`,type:'choice',choices:opts,ans,
+    hint:`W trójkącie zakryj palcem ${x}. Jeśli zostały dwie litery obok siebie – mnożysz. Jeśli jedna nad drugą – dzielisz (górna przez dolną).`,
+    sol:`Trójkąt: na górze ${f.top}, na dole ${f.l} i ${f.r}. Zakrywamy ${x} i zostaje: <b>${fEq(f,x)}</b>`}};
+G.transform=()=>{const f=pick(FORMS);const vars=[f.top,f.l,f.r];const x=pick(vars);const [T,L,Rr]=vars;let dis;
+  if(x===T)dis=[`${T} = ${fr(L,Rr)}`,`${T} = ${fr(Rr,L)}`,`${T} = ${L} + ${Rr}`];
+  else if(x===L)dis=[`${L} = ${fr(Rr,T)}`,`${L} = ${T} · ${Rr}`,`${L} = ${T} − ${Rr}`];
+  else dis=[`${Rr} = ${fr(L,T)}`,`${Rr} = ${T} · ${L}`,`${Rr} = ${T} + ${L}`];
+  const opts=shuffle([fEq(f,x),...dis]);
+  return {q:`Przekształć wzór <b>${fBase(f)}</b> tak, aby wyznaczyć <b>${x}</b> (${f.words[x]}).`,type:'choice',choices:opts,ans:opts.indexOf(fEq(f,x)),
+    hint:x===T?`${T} jest na górze ułamka → ${T} = to, co na dole, pomnożone.`:`Obie strony równania możesz pomnożyć lub podzielić przez to samo. Zrób tak, by ${x} zostało samo.`,
+    sol:x===T?`Z ${fBase(f)} mnożymy obie strony przez ${x===f.top&&f.top==='m'?'V':x===f.top&&f.top==='s'?'t':'—'}: <b>${fEq(f,x)}</b>`:`Zaczynamy od ${f.top} = ${f.l} · ${f.r} i dzielimy obie strony przez ${x===L?Rr:L}: <b>${fEq(f,x)}</b>`}};
+G.subst=()=>{const f=pick(FORMS);const vars=[f.top,f.l,f.r];const x=pick(vars);
+  let lv=f.l==='d'?pick([0.5,0.8,1,2,2.5,4,8,10]):f.l==='v'?pick([5,10,12,20,25,60,80,90]):f.l==='a'?R(2,12):pick([2,2.5,3,4,5,12]);
+  let rv=f.r==='V'?pick([2,4,5,10,20,25,50,100]):f.r==='t'?pick([0.5,1,2,3,4,5]):f.r==='b'?R(2,12):R(2,10);
+  const tv=r9(lv*rv);const val={[f.top]:tv,[f.l]:lv,[f.r]:rv};const known=vars.filter(v=>v!==x);
+  return {q:`Wzór ${f.name}: <b>${fBase(f)}</b>.<br>${known.map(k=>`${f.words[k]}: ${k} = ${fmt(val[k])} ${f.units[k]}`).join(', ')}.<br>Oblicz <b>${f.words[x]} (${x})</b>.`,type:'dec',ans:val[x],form:'any',unit:f.units[x],ph:'liczba',
+    hint:`Najpierw wybierz wzór: ${fEq(f,x)}. Potem podstaw liczby.`,
+    sol:`${fEq(f,x)} → ${x} = ${x===f.top?`${fmt(lv)} · ${fmt(rv)}`:x===f.l?`${fmt(tv)} : ${fmt(rv)}`:`${fmt(tv)} : ${fmt(lv)}`} = <b>${fmt(val[x])} ${f.units[x]}</b>`}};
+
+/* --- Wyspa 7: laboratorium gęstości --- */
+const VOLS=[2,4,5,10,20,25,40,50,100,200,250,500];
+G.labD=()=>{const [s,d]=pick(SUBS);const V=pick(VOLS);const m=r9(d*V);
+  return {q:`Próbka nieznanej substancji ma masę <b>${fmt(m)} g</b> i objętość <b>${fmt(V)} cm³</b>. Oblicz jej gęstość.`,type:'dec',ans:d,form:'any',unit:'g/cm³',ph:'liczba',
+    hint:`d = m / V. Podziel masę przez objętość: ${fmt(m)} : ${fmt(V)}.`,
+    sol:`d = ${fr('m','V')} = ${fr(fmt(m)+' g',fmt(V)+' cm³')} = <b>${fmt(d)} g/cm³</b>`,after:`Z tablicy gęstości wynika, że to <b>${s}</b>!`}};
+G.labM=()=>{const [s,d]=pick(SUBS);const V=pick(VOLS);const m=r9(d*V);
+  return {q:`Substancja: <b>${s}</b>, gęstość <b>${fmt(d)} g/cm³</b>. Masz jej <b>${fmt(V)} cm³</b>. Jaka to masa?`,type:'dec',ans:m,form:'any',unit:'g',ph:'liczba',
+    hint:`Szukasz m. Z trójkąta: m = d · V.`,sol:`m = d · V = ${fmt(d)} g/cm³ · ${fmt(V)} cm³ = <b>${fmt(m)} g</b>`}};
+G.labV=()=>{const [s,d]=pick(SUBS);const V=pick(VOLS);const m=r9(d*V);
+  return {q:`Bryłka substancji <b>${s}</b> (d = <b>${fmt(d)} g/cm³</b>) waży <b>${fmt(m)} g</b>. Jaką ma objętość?`,type:'dec',ans:V,form:'any',unit:'cm³',ph:'liczba',
+    hint:`Szukasz V. Z trójkąta: V = m : d.`,sol:`V = ${fr('m','d')} = ${fr(fmt(m)+' g',fmt(d)+' g/cm³')} = <b>${fmt(V)} cm³</b>`}};
+G.labConv=()=>{const [s,d]=pick(SUBS);const v=R(0,4);
+  if(v===0){const V=pick([50,100,200,250,500,1000,2000]);const mg=r9(d*V);const mkg=r9(mg/1000);
+    return {q:`Kawałek: <b>${s}</b>. Masa <b>${fmt(mkg)} kg</b>, objętość <b>${fmt(V)} cm³</b>. Oblicz gęstość w <b>g/cm³</b>.`,type:'dec',ans:d,form:'any',unit:'g/cm³',ph:'liczba',
+      hint:`Jednostki muszą pasować do wyniku (g i cm³). Najpierw zamień kg na g: ${fmt(mkg)} kg = ${fmt(mg)} g.`,
+      sol:`${fmt(mkg)} kg = ${fmt(mg)} g. d = ${fmt(mg)} g : ${fmt(V)} cm³ = <b>${fmt(d)} g/cm³</b>`}}
+  if(v===1){const Vl=pick([0.5,1,2,2.5,4,5,10]);const mkg=r9(d*Vl);
+    return {q:`Zbiornik zawiera <b>${fmt(Vl)} l</b> substancji <b>${s}</b> (d = ${fmt(d)} g/cm³). Ile to <b>kg</b>?`,type:'dec',ans:mkg,form:'any',unit:'kg',ph:'liczba',
+      hint:`1 l = 1000 cm³, więc ${fmt(Vl)} l = ${fmt(Vl*1000)} cm³. Policz masę w gramach, a potem zamień na kg.`,
+      sol:`${fmt(Vl)} l = ${fmt(Vl*1000)} cm³. m = ${fmt(d)} · ${fmt(Vl*1000)} = ${fmt(d*Vl*1000)} g = <b>${fmt(mkg)} kg</b>. (Skrót: ${fmt(d)} g/cm³ = ${fmt(d)} kg/l, więc ${fmt(d)} · ${fmt(Vl)} = ${fmt(mkg)} kg.)`}}
+  if(v===2){const Vm=pick([0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.5,1,2]);const dk=d*1000;const m=r9(dk*Vm);
+    return {q:`Blok substancji <b>${s}</b> ma masę <b>${fmt(m)} kg</b>, a gęstość tej substancji to <b>${fmt(dk)} kg/m³</b>. Oblicz objętość w <b>m³</b>.`,type:'dec',ans:Vm,form:'any',unit:'m³',ph:'liczba',
+      hint:`Jednostki już pasują (kg i kg/m³). V = m : d.`,sol:`V = ${fmt(m)} kg : ${fmt(dk)} kg/m³ = <b>${fmt(Vm)} m³</b>`}}
+  if(v===3){const V=pick([100,200,250,500,1000]);const mg=r9(d*V);
+    return {q:`Ile <b>ml</b> substancji <b>${s}</b> (d = ${fmt(d)} g/cm³) trzeba odmierzyć, żeby mieć <b>${fmt(mg/1000)} kg</b>?`,type:'dec',ans:V,form:'any',unit:'ml',ph:'liczba',
+      hint:`Zamień kg na g (${fmt(mg)} g), policz V = m : d w cm³, a 1 cm³ = 1 ml.`,sol:`${fmt(mg/1000)} kg = ${fmt(mg)} g. V = ${fmt(mg)} : ${fmt(d)} = ${fmt(V)} cm³ = <b>${fmt(V)} ml</b>`}}
+  const Vd=pick([0.5,1,2,4,5,10]);const mkg=r9(d*Vd);
+  return {q:`Sześcian z substancji <b>${s}</b> ma objętość <b>${fmt(Vd)} dm³</b> i masę <b>${fmt(mkg)} kg</b>. Oblicz gęstość w <b>g/cm³</b>.`,type:'dec',ans:d,form:'any',unit:'g/cm³',ph:'liczba',
+    hint:`${fmt(Vd)} dm³ = ${fmt(Vd*1000)} cm³, ${fmt(mkg)} kg = ${fmt(mkg*1000)} g. Potem d = m : V.`,
+    sol:`d = ${fmt(mkg*1000)} g : ${fmt(Vd*1000)} cm³ = <b>${fmt(d)} g/cm³</b> (albo od razu: kg/dm³ to to samo co g/cm³ → ${fmt(mkg)} : ${fmt(Vd)} = ${fmt(d)})`}};
+G.labFloat=()=>{const v=R(0,2);
+  if(v===0){const [s,d]=pick(SUBS.filter(x=>x[1]!==1));const ans=d<1?0:1;
+    return {q:`Wrzucasz do wody kawałek: <b>${s}</b> (d = ${fmt(d)} g/cm³). Gęstość wody to 1 g/cm³. Co się stanie?`,type:'choice',choices:['Pływa na powierzchni','Tonie'],ans,
+      hint:`Mniejsza gęstość niż woda → pływa. Większa → tonie.`,sol:`${fmt(d)} ${d<1?'< 1, więc pływa':'> 1, więc tonie'}.`}}
+  if(v===1){let a=pick(SUBS),b=pick(SUBS);while(b[1]===a[1])b=pick(SUBS);const V=pick(VOLS);const ans=a[1]>b[1]?0:1;
+    return {q:`Dwie kulki mają tę samą objętość ${V} cm³. Jedna z substancji <b>${a[0]}</b> (${fmt(a[1])} g/cm³), druga z <b>${b[0]}</b> (${fmt(b[1])} g/cm³). Która jest cięższa?`,type:'choice',choices:[a[0],b[0]],ans,
+      hint:`m = d · V. Ta sama objętość → cięższa jest ta o większej gęstości.`,sol:`${a[0]}: ${fmt(a[1]*V)} g, ${b[0]}: ${fmt(b[1]*V)} g. Cięższa: <b>${ans===0?a[0]:b[0]}</b>.`}}
+  let a=pick(SUBS),b=pick(SUBS);while(b[1]===a[1])b=pick(SUBS);const ans=a[1]<b[1]?0:1;
+  return {q:`Dwie próbki mają tę samą masę 100 g: <b>${a[0]}</b> (${fmt(a[1])} g/cm³) i <b>${b[0]}</b> (${fmt(b[1])} g/cm³). Która zajmuje więcej miejsca (ma większą objętość)?`,type:'choice',choices:[a[0],b[0]],ans,
+    hint:`V = m : d. Ta sama masa → większą objętość ma substancja o mniejszej gęstości.`,sol:`${a[0]}: ${fmt(r9(100/a[1]))} cm³, ${b[0]}: ${fmt(r9(100/b[1]))} cm³. Więcej miejsca: <b>${ans===0?a[0]:b[0]}</b>.`}};
+
+/* --- Wyspa bonusowa: wyrażenia z nawiasami --- */
+const PREC={'+':1,'−':1,'·':2,':':2};
+function leafOf(kind){
+  if(kind==='frac'){const [n,d]=redFracD(8);return {v:new F(n,d),h:fr(n,d)}}
+  if(kind==='mixed'){const [n,d]=redFracD(6);const w=R(1,3);return {v:new F(w*d+n,d),h:mixedH(w,n,d)}}
+  if(kind==='dec'){const v=Math.random()<.5?R(1,49)/10:R(5,399)/100;return {v:F.fromDec(v),h:fmt(v),dec:true}}
+  const k=R(2,9);return {v:new F(k,1),h:String(k)}}
+const nodeOf=(op,l,r)=>({op,l,r});
+function evalN(n){if(!n.op)return n.v;const a=evalN(n.l),b=evalN(n.r);
+  if(n.op==='+')return a.add(b);if(n.op==='−')return a.sub(b);if(n.op==='·')return a.mul(b);if(b.n===0)throw 0;return a.div(b)}
+function needP(parent,child,right){if(!child.op)return false;if(PREC[child.op]<PREC[parent.op])return true;return right&&PREC[child.op]===PREC[parent.op]&&(parent.op==='−'||parent.op===':')}
+function renderN(n,parent,right){if(!n.op)return n.h;const s=`${renderN(n.l,n,false)} <span class="op">${n.op}</span> ${renderN(n.r,n,true)}`;return parent&&needP(parent,n,right)?`(${s})`:s}
+function leavesOf(n,acc=[]){if(!n.op)acc.push(n);else{leavesOf(n.l,acc);leavesOf(n.r,acc)}return acc}
+function maxDen(n){if(!n.op)return n.v.d;return Math.max(evalN(n).d,maxDen(n.l),maxDen(n.r))}
+const sn=x=>x<0?'−'+(-x):String(x);const frS=(n,d)=>(n<0?'−':'')+fr(Math.abs(n),d);const par=(f,h)=>f.n<0?`(${h})`:h;
+function stepHtml(a,op,b,res){const A=fh(a,false),B=par(b,fh(b,false));
+  if(op==='+'||op==='−'){if(a.d===b.d||a.d===1&&b.d===1)return `${A} ${op} ${B} = ${fh(res)}`;const L=lcm(a.d,b.d);return `${A} ${op} ${B} = ${frS(a.n*L/a.d,L)} ${op} ${par(b,frS(b.n*L/b.d,L))} = ${fh(res)}`}
+  if(op==='·')return `${A} · ${B} = ${(a.n*b.n<0?'−':'')+fr(Math.abs(a.n)+' · '+Math.abs(b.n),a.d+' · '+b.d)} = ${fh(res)}`;
+  return `${A} : ${B} = ${A} · ${par(b,frS(b.n<0?-b.d:b.d,Math.abs(b.n)))} = ${fh(res)}`}
+function reduceOnce(n){
+  if(!n.op)return null;
+  if(!n.l.op&&!n.r.op){const a=n.l.v,b=n.r.v;const res=evalN(n);const conv=[n.l,n.r].filter(x=>x.dec).map(x=>`${x.h} = ${fh(x.v,false)}`).join(', ');
+    const step=(conv?conv+'; ':'')+stepHtml(a,n.op,b,res);n.op=null;n.l=n.r=null;n.v=res;n.h=res.n<0?`(${fh(res)})`:fh(res);return step}
+  return reduceOnce(n.l)||reduceOnce(n.r)}
+function buildExpr(level){const L=()=>leafOf(pick(['frac','mixed','dec','dec','int']));const O=()=>pick(['+','−','·',':']);
+  if(level===1)return Math.random()<.5?nodeOf(O(),nodeOf(O(),L(),L()),L()):nodeOf(O(),L(),nodeOf(O(),L(),L()));
+  if(level===2)return nodeOf(O(),nodeOf(O(),L(),L()),nodeOf(O(),L(),L()));
+  return Math.random()<.5?nodeOf(O(),nodeOf(O(),nodeOf(O(),L(),L()),L()),L()):nodeOf(O(),L(),nodeOf(O(),nodeOf(O(),L(),L()),L()))}
+function cloneTree(n){return n.op?{op:n.op,l:cloneTree(n.l),r:cloneTree(n.r)}:{v:n.v,h:n.h,dec:n.dec}}
+function exprTask(level){let t,res,html,tries=0;
+  while(tries++<600){t=buildExpr(level);try{res=evalN(t)}catch(e){continue}
+    const lv=leavesOf(t);if(!lv.some(x=>x.dec)||!lv.some(x=>!x.dec&&x.v.d>1))continue;
+    html=renderN(t);if(!html.includes('('))continue;
+    if(res.d>60||Math.abs(res.val())>60||maxDen(t)>600)continue;break}
+  const decs=leavesOf(t).filter(x=>x.dec).map(x=>`${x.h} = ${fh(x.v,false)}`).join(', ');
+  const steps=[];let st;const work=cloneTree(t);
+  while((st=reduceOnce(work))){steps.push(st);if(work.op)steps[steps.length-1]+=`<br><span class="small">Zostaje: ${renderN(work)}</span>`}
+  const dec=res.d===1||[2,4,5,8,10,16,20,25,40,50].includes(res.d)?` = ${fmt(res.val())}`:` ≈ ${fmt(Math.round(res.val()*100)/100)}`;
+  return {q:`Oblicz: <span class="big">${html}</span>`,type:'frac',ans:res,form:'any',approx:true,ph:'np. 3/4, 1 1/2 lub 0,75',
+    hint:`Kolejność: nawiasy → mnożenie i dzielenie → dodawanie i odejmowanie. Zamień dziesiętne na zwykłe: ${decs}. Pierwszy krok: ${steps[0].split('<br>')[0]}`,
+    sol:steps.map((x,i)=>`${i+1}. ${x}`).join('<br>')+`<br><b>Wynik: ${fh(res)}${dec}</b>`}}
+G.exprA=()=>exprTask(1);G.exprB=()=>exprTask(2);G.exprC=()=>exprTask(3);
+
+/* ===================== ISLANDS ===================== */
+const ISLANDS=[
+ {id:'ulamki',title:'Wyspa Ułamków',sub:'Skracanie, rozszerzanie, liczby mieszane, porównywanie',color:'#ffc51f',
+  quests:[{name:'Skracanie',gen:'reduce'},{name:'Rozszerzanie',gen:'equiv'},{name:'Liczby mieszane',gen:'mixed'},{name:'Porównywanie',gen:'compare'}],
+  lesson:()=>`
+  <h3>Co to jest ułamek?</h3><p>${fr('licznik','mianownik')} Mianownik mówi, na ile równych części podzielono całość. Licznik – ile z nich bierzesz.</p>
+  <h3>Skracanie</h3><p>Dziel licznik i mianownik przez tę samą liczbę: ${fr(6,8)} = ${fr('6 : 2','8 : 2')} = ${fr(3,4)}</p>
+  <h3>Rozszerzanie</h3><p>Mnóż licznik i mianownik przez tę samą liczbę: ${fr(2,3)} = ${fr('2 · 4','3 · 4')} = ${fr(8,12)}. Wartość się nie zmienia!</p>
+  <h3>Liczba mieszana ↔ ułamek niewłaściwy</h3><p>${fr(7,3)}: 7 : 3 = 2 reszty 1, więc ${fr(7,3)} = ${mixedH(2,1,3)}.<br>Odwrotnie: ${mixedH(2,1,3)} = ${fr('2 · 3 + 1',3)} = ${fr(7,3)}</p>
+  <h3>Porównywanie</h3><p>Sprowadź do wspólnego mianownika: ${fr(2,3)} i ${fr(3,5)} → ${fr(10,15)} i ${fr(9,15)}, więc ${fr(2,3)} &gt; ${fr(3,5)}.</p>
+  <div class="tip">Odpowiedzi wpisuj tak: <span class="kbd">3/4</span>, liczba mieszana: <span class="kbd">2 1/3</span> (spacja między całością a ułamkiem).</div>`},
+ {id:'dodawanie',title:'Zatoka Dodawania',sub:'Dodawanie i odejmowanie ułamków',color:'#1e96d6',
+  quests:[{name:'Te same mianowniki',gen:'addSame'},{name:'Różne mianowniki',gen:'addDiff'},{name:'Liczby mieszane',gen:'addMixed'},{name:'Zadania z treścią',gen:'wordAdd'}],
+  lesson:()=>`
+  <h3>Ten sam mianownik</h3><p>Dodajesz (odejmujesz) tylko liczniki: ${fr(3,8)} + ${fr(1,8)} = ${fr(4,8)} = ${fr(1,2)}</p>
+  <h3>Różne mianowniki</h3><p>1. Znajdź wspólny mianownik (NWW).<br>2. Rozszerz oba ułamki.<br>3. Dodaj liczniki.<br>${fr(1,4)} + ${fr(1,6)} → NWW(4, 6) = 12 → ${fr(3,12)} + ${fr(2,12)} = ${fr(5,12)}</p>
+  <h3>Liczby mieszane</h3><p>Najbezpieczniej: zamień na ułamki niewłaściwe. ${mixedH(1,1,2)} + ${mixedH(2,1,3)} = ${fr(3,2)} + ${fr(7,3)} = ${fr(9,6)} + ${fr(14,6)} = ${fr(23,6)} = ${mixedH(3,5,6)}</p>
+  <div class="tip">Wynik zawsze skróć. Jeśli licznik jest większy od mianownika, możesz zapisać liczbę mieszaną.</div>`},
+ {id:'mnozenie',title:'Wir Mnożenia',sub:'Mnożenie i dzielenie ułamków',color:'#8e44ad',
+  quests:[{name:'Ułamek razy liczba',gen:'mulWhole'},{name:'Ułamek razy ułamek',gen:'mulFrac'},{name:'Dzielenie',gen:'divFrac'},{name:'Liczby mieszane',gen:'mulMixed'}],
+  lesson:()=>`
+  <h3>Mnożenie</h3><p>Licznik razy licznik, mianownik razy mianownik: ${fr(2,3)} · ${fr(4,5)} = ${fr('2 · 4','3 · 5')} = ${fr(8,15)}</p>
+  <p>Liczba całkowita to ułamek z mianownikiem 1: 5 = ${fr(5,1)}</p>
+  <p><b>Skracanie na krzyż</b> przed mnożeniem: ${fr(3,4)} · ${fr(8,9)} = ${fr(1,1)} · ${fr(2,3)} = ${fr(2,3)} (3 z 9, 4 z 8)</p>
+  <h3>Dzielenie</h3><p>Dzielenie to mnożenie przez <b>odwrotność</b> (zamień licznik z mianownikiem): ${fr(2,3)} : ${fr(4,5)} = ${fr(2,3)} · ${fr(5,4)} = ${fr(10,12)} = ${fr(5,6)}</p>
+  <h3>Liczby mieszane</h3><p>Najpierw zamień na ułamek niewłaściwy: ${mixedH(1,1,2)} · ${fr(2,3)} = ${fr(3,2)} · ${fr(2,3)} = ${fr(6,6)} = 1</p>`},
+ {id:'dziesietne',title:'Archipelag Dziesiętny',sub:'Ułamki dziesiętne i przecinek',color:'#22b14c',
+  quests:[{name:'Zwykły ↔ dziesiętny',gen:'decConv'},{name:'Razy 10, 100, 1000',gen:'shift'},{name:'Dodawanie i odejmowanie',gen:'decAdd'},{name:'Mnożenie i dzielenie',gen:'decMul'}],
+  lesson:()=>`
+  <h3>Zwykły → dziesiętny</h3><p>Rozszerz do mianownika 10, 100 lub 1000: ${fr(3,4)} = ${fr(75,100)} = 0,75; ${fr(1,8)} = ${fr(125,1000)} = 0,125</p>
+  <h3>Dziesiętny → zwykły</h3><p>Ile cyfr po przecinku, tyle zer w mianowniku: 0,35 = ${fr(35,100)} = ${fr(7,20)}</p>
+  <h3>Przecinek wędruje</h3><p>· 10 → przecinek 1 miejsce w <b>prawo</b>: 3,45 · 10 = 34,5<br>: 100 → przecinek 2 miejsca w <b>lewo</b>: 7,2 : 100 = 0,072</p>
+  <div class="tip">To jest klucz do zamiany jednostek! 1 km = 1000 m, więc 2,5 km = 2,5 · 1000 = 2500 m.</div>
+  <h3>Dodawanie</h3><p>Przecinek pod przecinkiem: 2,5 + 0,75 = 2,50 + 0,75 = 3,25</p>
+  <h3>Mnożenie</h3><p>Pomnóż bez przecinków, potem oddziel tyle miejsc, ile było razem: 1,2 · 0,3 → 12 · 3 = 36 → 0,36 (2 miejsca)</p>
+  <h3>Dzielenie</h3><p>Jeśli dzielnik ma przecinek, przesuń go w obu liczbach: 3,6 : 0,4 = 36 : 4 = 9</p>`},
+ {id:'nawiasy',title:'Cieśnina Nawiasów',sub:'Ułamki zwykłe, mieszane i dziesiętne razem, z nawiasami',color:'#d62598',bonus:true,
+  quests:[{name:'Jeden nawias',gen:'exprA'},{name:'Dwa nawiasy',gen:'exprB'},{name:'Długa wyprawa',gen:'exprC'}],
+  lesson:()=>`
+  <h3>Kolejność działań</h3><p>1. Nawiasy (od najbardziej wewnętrznego).<br>2. Mnożenie i dzielenie, od lewej do prawej.<br>3. Dodawanie i odejmowanie, od lewej do prawej.</p>
+  <h3>Dwie drogi</h3><p><b>Wszystko na zwykłe</b> – działa zawsze: 0,7 = ${fr(7,10)}, 1,12 = ${fr(112,100)} = ${fr(28,25)}, 2 = ${fr(2,1)}.<br><b>Wszystko na dziesiętne</b> – tylko gdy mianowniki dają się rozszerzyć do 10, 100, 1000 (2, 4, 5, 8, 20, 25…). ${fr(1,3)} tak się nie da!</p>
+  <h3>Przykład</h3><p>(${fr(3,4)} + 0,7) · 1,2 − ${mixedH(1,1,2)}</p>
+  <p>1. Nawias: ${fr(3,4)} + ${fr(7,10)} = ${fr(15,20)} + ${fr(14,20)} = ${fr(29,20)}<br>2. Mnożenie: ${fr(29,20)} · ${fr(6,5)} = ${fr(174,100)} = ${fr(87,50)}<br>3. Odejmowanie: ${fr(87,50)} − ${fr(3,2)} = ${fr(87,50)} − ${fr(75,50)} = ${fr(12,50)} = ${fr(6,25)} = 0,24</p>
+  <h3>Wynik ujemny</h3><p>Gdy odejmujesz większą liczbę od mniejszej, wynik jest ujemny: ${fr(1,2)} − 0,75 = ${fr(2,4)} − ${fr(3,4)} = −${fr(1,4)} = −0,25. Wpisz go ze znakiem minus: <span class="kbd">-1/4</span> albo <span class="kbd">-0,25</span>.</p>
+  <div class="tip">Odpowiedź możesz podać jako ułamek (<span class="kbd">6/25</span>), liczbę mieszaną (<span class="kbd">1 1/2</span>) albo dziesiętną (<span class="kbd">0,24</span>). Gdy dziesiętny się nie kończy (np. ${fr(1,3)}), wpisz ułamek albo zaokrąglenie do 2 miejsc.</div>
+  <div class="tip">Ta wyspa jest bonusowa: nie blokuje Wyspy Jednostek, ale jej odznaki są potrzebne do Wielkiego Egzaminu.</div>`},
+ {id:'jednostki',title:'Wyspa Jednostek',sub:'Długość, masa, objętość, gęstość',color:'#e63946',
+  quests:[{name:'Długość',gen:'uLen'},{name:'Masa',gen:'uMass'},{name:'Objętość',gen:'uVol'},{name:'Kwadraty i sześciany',gen:'uSq'},{name:'Jednostki gęstości',gen:'uDens'}],
+  lesson:()=>`
+  <table><tr><th>Długość</th><th>Masa</th><th>Objętość</th></tr>
+  <tr><td>1 km = 1000 m</td><td>1 t = 1000 kg</td><td>1 m³ = 1000 dm³</td></tr>
+  <tr><td>1 m = 100 cm</td><td>1 kg = 1000 g</td><td>1 dm³ = 1 l = 1000 cm³</td></tr>
+  <tr><td>1 cm = 10 mm</td><td>1 g = 1000 mg</td><td>1 cm³ = 1 ml</td></tr></table>
+  <h3>Złota zasada</h3><p>Na <b>mniejszą</b> jednostkę → liczba rośnie → <b>mnożysz</b>.<br>Na <b>większą</b> jednostkę → liczba maleje → <b>dzielisz</b>.</p>
+  <p>3,5 m = 3,5 · 100 = 350 cm &nbsp;|&nbsp; 350 g = 350 : 1000 = 0,35 kg</p>
+  <h3>Kwadraty i sześciany</h3><p>1 m = 100 cm, więc:<br>1 m² = 100 · 100 = <b>10 000</b> cm²<br>1 m³ = 100 · 100 · 100 = <b>1 000 000</b> cm³<br>1 dm = 10 cm → 1 dm³ = 10 · 10 · 10 = 1000 cm³</p>
+  <h3>Jednostki gęstości</h3><p>1 g/cm³ = 1 kg/dm³ = 1 kg/l = <b>1000 kg/m³</b></p>
+  <div class="tip">Dlaczego? ${fr('1 g','1 cm³')} = ${fr('0,001 kg','0,000001 m³')} = 1000 kg/m³. Na kg/m³ mnóż przez 1000, w drugą stronę dziel.</div>`},
+ {id:'wzory',title:'Świątynia Wzorów',sub:'Przekształcanie d = m/V i innych wzorów',color:'#ff8c42',
+  quests:[{name:'Który wzór?',gen:'which'},{name:'Przekształć',gen:'transform'},{name:'Podstaw liczby',gen:'subst'}],
+  lesson:()=>`
+  <h3>Magiczny trójkąt</h3><p>Wzór na gęstość: <b>d = ${fr('m','V')}</b>. Ułóż go w trójkącie: na górze to, co dzielisz (m), na dole d i V. Kliknij literę, żeby ją zakryć:</p>
+  <div class="tri" id="tri"><button class="top" data-v="m">m</button><button class="l" data-v="d">d</button><button class="r" data-v="V">V</button></div>
+  <div class="triOut" id="triOut">d = ${fr('m','V')}</div>
+  <h3>Dlaczego to działa?</h3><p>Równanie to waga. Możesz obie strony pomnożyć lub podzielić przez to samo.<br>d = ${fr('m','V')} → pomnóż obie strony przez V → <b>d · V = m</b><br>m = d · V → podziel obie strony przez d → <b>V = ${fr('m','d')}</b></p>
+  <h3>Ten sam trik wszędzie</h3><p>Prędkość: v = ${fr('s','t')} → s = v · t, t = ${fr('s','v')}<br>Pole: P = a · b → a = ${fr('P','b')}</p>
+  <div class="tip">Zakryj szukaną literę. Dwie litery obok siebie → mnóż. Jedna nad drugą → dziel.</div>`},
+ {id:'lab',title:'Laboratorium Gęstości',sub:'Obliczenia z chemii: d, m, V',color:'#00b4d8',
+  quests:[{name:'Oblicz gęstość',gen:'labD'},{name:'Oblicz masę',gen:'labM'},{name:'Oblicz objętość',gen:'labV'},{name:'Zamień jednostki',gen:'labConv'},{name:'Pływa czy tonie?',gen:'labFloat'}],
+  lesson:()=>`
+  <h3>Gęstość</h3><p>Gęstość mówi, ile waży 1 cm³ substancji. <b>d = ${fr('m','V')}</b>, jednostka g/cm³ (albo kg/m³).</p>
+  <h3>Plan działania</h3><p>1. Wypisz dane i szukaną.<br>2. Ujednolić jednostki (g i cm³ albo kg i m³).<br>3. Wybierz wzór z trójkąta.<br>4. Podstaw i policz.<br>5. Dopisz jednostkę!</p>
+  <h3>Tablica gęstości (g/cm³)</h3>
+  <table><tr><th>Substancja</th><th>d</th><th>Substancja</th><th>d</th></tr>
+  <tr><td>styropian</td><td>0,05</td><td>aluminium</td><td>2,7</td></tr>
+  <tr><td>korek</td><td>0,25</td><td>żelazo</td><td>7,8</td></tr>
+  <tr><td>drewno sosnowe</td><td>0,5</td><td>miedź</td><td>8,9</td></tr>
+  <tr><td>olej</td><td>0,9</td><td>srebro</td><td>10,5</td></tr>
+  <tr><td>lód</td><td>0,92</td><td>ołów</td><td>11,3</td></tr>
+  <tr><td>woda</td><td>1</td><td>rtęć</td><td>13,6</td></tr>
+  <tr><td>szkło</td><td>2,5</td><td>złoto</td><td>19,3</td></tr></table>
+  <h3>Pływa czy tonie?</h3><p>d &lt; 1 g/cm³ → pływa w wodzie. d &gt; 1 → tonie. Dlatego lód pływa, a żelazo tonie.</p>
+  <div class="tip">Przykład: 2 kg żelaza. V = ? → 2 kg = 2000 g → V = 2000 : 7,8 ≈ 256 cm³. Tu zadania są ułożone tak, by wychodziły równe liczby.</div>`},
+ {id:'egzamin',title:'Wielki Egzamin Łowcy',sub:'10 losowych zadań ze wszystkich wysp',color:'#1b1b2f',exam:true,
+  quests:[{name:'Egzamin',gen:'exam'}],
+  lesson:()=>`
+  <h3>Zasady</h3><p>10 zadań z każdej wyspy. Podpowiedzi są dostępne, ale odejmują punkty. Pokazanie rozwiązania oznacza utratę punktu.</p>
+  <h3>Licencje</h3><p>10/10 – <b>Złota Licencja</b><br>8–9 – <b>Srebrna Licencja</b><br>6–7 – <b>Brązowa Licencja</b><br>mniej – trening i jeszcze raz!</p>
+  <p class="small">Twój najlepszy wynik: <b id="bestExam">–</b></p>`},
+];
+const EXAM_POOL=['reduce','equiv','mixed','compare','addSame','addDiff','addMixed','mulFrac','divFrac','decConv','shift','decAdd','decMul','exprA','exprB','uLen','uMass','uVol','uSq','uDens','which','transform','subst','labD','labM','labV','labConv','labFloat'];
+const QUEST_GOAL=5;
+const RANKS=[[0,'Nowicjusz'],[800,'Uczeń'],[2500,'Łowca'],[5000,'Kapitan'],[9000,'Mistrz'],[15000,'Legenda']];
+</script>
+
+<script>
+/* ===================== STATE & UI ===================== */
+const KEY='lowcy-liczb-v1';
+const FRESH=()=>({name:'Łowczyni',xp:0,streak:0,best:0,done:{},unlockAll:false,bestExam:null,pin:'',log:{},pending:{},last:null});
+let S=FRESH();
+try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const cur={island:null,quest:0,task:null,attempts:0,hint:false,answered:false,exam:null,t0:0};
+const CLEAN_TRIES=2,MAX_TRIES=3,EXAM_TRIES=2;
+
+function rank(xp){let r=RANKS[0][1];for(const [t,n] of RANKS)if(xp>=t)r=n;return r}
+function qkey(){return cur.exam?'exam':ISLANDS[cur.island].id+'_'+cur.quest}
+function questCount(i,q){return S.done[ISLANDS[i].id+'_'+q]||0}
+function questDone(i,q){return questCount(i,q)>=QUEST_GOAL}
+function islandStars(i){return ISLANDS[i].quests.filter((_,q)=>questDone(i,q)).length}
+function islandComplete(i){return islandStars(i)===ISLANDS[i].quests.length}
+function requiredFor(i){let k=i-1;if(!ISLANDS[i].bonus)while(k>0&&ISLANDS[k].bonus)k--;return k}
+function islandUnlocked(i){if(S.unlockAll||i===0)return true;
+  if(ISLANDS[i].exam)return ISLANDS.slice(0,i).every((_,k)=>islandComplete(k));
+  return islandComplete(requiredFor(i))}
+function tomNo(i){return ISLANDS.slice(0,i+1).filter(x=>!x.bonus&&!x.exam).length}
+function starsHtml(n,total){let s='';for(let k=0;k<total;k++)s+=k<n?'★':'<i>☆</i>';return s}
+function renderPoster(){$('pname').textContent=S.name.toUpperCase();$('prank').textContent=rank(S.xp);$('pxp').textContent=fmt(S.xp);$('pbounty').textContent=fmt(S.xp*1000)}
+function logEv(kind,n=1){const k=qkey();const L=S.log[k]||(S.log[k]={clean:0,late:0,hint:0,sol:0,wrong:0,fail:0,sec:0,n:0});L[kind]+=n}
+function bump(delta){if(cur.exam)return;const k=qkey();S.done[k]=Math.max(0,(S.done[k]||0)+delta)}
+const serTask=t=>({...t,ans:t.ans instanceof F?{f:1,n:t.ans.n,d:t.ans.d}:t.ans});
+const deserTask=t=>({...t,ans:t.ans&&t.ans.f?new F(t.ans.n,t.ans.d):t.ans});
+function persist(){const k=qkey();if(cur.task&&!cur.answered)S.pending[k]={task:serTask(cur.task),attempts:cur.attempts,hint:cur.hint,exam:cur.exam,t0:cur.t0};else if(cur.exam)S.pending[k]={task:null,exam:cur.exam};else delete S.pending[k];
+  S.last=cur.island==null?null:{island:cur.island,quest:cur.quest};save()}
+
+function renderMap(){renderPoster();const box=$('islands');box.innerHTML='';
+  ISLANDS.forEach((isl,i)=>{const un=islandUnlocked(i);const st=islandStars(i);const total=isl.quests.length;
+    const b=document.createElement('button');b.className='island'+(un?'':' locked')+(st===total&&!isl.exam?' done':'');b.style.setProperty('--c',isl.color);
+    let prog=isl.exam?(S.bestExam!=null?`Najlepszy wynik: ${S.bestExam}/10`:'Zdobądź wszystkie odznaki na wyspach'):`Odznaki: ${st}/${total}`;
+    b.innerHTML=`<span class="stripe"></span><span class="vol">${isl.exam?'FINAŁ':isl.bonus?'BONUS':'TOM '+tomNo(i)}</span><h2>${isl.title}</h2><p class="sub">${isl.sub}</p><span class="stars">${isl.exam?'':starsHtml(st,total)}</span><span class="prog">${prog}</span>`+
+      (un?'':`<span class="lock"><span>${isl.exam?'Najpierw zdobądź wszystkie odznaki na wszystkich wyspach':'Zdobądź wszystkie odznaki na wyspie „'+ISLANDS[requiredFor(i)].title+'”'}</span></span>`);
+    if(un)b.onclick=()=>openIsland(i);else b.disabled=true;box.appendChild(b)});
+  const st=ISLANDS.reduce((a,_,i)=>a+islandStars(i),0);
+  $('heroText').textContent=st===0?`Witaj na pokładzie, ${S.name}! Odznakę za misję dostajesz za 5 czystych rozwiązań: bez podpowiedzi, najwyżej w 2 próbach. Zdobądź wszystkie odznaki na wyspie, a odblokujesz następną. Na końcu czeka Wielki Egzamin Łowcy!`:
+    `${S.name}, masz już ${st} ${st===1?'odznakę':st<5?'odznaki':'odznak'} i rangę ${rank(S.xp)}. Płyniemy dalej!`;
+}
+
+function openIsland(i,q=0){cur.island=i;cur.quest=q;cur.exam=null;const isl=ISLANDS[i];
+  $('view-map').hidden=true;$('view-island').hidden=false;
+  $('islandTitle').textContent=isl.title;$('islandTitle').style.setProperty('--c',isl.color);
+  $('lessonBody').innerHTML=isl.lesson();$('rules').hidden=!!isl.exam;
+  $('lessonDetails').open=window.innerWidth>820||islandStars(i)===0;
+  const tri=$('tri');if(tri){tri.querySelectorAll('button').forEach(b=>b.onclick=()=>{tri.querySelectorAll('button').forEach(x=>x.classList.remove('cover'));b.classList.add('cover');
+    const v=b.dataset.v;$('triOut').innerHTML=v==='m'?'m = d · V':v==='d'?`d = ${fr('m','V')}`:`V = ${fr('m','d')}`})}
+  if(isl.exam){const be=$('bestExam');if(be)be.textContent=S.bestExam!=null?S.bestExam+'/10':'–'}
+  renderQuests();if(isl.exam){const p=S.pending.exam;if(p&&p.exam){cur.exam=p.exam;resumeOrNew()}else startExam()}else resumeOrNew();window.scrollTo({top:0});
+}
+function renderQuests(){const i=cur.island;const isl=ISLANDS[i];$('islandStars').innerHTML=isl.exam?'':starsHtml(islandStars(i),isl.quests.length);
+  const box=$('quests');box.innerHTML='';if(isl.exam)return;
+  isl.quests.forEach((qs,q)=>{const c=questCount(i,q);const b=document.createElement('button');b.className='chip'+(q===cur.quest?' active':'')+(c>=QUEST_GOAL?' done':'');
+    b.innerHTML=`${qs.name} <span class="cnt">${c>=QUEST_GOAL?'★ '+c:c+'/'+QUEST_GOAL}</span>`;b.onclick=()=>{cur.quest=q;renderQuests();resumeOrNew()};box.appendChild(b)})}
+
+/* A started task stays until it is finished: reloading the page or switching missions brings the same task back. */
+function resumeOrNew(){const p=S.pending[qkey()];
+  if(p&&p.task){cur.task=deserTask(p.task);cur.attempts=p.attempts||0;cur.hint=!!p.hint;cur.answered=false;cur.t0=p.t0||Date.now();renderTask();
+    if(cur.hint||cur.attempts){const fb=$('feedback');fb.className='feedback soft show';fb.innerHTML=`<b>Wracamy do przerwanego zadania.</b> ${cur.hint?'Podpowiedź już wzięta. ':''}${cur.attempts?`Wykorzystane próby: ${cur.attempts}.`:''} ${cur.hint?cur.task.hint:''}`;if(cur.hint)$('hintBtn').disabled=true;if(cur.attempts&&$('solBtn'))$('solBtn').disabled=false}
+    return}
+  newTask()}
+function newTask(){const isl=ISLANDS[cur.island];let gen;
+  if(cur.exam){if(cur.exam.i>=10)return examSummary();gen=cur.exam.list[cur.exam.i]}else gen=isl.quests[cur.quest].gen;
+  cur.task=G[gen]();cur.attempts=0;cur.hint=false;cur.answered=false;cur.t0=Date.now();persist();renderTask()}
+function renderTask(){const isl=ISLANDS[cur.island];const t=cur.task;
+  $('qlabel').textContent=cur.exam?`PYTANIE ${cur.exam.i+1} / 10 · WYNIK ${cur.exam.score}`:`MISJA: ${isl.quests[cur.quest].name.toUpperCase()}`;
+  $('streak').textContent=S.streak>=3?`🔥 seria ${S.streak}`:'';
+  $('qtext').innerHTML=t.q;const fb=$('feedback');fb.className='feedback';fb.innerHTML='';
+  const A=$('answerArea');A.innerHTML='';const act=$('actions');act.innerHTML='';
+  if(t.type==='choice'){const d=document.createElement('div');d.className='choices';t.choices.forEach((c,k)=>{const b=document.createElement('button');b.className='choice';b.innerHTML=c;b.onclick=()=>submit(k);d.appendChild(b)});A.appendChild(d)}
+  else{A.innerHTML=`<input id="ans" inputmode="${t.type==='frac'?'text':'decimal'}" autocomplete="off" placeholder="${t.ph||''}" aria-label="Odpowiedź">${t.unit?`<span class="unit">${t.unit}</span>`:''}`;
+    const inp=$('ans');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cur.answered?newTask():submit()}});
+    const b=document.createElement('button');b.className='btn red';b.id='checkBtn';b.textContent='Sprawdź';b.onclick=()=>submit();act.appendChild(b);setTimeout(()=>inp.focus(),50)}
+  if(!cur.exam){const h=document.createElement('button');h.className='btn sun';h.id='hintBtn';h.textContent='Podpowiedź';h.title='Zadanie z podpowiedzią nie liczy się do odznaki';h.onclick=showHint;act.appendChild(h);
+    if(t.type!=='choice'){const s=document.createElement('button');s.className='btn ghost';s.id='solBtn';s.textContent='Pokaż rozwiązanie (−1)';s.disabled=true;s.title='Dostępne po pierwszej próbie';s.onclick=showSolution;act.appendChild(s)}}
+}
+function nextButton(){const act=$('actions');const n=document.createElement('button');n.className='btn red';n.id='nextBtn';n.textContent='Następne →';n.onclick=newTask;act.appendChild(n);n.focus()}
+function showHint(){if(cur.hint||cur.answered)return;cur.hint=true;logEv('hint');persist();const fb=$('feedback');fb.className='feedback soft show';
+  fb.innerHTML=`<b>Sensei Kai:</b> ${cur.task.hint}<p class="small">Podpowiedź wzięta: to zadanie nie doda się do odznaki, ale nadal warto je rozwiązać (XP).</p>`;$('hintBtn').disabled=true;const i=$('ans');if(i)i.focus()}
+function showSolution(){if(cur.answered||cur.attempts===0)return;logEv('sol');failTask('Poprosiłaś o rozwiązanie')}
+function failTask(reason){cur.answered=true;S.streak=0;bump(-1);logEv('fail');logEv('sec',Math.round((Date.now()-cur.t0)/1000));logEv('n');
+  if(cur.exam)cur.exam.i++;persist();const fb=$('feedback');fb.className='feedback bad show';
+  fb.innerHTML=`<b>${reason}.</b> ${cur.exam?'Brak punktu.':'Zadanie nierozwiązane: <b>−1</b> do misji.'}<div class="sol"><span class="lbl">ROZWIĄZANIE</span><br>${cur.task.sol}</div><p class="small">Przeanalizuj kroki. Następne zadanie z tej misji jest podobne.</p>`;
+  lockAnswer();nextButton();if(cur.exam)$('qlabel').textContent=`PYTANIE ${cur.exam.i} / 10 · WYNIK ${cur.exam.score}`;else renderQuests()}
+function lockAnswer(){const i=$('ans');if(i)i.disabled=true;const c=$('checkBtn');if(c)c.disabled=true;document.querySelectorAll('.choice').forEach(b=>b.disabled=true);const h=$('hintBtn');if(h)h.disabled=true;const s=$('solBtn');if(s)s.disabled=true}
+function sfx(txt,bad){const e=$('sfx');e.textContent=txt;e.className=bad?'bad':'';void e.offsetWidth;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),950)}
+const GOOD=['SUGOI!','YATTA!','BAM!','DOKAN!','NICE!','BRAWO!','MISTRZ!','PERFEKT!'],BAD=['NANI?!','UPS!','JESZCZE RAZ!','PRAWIE!'];
+
+function submit(choiceIdx){if(cur.answered)return;const t=cur.task;const fb=$('feedback');let res;
+  if(t.type==='choice'){res={ok:choiceIdx===t.ans};document.querySelectorAll('.choice').forEach((b,k)=>{if(k===choiceIdx)b.classList.add(res.ok?'good':'bad');if(k===t.ans&&!res.ok)b.classList.add('good')})}
+  else{const p=parseAns($('ans').value);if(!p){fb.className='feedback soft show';fb.innerHTML='Nie rozumiem zapisu. Wpisz liczbę (np. <b>2,5</b>), ułamek (<b>3/4</b>) albo liczbę mieszaną (<b>1 1/2</b>).';return}res=evaluate(t,p)}
+  if(res.soft){fb.className='feedback soft show';fb.innerHTML=`<b>Prawie!</b> ${res.msg}`;return}
+  if(res.ok){cur.answered=true;const clean=!cur.hint&&cur.attempts<CLEAN_TRIES;
+    let gain=cur.attempts===0?100:cur.attempts===1?50:25;if(cur.hint)gain=Math.round(gain*.5);
+    if(clean){S.streak++;gain+=Math.min(50,Math.max(0,S.streak-2)*10);if(S.streak>S.best)S.best=S.streak}else S.streak=0;
+    S.xp+=gain;logEv(clean?'clean':'late');logEv('sec',Math.round((Date.now()-cur.t0)/1000));logEv('n');
+    if(cur.exam){cur.exam.score+=cur.attempts===0?1:0.5;cur.exam.i++}else if(clean)bump(1);
+    persist();sfx(pick(GOOD));$('taskPanel').classList.remove('burst');void $('taskPanel').offsetWidth;$('taskPanel').classList.add('burst');
+    fb.className=(clean?'feedback ok show':'feedback soft show');
+    fb.innerHTML=`<b>Dobrze! +${gain} XP</b>${res.approx?` <span class="small">(przyjęte zaokrąglenie; dokładnie ${fh(t.ans)})</span>`:''}${clean||cur.exam?'':` <span class="small">(nie liczy się do odznaki: ${cur.hint?'użyta podpowiedź':'trzecia próba'})</span>`}${t.after?' '+t.after:''}<div class="sol"><span class="lbl">ROZWIĄZANIE</span><br>${t.sol}</div>`;
+    lockAnswer();nextButton();
+    if(!cur.exam){renderQuests();if(clean&&questCount(cur.island,cur.quest)===QUEST_GOAL){setTimeout(()=>sfx('ODZNAKA!'),1000);fb.innerHTML+=`<p><b>★ Odznaka zdobyta!</b> Misja „${ISLANDS[cur.island].quests[cur.quest].name}” zaliczona.</p>`}}
+    else $('qlabel').textContent=`PYTANIE ${cur.exam.i} / 10 · WYNIK ${cur.exam.score}`;
+    renderPoster();return}
+  cur.attempts++;S.streak=0;logEv('wrong');$('streak').textContent='';sfx(pick(BAD),true);
+  const max=cur.exam?EXAM_TRIES:MAX_TRIES;
+  if(t.type==='choice'||cur.attempts>=max){failTask(t.type==='choice'?'Zła odpowiedź':'Trzy nieudane próby');return}
+  persist();fb.className='feedback bad show';
+  const left=max-cur.attempts;
+  fb.innerHTML=cur.attempts===1?`<b>Nie tym razem.</b> Masz jeszcze ${left} ${left===1?'próbę':'próby'}${cur.hint||cur.exam?'':' – możesz też wziąć podpowiedź'}.`:`<b>Jeszcze nie.</b> Ostatnia próba${cur.exam?'':' – uważaj, po niej zadanie przepada (−1)'}.`;
+  const s=$('solBtn');if(s)s.disabled=false;const i=$('ans');if(i){i.select();i.focus()}
+}
+
+/* ---- exam: no hints, no solution button, 2 attempts ---- */
+function startExam(){cur.exam={i:0,score:0,list:shuffle(EXAM_POOL).slice(0,10)};newTask()}
+function examSummary(){const sc=cur.exam.score;const grade=sc>=10?'ZŁOTA LICENCJA':sc>=8?'SREBRNA LICENCJA':sc>=6?'BRĄZOWA LICENCJA':'JESZCZE TRENING';
+  if(S.bestExam==null||sc>S.bestExam)S.bestExam=sc;S.xp+=sc*50;cur.exam=null;delete S.pending.exam;save();renderPoster();
+  $('qlabel').textContent='KONIEC EGZAMINU';$('streak').textContent='';$('answerArea').innerHTML='';$('feedback').className='feedback';
+  $('qtext').innerHTML=`<div class="exam-sum"><div>Wynik: <b>${sc} / 10</b> (+${sc*50} XP)</div><div class="grade">${grade}</div><p>${sc>=8?'Sensei Kai kłania się z szacunkiem. Prawdziwy łowca liczb!':sc>=6?'Solidnie! Jeszcze kilka treningów i licencja będzie złota.':'Wróć na wyspy, poćwicz misje, w których było trudno, i spróbuj ponownie.'}</p></div>`;
+  const act=$('actions');act.innerHTML='';const b=document.createElement('button');b.className='btn red';b.textContent='Jeszcze raz';b.onclick=startExam;act.appendChild(b);
+  const m=document.createElement('button');m.className='btn';m.textContent='← Mapa';m.onclick=goHome;act.appendChild(m);sfx(sc>=8?'SUGOI!':'KONIEC!')}
+
+function goHome(){$('view-island').hidden=true;$('view-map').hidden=false;cur.island=null;cur.exam=null;S.last=null;save();renderMap();window.scrollTo({top:0})}
+$('back').onclick=goHome;$('goHome').onclick=goHome;
+
+/* ---- settings & parent zone ---- */
+function renderReport(){const rows=[];let T={clean:0,late:0,hint:0,sol:0,wrong:0,fail:0,sec:0,n:0};
+  ISLANDS.forEach((isl,i)=>isl.quests.forEach((qs,q)=>{const L=S.log[isl.id+'_'+q];if(!L)return;for(const k in T)T[k]+=L[k]||0;
+    rows.push(`<tr class="${(L.hint+L.sol)>L.clean&&(L.hint+L.sol)>=3?'warn':''}"><td>${isl.title.replace(/^\S+ /,'')} · ${qs.name}</td><td>${questCount(i,q)}/${QUEST_GOAL}</td><td>${L.clean}</td><td>${L.late}</td><td>${L.hint}</td><td>${L.sol}</td><td>${L.wrong}</td><td>${L.fail}</td><td>${L.n?Math.round(L.sec/L.n):'–'} s</td></tr>`)}));
+  const E=S.log.exam;if(E)rows.push(`<tr><td>Egzamin</td><td>${S.bestExam!=null?S.bestExam+'/10':'–'}</td><td>${E.clean}</td><td>${E.late}</td><td>–</td><td>–</td><td>${E.wrong}</td><td>${E.fail}</td><td>${E.n?Math.round(E.sec/E.n):'–'} s</td></tr>`);
+  $('report').innerHTML=rows.length?`<table><tr><th>Misja</th><th>Postęp</th><th>Czyste</th><th>Poprawne, ale nie liczone</th><th>Podp.</th><th>Rozw.</th><th>Błędy</th><th>Nieudane</th><th>Śr. czas</th></tr>${rows.join('')}<tr><th>Razem</th><th>${S.xp} XP</th><th>${T.clean}</th><th>${T.late}</th><th>${T.hint}</th><th>${T.sol}</th><th>${T.wrong}</th><th>${T.fail}</th><th>${T.n?Math.round(T.sec/T.n):'–'} s</th></tr></table>`:'<p class="small">Jeszcze nic nie rozwiązano.</p>'}
+$('poster').onclick=()=>{$('nameInput').value=S.name;$('pinInput').value='';$('pinMsg').textContent=S.pin?'':'Pierwsze otwarcie: wpisz nowy PIN (co najmniej 4 cyfry). Od tej chwili będzie potrzebny do wejścia.';$('newPin').value='';$('parentZone').hidden=true;$('parentLock').hidden=false;$('resetConfirm').hidden=true;$('settings').hidden=false};
+$('closeSettings').onclick=()=>$('settings').hidden=true;
+$('saveName').onclick=()=>{const n=$('nameInput').value.trim();if(n)S.name=n;save();renderPoster();if(cur.island==null)renderMap();$('settings').hidden=true};
+function openParent(){if(!S.pin){const np=$('pinInput').value.trim();if(!/^\d{4,8}$/.test(np)){$('pinMsg').textContent='Nowy PIN musi mieć od 4 do 8 cyfr.';return}S.pin=np;save()}
+  if($('pinInput').value!==String(S.pin)){$('pinMsg').textContent='Zły PIN.';$('pinInput').value='';return}
+  $('parentLock').hidden=true;$('parentZone').hidden=false;$('unlockAll').checked=!!S.unlockAll;renderReport()}
+$('pinBtn').onclick=openParent;$('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();openParent()}});
+$('saveSettings').onclick=()=>{S.unlockAll=$('unlockAll').checked;const np=$('newPin').value.trim();if(np)S.pin=np;save();$('settings').hidden=true;if(cur.island==null)renderMap()};
+$('resetBtn').onclick=()=>$('resetConfirm').hidden=false;
+$('resetYes').onclick=()=>{S={...FRESH(),name:S.name,pin:S.pin};save();$('settings').hidden=true;goHome()};
+$('settings').addEventListener('click',e=>{if(e.target===$('settings'))$('settings').hidden=true});
+
+function start(data){renderMap();const l=(data&&data.island!=null)?data:S.last;if(l&&l.island!=null&&ISLANDS[l.island]&&islandUnlocked(l.island))openIsland(l.island,l.quest||0)}
+window.claude?.hot?.snapshot?.(()=>({island:cur.island,quest:cur.quest}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+
+</body></html>
