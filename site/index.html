@@ -11,24 +11,23 @@
      Only three of them suit a subject header, so chemistry and physics share blue, and maths and biology
      share yellow: they are never on the same tab. Text on these light colours is always dark (--on). */
   :root{color-scheme:light dark;
-    --page:#f6f1ee;--card:#fff;--ink:#263640;--muted:#4e6777;--mix:#fff;--sea:#4e6777;--on:#263640;--tab:#fadec5;--on-tab:#263640;--tab-hover:#f6baaa;--tint:30%;
+    --bg:linear-gradient(170deg,#fadec5,#f6f1ee 45%,#d3e0e9);--card:#fff;--ink:#263640;--muted:#4e6777;--mix:#fff;--on:#263640;--tab:#fff;--on-tab:#263640;--tab-hover:#f6baaa;--open:#4e6777;--on-open:#fff;--tint:30%;
     --angielski:#f6baaa;--matematyka:#f6b856;--chemia:#93b1c5;--fizyka:#93b1c5;--biologia:#f6b856}
   @media (prefers-color-scheme:dark){:root{
-    --page:#1c262d;--card:#26333c;--ink:#f6f1ee;--muted:#b9c8d2;--mix:#26333c;--sea:#4e6777;--tab:#374a56;--on-tab:#f6f1ee;--tab-hover:#2b3b45;--tint:12%}}
+    --bg:linear-gradient(170deg,#4a3f3c,#26333c 45%,#1c262d);--card:#26333c;--ink:#f6f1ee;--muted:#b9c8d2;--mix:#26333c;--tab:#374a56;--on-tab:#f6f1ee;--tab-hover:#4e6777;--open:#fadec5;--on-open:#263640;--tint:12%}}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--page);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  html{min-height:100%;background:var(--bg)}
+  body{margin:0;color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
   .in{max-width:960px;margin:0 auto;padding:0 20px}
-  .sea{color:#fff;background:var(--sea)}
-  .sea .in{padding-top:44px;padding-bottom:28px}
-  .js .sea .in{padding-bottom:0}
+  .top .in{padding-top:44px}
   h1{margin:0;font-size:46px;line-height:1.1;letter-spacing:-.02em}
-  .sub{margin:8px 0 0;font-size:18px}
-  /* School levels: the open tab has the colour of the page below it */
-  .tabs{display:flex;gap:6px;margin-top:32px}
+  .sub{margin:8px 0 0;color:var(--muted);font-size:18px}
+  /* School levels */
+  .tabs{display:flex;gap:10px;margin-top:26px}
   .tabs[hidden]{display:none}
-  .tabs button{font:inherit;font-weight:600;color:var(--on-tab);background:var(--tab);border:0;border-radius:14px 14px 0 0;padding:12px 24px;min-height:50px;cursor:pointer}
+  .tabs button{font:inherit;font-weight:600;color:var(--on-tab);background:var(--tab);border:0;border-radius:14px;padding:12px 24px;min-height:50px;cursor:pointer}
   .tabs button:hover{background:var(--tab-hover)}
-  .tabs button[aria-selected=true]{background:var(--page);color:var(--ink)}
+  .tabs button[aria-selected=true]{background:var(--open);color:var(--on-open)}
   main.in{padding-top:28px;padding-bottom:56px}
   .level+.level{margin-top:36px}
   .js .level+.level{margin-top:0}
@@ -53,14 +52,13 @@
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px}
   .tags i{font-style:normal;font-size:13px;font-weight:600;color:var(--on);background:var(--c);border-radius:6px;padding:2px 9px}
   :focus-visible{outline:3px solid var(--muted);outline-offset:2px}
-  .tabs button:focus-visible,summary:focus-visible{outline-color:var(--on);outline-offset:-5px}
-  .tabs button[aria-selected=true]:focus-visible{outline-color:var(--muted)}
-  @media (max-width:520px){.in{padding:0 12px}.sea .in{padding-top:28px}h1{font-size:38px}.tabs button{flex:1;padding:10px 8px}main.in{padding-top:18px}ul{padding:12px}}
+  summary:focus-visible{outline-color:var(--on);outline-offset:-5px}
+  @media (max-width:520px){.in{padding:0 12px}.top .in{padding-top:28px}h1{font-size:38px}.tabs button{flex:1;padding:10px 8px}main.in{padding-top:18px}ul{padding:12px}}
   @media (prefers-reduced-motion:reduce){summary::after{transition:none}}
 </style>
 </head>
 <body>
-<header class="sea"><div class="in">
+<header class="top"><div class="in">
   <h1>Tutor</h1>
   <p class="sub">Kursy, gry i quizy do nauki. Wybierz szkołę, a potem przedmiot.</p>
   <div class="tabs" role="tablist" aria-label="Szkoła" hidden>
