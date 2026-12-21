@@ -1,0 +1,29 @@
+# Production, the only environment: https://tutor.angora-wahoo.ts.net, PUBLIC
+# on the internet through Tailscale Funnel. The Argo CD Application `tutor`
+# (in muzieh/archi-cluster-infra) makes the namespace `tutor` match this file.
+# The namespace itself is created by hand, so Argo CD can never delete it.
+#
+# There is no image build: the pages in site/ go into the ConfigMap `tutor-site`,
+# which nginx serves. Kustomize adds a hash of the content to its name, so every
+# change of a page starts a new pod. A ConfigMap holds at most 1 MiB in all.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tutor
+labels:
+  - pairs:
+      app.kubernetes.io/name: tutor
+resources:
+  - k8s/deployment.yaml
+  - k8s/service.yaml
+  - k8s/ingress.yaml
+  - k8s/networkpolicy.yaml
+configMapGenerator:
+  - name: tutor-nginx
+    files:
+      - default.conf=k8s/nginx.conf
+  # Every page in site/ must be listed here (kustomize has no wildcards).
+  # scripts/check.mjs fails when one is missing.
+  - name: tutor-site
+    files:
+      - site/index.html
+      - site/fizyka-jadrowa.html

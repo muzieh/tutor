@@ -1,0 +1,20 @@
+# https://tutor.angora-wahoo.ts.net, PUBLIC on the internet through Tailscale
+# Funnel. Funnel works only for devices with the tag tag:k8s-public (tailnet
+# policy, muzieh/archi-cluster-infra tailnet/README.md).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tutor
+  annotations:
+    tailscale.com/funnel: "true"
+    tailscale.com/tags: tag:k8s-public
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: tutor
+      port:
+        name: http
+  tls:
+    - hosts:
+        - tutor

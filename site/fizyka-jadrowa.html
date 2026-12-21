@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model atomu Bohra – krok po kroku</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#1f2933; --muted:#5f6b76;
+    --accent:#2f6f8f; --accent-soft:#e3eef4; --ok:#2e7d4f; --ok-soft:#e4f3ea;
+    --bad:#b4553c; --bad-soft:#f8e9e4; --hint:#8a6d1f; --hint-soft:#fbf3dc;
+    --line:#d9d4c7;
+  }
+  body.dark{
+    --bg:#1c2127; --card:#262c33; --ink:#e7e9ec; --muted:#a3adb7;
+    --accent:#7fb7d4; --accent-soft:#2d3b45; --ok:#7cc79a; --ok-soft:#24372c;
+    --bad:#e59a84; --bad-soft:#3d2a25; --hint:#e3c56f; --hint-soft:#3a3322;
+    --line:#3a424b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    font-size:19px;line-height:1.6}
+  header{position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+  .bar{max-width:820px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  .dots{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+  .dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--card);
+    color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  .dot.done{background:var(--ok);border-color:var(--ok);color:#fff}
+  .dot.current{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .dot.done.current{color:#fff}
+  .iconbtn{background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);cursor:pointer;padding:4px 10px;font-size:15px}
+  main{max-width:820px;margin:0 auto;padding:20px 16px 120px}
+  .card{background:var(--card);border-radius:16px;padding:24px 26px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:18px}
+  h1{font-size:28px;margin:0 0 6px}
+  h2{font-size:24px;margin:0 0 4px}
+  .meta{color:var(--muted);font-size:16px;margin-bottom:14px}
+  .goal{background:var(--accent-soft);border-radius:10px;padding:10px 14px;margin:10px 0 16px;font-size:17px}
+  .goal b{color:var(--accent)}
+  .formula{font-family:"Cambria Math","Times New Roman",serif;font-size:26px;text-align:center;
+    background:var(--accent-soft);border-radius:12px;padding:14px;margin:14px 0}
+  .formula small{display:block;font-family:inherit;font-size:15px;color:var(--muted)}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}
+  .frac>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+  table.sym{border-collapse:collapse;width:100%;font-size:17px;margin:8px 0}
+  table.sym td{padding:6px 8px;border-bottom:1px solid var(--line)}
+  table.sym td:first-child{font-weight:700;width:90px;font-family:"Cambria Math","Times New Roman",serif;font-size:20px}
+  .warn{background:var(--hint-soft);border-left:5px solid var(--hint);border-radius:8px;padding:10px 14px;margin:12px 0}
+  .task{border:2px dashed var(--line);border-radius:12px;padding:14px 16px;margin:16px 0}
+  .task h3{margin:0 0 8px;font-size:19px}
+  .sub{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--bg)}
+  .sub.hidden{display:none}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+  input.num{font-size:19px;padding:6px 10px;width:130px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+  input.num:focus{outline:none;border-color:var(--accent)}
+  button.btn{font-size:17px;padding:8px 16px;border-radius:10px;border:none;cursor:pointer;background:var(--accent);color:#fff;font-weight:600}
+  button.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+  button.btn.small{font-size:15px;padding:5px 12px}
+  button.btn:disabled{opacity:.45;cursor:default}
+  .fb{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:17px;display:none}
+  .fb.ok{display:block;background:var(--ok-soft);color:var(--ok)}
+  .fb.bad{display:block;background:var(--bad-soft);color:var(--bad)}
+  .fb.hint{display:block;background:var(--hint-soft);color:var(--hint)}
+  .opts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .opt{text-align:left;font-size:17px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .opt:hover{border-color:var(--accent)}
+  .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  details{margin:12px 0;font-size:17px}
+  summary{cursor:pointer;color:var(--accent);font-weight:600}
+  nav.foot{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line)}
+  nav.foot .in{max-width:820px;margin:0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+  .center{text-align:center}
+  svg text{font-family:inherit}
+  .svgbox{display:flex;justify-content:center;margin:10px 0}
+  .info{min-height:56px;background:var(--bg);border-radius:10px;padding:10px 14px;font-size:17px}
+  .slider{width:100%;max-width:360px}
+  .done-banner{background:var(--ok-soft);color:var(--ok);border-radius:12px;padding:14px 16px;margin-top:14px;font-weight:600;display:none}
+  .done-banner.show{display:block}
+  .cheat td{vertical-align:top}
+  .pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:2px 10px;font-size:14px;font-weight:600}
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+  @media print{ header,nav.foot,.noprint{display:none!important} body{background:#fff} .card{box-shadow:none} }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="dots" id="dots"></div>
+    <button class="iconbtn" id="themeBtn" title="Jasny / ciemny">🌓</button>
+  </div>
+</header>
+<main id="main"></main>
+<nav class="foot">
+  <div class="in">
+    <button class="btn ghost" id="prevBtn">← Wstecz</button>
+    <span class="meta" id="stepLabel" style="margin:0"></span>
+    <button class="btn" id="nextBtn">Dalej →</button>
+  </div>
+</nav>
+
+<script>
+/* ===== Stałe ===== */
+const H = 6.63e-34, C = 3e8, ME = 9.11e-31, R1 = 5.3e-11, EV = 1.6e-19, E1 = -13.6;
+const En = n => E1 / (n*n);
+const fmt = (x, d=2) => x.toFixed(d).replace('.', ',');
+
+/* ===== Stan (zapisywany w przeglądarce) ===== */
+const KEY = 'bohr-progress-v1';
+let state = {cur:0, done:{}};
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
+if (localStorage.getItem('bohr-dark') === '1') document.body.classList.add('dark');
+
+/* ===== Narzędzia ===== */
+function parseNum(s){
+  s = String(s).trim().replace(/\s/g,'').replace(',', '.').replace('−','-');
+  if (s === '' ) return NaN;
+  return Number(s);
+}
+function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstElementChild; }
+
+/* Pytanie liczbowe z podpowiedzią */
+function numQ(box, {target, tol=0.03, onOk, hint, answer}){
+  const inp = box.querySelector('input'), btn = box.querySelector('.check'), fb = box.querySelector('.fb');
+  let tries = 0;
+  const check = () => {
+    const v = parseNum(inp.value);
+    if (isNaN(v)) { fb.className='fb hint'; fb.innerHTML='Wpisz liczbę (możesz użyć przecinka).'; return; }
+    const ok = Math.abs(v - target) <= Math.abs(target) * tol + 1e-9;
+    if (ok){
+      fb.className='fb ok'; fb.innerHTML = '✓ Dobrze!' + (answer ? ' ' + answer : '');
+      inp.disabled = true; btn.disabled = true; box.querySelectorAll('.showbtn').forEach(b=>b.remove());
+      onOk && onOk();
+    } else {
+      tries++;
+      fb.className='fb bad';
+      fb.innerHTML = 'Jeszcze nie. ' + (hint ? '<br>💡 ' + hint : '');
+      if (tries >= 2 && !box.querySelector('.showbtn')){
+        const sb = el('<button class="btn ghost small showbtn" style="margin-top:8px">Pokaż odpowiedź</button>');
+        sb.onclick = () => { inp.value = String(target).replace('.',','); check(); };
+        fb.after(sb);
+      }
+    }
+  };
+  btn.onclick = check;
+  inp.addEventListener('keydown', e => { if (e.key==='Enter') check(); });
+}
+
+/* Zadanie prowadzone: kolejne kroki odsłaniają się po dobrej odpowiedzi */
+function guided(container, steps, onAll){
+  steps.forEach((s, i) => {
+    const box = el(`<div class="sub ${i? 'hidden':''}">
+      <div><b>Krok ${i+1}.</b> ${s.q}</div>
+      <div class="row">${s.pre||''}<input class="num" inputmode="decimal" autocomplete="off"> ${s.unit||''}
+      <button class="btn small check">Sprawdź</button></div>
+      <div class="fb"></div></div>`);
+    container.appendChild(box);
+    numQ(box, {target:s.target, tol:s.tol, hint:s.hint, answer:s.answer, onOk: () => {
+      const next = container.children[i+1];
+      if (next){ next.classList.remove('hidden'); const ni=next.querySelector('input'); ni && ni.focus({preventScroll:true}); }
+      else onAll && onAll();
+    }});
+  });
+}
+
+/* Pytanie wielokrotnego wyboru */
+function mc(container, {q, opts, right, explain, onOk}){
+  const box = el(`<div class="sub"><div>${q}</div><div class="opts"></div><div class="fb"></div></div>`);
+  const o = box.querySelector('.opts'), fb = box.querySelector('.fb');
+  let solved = false;
+  opts.forEach((t, i) => {
+    const b = el(`<button class="opt">${t}</button>`);
+    b.onclick = () => {
+      if (solved) return;
+      if (i === right){ b.classList.add('right'); solved=true; fb.className='fb ok'; fb.innerHTML='✓ ' + (explain||'Dobrze!'); onOk && onOk(); }
+      else { b.classList.add('wrong'); fb.className='fb bad'; fb.innerHTML='Nie, spróbuj jeszcze raz.'; }
+    };
+    o.appendChild(b);
+  });
+  container.appendChild(box);
+}
+
+/* Zaznacz krok jako zrobiony */
+function complete(i){
+  state.done[i] = true; save(); renderDots();
+  const b = document.querySelector('.done-banner'); b && b.classList.add('show');
+}
+
+/* ===== Kroki ===== */
+const STEPS = [
+/* 0 */ {title:'Start', render(m){
+  m.innerHTML = `<div class="card">
+    <h1>⚛️ Model atomu Bohra</h1>
+    <div class="meta">Na podstawie tablicy z lekcji · ok. 25–30 minut · można robić w kawałkach</div>
+    <p>Będziemy szli <b>małymi krokami</b>. Każdy krok to jedna rzecz.</p>
+    <ol>
+      <li>Jak Bohr wyobrażał sobie atom</li>
+      <li>Moment pędu (postulat II)</li>
+      <li>Promień orbity</li>
+      <li>Energia elektronu</li>
+      <li>Przeskoki elektronu (postulat IV)</li>
+      <li>Energia fotonu</li>
+      <li>Zadanie z tablicy: prędkość elektronu</li>
+      <li>Test końcowy</li>
+      <li>Ściąga ze wzorami</li>
+    </ol>
+    <div class="goal">📌 <b>Zasady:</b> pomyłki są OK — po 2 próbach możesz zobaczyć odpowiedź.
+    Postęp zapisuje się sam. Kropki na górze pozwalają skakać między krokami.</div>
+    <div class="goal">🧮 Przyda się kalkulator (z przyciskiem <b>EXP</b> albo <b>×10ˣ</b>).</div>
+    <div class="center"><button class="btn" onclick="go(1)">Zaczynamy →</button></div>
+  </div>`;
+  complete(0);
+}},
+
+/* 1 */ {title:'Atom Bohra', render(m){
+  m.innerHTML = `<div class="card">
+    <h2>1. Jak Bohr wyobrażał sobie atom</h2>
+    <div class="meta">ok. 3 min</div>
+    <div class="goal">🎯 <b>Cel:</b> wiedzieć, co to jest <b>n</b>.</div>
+    <p>Atom wodoru: w środku <b>jądro</b> (+), dookoła krąży <b>jeden elektron</b> (−).</p>
+    <p>Elektron <b>nie może</b> krążyć gdziekolwiek. Ma tylko kilka dozwolonych orbit (powłok).
+    Numerujemy je: <b>n = 1, 2, 3, …</b></p>
+    <p class="pill">Kliknij orbitę 👇</p>
+    <div class="svgbox"><svg id="atom" width="320" height="320" viewBox="-160 -160 320 320"></svg></div>
+    <div class="info" id="atomInfo">Kliknij którąś orbitę.</div>
+    <p style="font-size:15px;color:var(--muted)">Rysunek nie jest w skali.</p>
+    <div class="task"><h3>✏️ Sprawdź się</h3><div id="q"></div></div>
+    <div class="done-banner">✓ Krok zrobiony! Możesz iść dalej.</div>
+  </div>`;
+  const svg = m.querySelector('#atom'), info = m.querySelector('#atomInfo');
+  let s = '';
+  for (let n=4; n>=1; n--){
+    s += `<circle class="orb" data-n="${n}" r="${n*34}" fill="transparent" stroke="var(--accent)" stroke-width="3" style="cursor:pointer"/>`;
+    s += `<text x="${n*34-4}" y="-6" font-size="14" fill="var(--muted)" text-anchor="end">n=${n}</text>`;
+  }
+  s += `<circle r="9" fill="#c0504d"/><text y="5" font-size="13" fill="#fff" text-anchor="middle">+</text>`;
+  s += `<circle id="eDot" cx="34" cy="0" r="7" fill="#2f6f8f" stroke="#fff" stroke-width="2"/>`;
+  svg.innerHTML = s;
+  const dot = svg.querySelector('#eDot');
+  svg.querySelectorAll('.orb').forEach(c => c.addEventListener('click', () => {
+    const n = +c.dataset.n;
+    svg.querySelectorAll('.orb').forEach(o=>o.setAttribute('stroke-width','3'));
+    c.setAttribute('stroke-width','6');
+    dot.setAttribute('cx', n*34);
+    info.innerHTML = `<b>n = ${n}</b> — ${n===1?'najbliżej jądra, najmniejsza energia (stan podstawowy).':'dalej od jądra, większa energia (stan wzbudzony).'}`;
+  }));
+  mc(m.querySelector('#q'), {q:'Co oznacza literka <b>n</b>?',
+    opts:['Masę elektronu','Numer powłoki (orbity)','Liczbę neutronów'], right:1,
+    explain:'n to numer powłoki. Na tablicy: „n – nr powłoki”.', onOk:()=>complete(1)});
+}},
+
+/* 2 */ {title:'Moment pędu', render(m){
+  m.innerHTML = `<div class="card">
+    <h2>2. Moment pędu — postulat II</h2>
+    <div class="meta">ok. 4 min</div>
+    <div class="goal">🎯 <b>Cel:</b> policzyć moment pędu L na danej orbicie.</div>
+    <p>Elektron krążący po okręgu ma <b>moment pędu</b>:</p>
+    <div class="formula">L = m · v · r</div>
+    <p>Bohr powiedział: L nie może być dowolne. Musi być <b>wielokrotnością</b> małej porcji:</p>
+    <div class="formula">m · v · r = <span class="frac"><span>n · h</span><span>2π</span></span><small>postulat II Bohra</small></div>
+    <table class="sym">
+      <tr><td>L</td><td>moment pędu [J·s]</td></tr>
+      <tr><td>m</td><td>masa elektronu = 9,11·10⁻³¹ kg</td></tr>
+      <tr><td>v</td><td>prędkość elektronu [m/s]</td></tr>
+      <tr><td>r</td><td>promień orbity [m]</td></tr>
+      <tr><td>n</td><td>numer powłoki</td></tr>
+      <tr><td>h</td><td>stała Plancka = 6,63·10⁻³⁴ J·s</td></tr>
+    </table>
+    <div class="task"><h3>✏️ Zadanie z tablicy: L dla n = 5</h3><div id="g"></div></div>
+    <div class="done-banner">✓ Krok zrobiony! Tak samo liczy się L dla każdego n.</div>
+  </div>`;
+  guided(m.querySelector('#g'), [
+    {q:'Policz licznik: n · h = 5 · 6,63. (Potęgę 10⁻³⁴ dopiszemy na końcu.)', target:33.15, tol:0.01, unit:'· 10⁻³⁴', hint:'5 × 6,63 = ?'},
+    {q:'Policz mianownik: 2π = 2 · 3,14', target:6.28, tol:0.005, hint:'2 × 3,14'},
+    {q:'Podziel: 33,15 / 6,28', target:5.28, tol:0.02, unit:'· 10⁻³⁴ J·s', hint:'Wynik jest trochę większy niż 5.', answer:'L₅ ≈ 5,28·10⁻³⁴ J·s'}
+  ], () => complete(2));
+}},
+
+/* 3 */ {title:'Promień', render(m){
+  m.innerHTML = `<div class="card">
+    <h2>3. Promień orbity</h2>
+    <div class="meta">ok. 3 min</div>
+    <div class="goal">🎯 <b>Cel:</b> umieć policzyć promień n-tej orbity.</div>
+    <div class="formula">r<sub>n</sub> = r<sub>1</sub> · n²<small>r₁ = 5,3·10⁻¹¹ m (promień pierwszej orbity)</small></div>
+    <p>Czyli: orbita nr 2 jest <b>4 razy</b> dalej, nr 3 jest <b>9 razy</b> dalej.</p>
+    <p class="pill">Przesuń suwak 👇</p>
+    <div class="center"><input type="range" min="1" max="5" value="1" class="slider" id="sl"></div>
+    <svg id="bars" width="100%" height="60" viewBox="0 0 520 60"></svg>
+    <div class="info" id="rInfo"></div>
+    <div class="task"><h3>✏️ Zadanie z tablicy: r₃ = ?</h3><div id="g"></div></div>
+    <div class="done-banner">✓ Krok zrobiony!</div>
+  </div>`;
+  const sl = m.querySelector('#sl'), bars = m.querySelector('#bars'), info = m.querySelector('#rInfo');
+  const upd = () => {
+    const n = +sl.value, w = 20 * n * n;
+    bars.innerHTML = `<circle cx="10" cy="30" r="7" fill="#c0504d"/>
+      <line x1="10" y1="30" x2="${10+w}" y2="30" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="${10+w}" cy="30" r="7" fill="#2f6f8f"/>`;
+    info.innerHTML = `n = ${n} → r = 5,3·10⁻¹¹ · ${n}² = 5,3 · ${n*n} · 10⁻¹¹ = <b>${fmt(5.3*n*n,1)}·10⁻¹¹ m</b>`;
+  };
+  sl.oninput = upd; upd();
+  guided(m.querySelector('#g'), [
+    {q:'Ile to jest n² dla n = 3?', target:9, tol:0, hint:'3 · 3'},
+    {q:'Policz r₃ = 5,3 · 9', target:47.7, tol:0.01, unit:'· 10⁻¹¹ m', answer:'r₃ = 47,7·10⁻¹¹ m — tak jak na tablicy.'}
+  ], () => complete(3));
+}},
+
+/* 4 */ {title:'Energia', render(m){
+  m.innerHTML = `<div class="card">
+    <h2>4. Energia elektronu na orbicie</h2>
+    <div class="meta">ok. 4 min</div>
+    <div class="goal">🎯 <b>Cel:</b> policzyć energię E<sub>n</sub> i zrozumieć minus.</div>
+    <div class="formula">E<sub>n</sub> = <span class="frac"><span>E<sub>1</sub></span><span>n²</span></span><small>E₁ = −13,6 eV</small></div>
+    <p><b>Dlaczego minus?</b> Energia 0 oznacza elektron <b>uwolniony</b> z atomu.
+    Elektron w atomie jest „uwięziony”, więc ma energię <b>mniejszą niż 0</b>.</p>
+    <p>Im wyższe n, tym energia <b>bliżej zera</b> (czyli większa).</p>
+    <p class="pill">Oś energii z tablicy 👇</p>
+    <svg width="100%" viewBox="0 0 560 80">
+      <line x1="20" y1="40" x2="540" y2="40" stroke="var(--ink)" stroke-width="2"/>
+      <polygon points="540,34 552,40 540,46" fill="var(--ink)"/>
+      ${[1,2,3,4].map(n=>{const x=20+(En(n)+13.6)/13.6*480;return `<line x1="${x}" y1="32" x2="${x}" y2="48" stroke="var(--accent)" stroke-width="3"/><text x="${x}" y="24" font-size="13" text-anchor="middle" fill="var(--accent)">n=${n}</text><text x="${x}" y="68" font-size="13" text-anchor="middle" fill="var(--ink)">${fmt(En(n),n>2?2:1)}</text>`}).join('')}
+      <line x1="500" y1="30" x2="500" y2="50" stroke="var(--ink)" stroke-width="3"/><text x="500" y="68" font-size="13" text-anchor="middle" fill="var(--ink)">0</text>
+      <text x="548" y="68" font-size="13" fill="var(--muted)">E [eV]</text>
+    </svg>
+    <div class="task"><h3>✏️ Policz</h3><div id="g"></div></div>
+    <div class="done-banner">✓ Krok zrobiony!</div>
+  </div>`;
+  guided(m.querySelector('#g'), [
+    {q:'E₂ = −13,6 / 4 = ?', target:-3.4, tol:0.01, unit:'eV', hint:'Pamiętaj o minusie! 13,6 : 4'},
+    {q:'E₃ = −13,6 / 9 = ? (zaokrąglij do 2 miejsc)', target:-1.51, tol:0.01, unit:'eV', hint:'Pamiętaj o minusie! 13,6 : 9', answer:'To było na tablicy: E₃ = −13,6 eV / 9.'}
+  ], () => complete(4));
+}},
+
+/* 5 */ {title:'Przeskoki', render(m){
+  m.innerHTML = `<div class="card">
+    <h2>5. Przeskoki elektronu — postulat IV</h2>
+    <div class="meta">ok. 4 min</div>
+    <div class="goal">🎯 <b>Cel:</b> odróżnić emisję od absorpcji.</div>
+    <p>Elektron może <b>przeskoczyć</b> między orbitami. Wtedy pojawia się albo znika <b>foton</b> (porcja światła).</p>
+    <div class="formula">E<sub>f</sub> = E<sub>p</sub> − E<sub>k</sub></div>
+    <div class="warn">⚠️ Tutaj <b>p</b> = <b>początkowa</b>, a <b>k</b> = <b>końcowa</b> energia elektronu.
+    To <u>nie</u> jest potencjalna i kinetyczna!</div>
+    <ul>
+      <li>⬇️ <b>Emisja</b> — elektron <b>spada</b> niżej → atom <b>wysyła</b> foton.</li>
+      <li>⬆️ <b>Absorpcja</b> — elektron <b>wskakuje</b> wyżej → atom <b>pochłania</b> foton.</li>
+    </ul>
+    <p class="pill">Kliknij poziom, na który ma skoczyć elektron 👇</p>
+    <div class="svgbox"><svg id="lad" width="100%" style="max-width:520px" viewBox="0 0 520 460"></svg></div>
+    <div class="info" id="ladInfo">Elektron jest na n = 1. Kliknij inny poziom.</div>
+    <div class="task"><h3>✏️ Sprawdź się</h3><div id="q1"></div><div id="q2"></div></div>
+    <div class="done-banner">✓ Krok zrobiony!</div>
+  </div>`;
+  ladder(m.querySelector('#lad'), m.querySelector('#ladInfo'));
+  let a=false,b=false; const chk=()=>{ if(a&&b) complete(5); };
+  mc(m.querySelector('#q1'), {q:'Elektron przeskakuje z n = 4 na n = 2. Co się dzieje?',
+    opts:['Absorpcja — atom pochłania foton','Emisja — atom wysyła foton','Nic się nie dzieje'], right:1,
+    explain:'Elektron spada niżej, więc atom wysyła foton (emisja).', onOk:()=>{a=true;chk();}});
+  mc(m.querySelector('#q2'), {q:'Ile energii trzeba, żeby elektron z n = 1 całkiem <b>uwolnić</b> z atomu (n = ∞, E = 0)?',
+    opts:['13,6 eV','3,4 eV','0 eV'], right:0,
+    explain:'Z −13,6 eV do 0 to 13,6 eV. To tzw. energia jonizacji.', onOk:()=>{b=true;chk();}});
+}},
+
+/* 6 */ {title:'Foton', render(m){
+  m.innerHTML = `<div class="card">
+    <h2>6. Energia fotonu i długość fali</h2>
+    <div class="meta">ok. 5 min</div>
+    <div class="goal">🎯 <b>Cel:</b> z przeskoku policzyć długość fali światła.</div>
+    <div class="formula">E<sub>f</sub> = h · f = <span class="frac"><span>h · c</span><span>λ</span></span></div>
+    <table class="sym">
+      <tr><td>f</td><td>częstotliwość [Hz]</td></tr>
+      <tr><td>λ</td><td>długość fali [m]</td></tr>
+      <tr><td>c</td><td>prędkość światła = 3·10⁸ m/s</td></tr>
+      <tr><td>1 eV</td><td>= 1,6·10⁻¹⁹ J (zamiana jednostek!)</td></tr>
+    </table>
+    <p>Przekształcamy: <b>λ = h · c / E<sub>f</sub></b></p>
+    <div class="task"><h3>✏️ Elektron spada z n = 3 na n = 2. Jaka jest długość fali fotonu?</h3><div id="g"></div></div>
+    <details><summary>Ciekawostka (nieobowiązkowe)</summary>
+    To czerwone światło (ok. 660 nm). Właśnie dlatego świecący wodór ma czerwony kolor.</details>
+    <div class="done-banner">✓ Krok zrobiony! To najtrudniejszy typ zadania — dałaś radę.</div>
+  </div>`;
+  guided(m.querySelector('#g'), [
+    {q:'E<sub>f</sub> = E<sub>p</sub> − E<sub>k</sub> = E₃ − E₂ = (−1,51) − (−3,40) = ?', target:1.89, tol:0.01, unit:'eV', hint:'Minus razy minus daje plus: −1,51 + 3,40'},
+    {q:'Zamień na dżule: 1,89 · 1,6 = ?', target:3.02, tol:0.01, unit:'· 10⁻¹⁹ J', hint:'1,89 × 1,6'},
+    {q:'Policz licznik h · c = 6,63 · 3 = ?', target:19.89, tol:0.01, unit:'· 10⁻²⁶ (bo 10⁻³⁴ · 10⁸ = 10⁻²⁶)', hint:'6,63 × 3'},
+    {q:'λ = 19,89·10⁻²⁶ / 3,02·10⁻¹⁹. Najpierw liczby: 19,89 / 3,02 = ?', target:6.59, tol:0.02, unit:'· 10⁻⁷ m', hint:'Potęgi: 10⁻²⁶ : 10⁻¹⁹ = 10⁻⁷. Liczby: 19,89 : 3,02', answer:'λ ≈ 6,6·10⁻⁷ m = 660 nm'}
+  ], () => complete(6));
+}},
+
+/* 7 */ {title:'Prędkość', render(m){
+  m.innerHTML = `<div class="card">
+    <h2>7. Zadanie z tablicy: prędkość elektronu</h2>
+    <div class="meta">ok. 4 min</div>
+    <div class="goal">🎯 <b>Cel:</b> połączyć postulat II z promieniem.</div>
+    <p>Dane z tablicy: <b>n = 3</b>, r₃ = 47,7·10⁻¹¹ m, m = 9,11·10⁻³¹ kg. Szukamy <b>v₃</b>.</p>
+    <p>Bierzemy postulat II i wyciągamy v:</p>
+    <div class="formula">m v r = <span class="frac"><span>n h</span><span>2π</span></span> &nbsp;⟹&nbsp; v = <span class="frac"><span>n · h</span><span>2π · m · r</span></span></div>
+    <div class="task"><h3>✏️ Policz v₃ krok po kroku</h3><div id="g"></div></div>
+    <div class="done-banner">✓ Krok zrobiony! Elektron leci ok. 730 km na sekundę 🚀</div>
+  </div>`;
+  guided(m.querySelector('#g'), [
+    {q:'Licznik: n · h = 3 · 6,63 = ?', target:19.89, tol:0.01, unit:'· 10⁻³⁴', hint:'3 × 6,63'},
+    {q:'Mianownik, część 1: 2π · m = 6,28 · 9,11 = ?', target:57.21, tol:0.01, unit:'· 10⁻³¹', hint:'6,28 × 9,11'},
+    {q:'Mianownik, część 2: 57,21 · 47,7 = ? (wynik zaokrąglij do całości)', target:2729, tol:0.01, unit:'· 10⁻⁴² (bo 10⁻³¹ · 10⁻¹¹)', hint:'57,21 × 47,7'},
+    {q:'v = 19,89·10⁻³⁴ / 2729·10⁻⁴². Liczby: 19,89 / 2729 = ? (np. 0,0073)', target:0.00729, tol:0.03, unit:'· 10⁸ m/s', hint:'Potęgi: 10⁻³⁴ : 10⁻⁴² = 10⁸', answer:'v₃ ≈ 0,0073·10⁸ = 7,3·10⁵ m/s'}
+  ], () => complete(7));
+}},
+
+/* 8 */ {title:'Test', render(m){
+  m.innerHTML = `<div class="card">
+    <h2>8. Test końcowy</h2>
+    <div class="meta">6 pytań · bez limitu czasu</div>
+    <div id="t"></div>
+    <div class="info" id="score">Wynik: 0 / 6</div>
+    <div class="done-banner">🎉 Komplet! Jesteś gotowa na sprawdzian z tej części.</div>
+  </div>`;
+  const t = m.querySelector('#t'); let pts = 0;
+  const add = () => { pts++; m.querySelector('#score').textContent = `Wynik: ${pts} / 6`; if (pts===6) complete(8); };
+  mc(t, {q:'1. Jak zmienia się promień orbity, gdy n rośnie z 1 do 2?',
+    opts:['Rośnie 2 razy','Rośnie 4 razy','Maleje 4 razy'], right:1, explain:'r = r₁·n², a 2² = 4.', onOk:add});
+  mc(t, {q:'2. Energia elektronu na n = 4 wynosi:',
+    opts:['−3,4 eV','−0,85 eV','−54,4 eV'], right:1, explain:'−13,6 / 16 = −0,85 eV.', onOk:add});
+  mc(t, {q:'3. W postulacie IV: E<sub>f</sub> = E<sub>p</sub> − E<sub>k</sub>. Co oznacza E<sub>p</sub>?',
+    opts:['Energię potencjalną','Energię początkową elektronu','Energię protonu'], right:1, explain:'p = początkowa, k = końcowa.', onOk:add});
+  mc(t, {q:'4. Elektron przeskakuje z n = 1 na n = 3. To jest:',
+    opts:['Emisja','Absorpcja'], right:1, explain:'W górę = pochłania foton = absorpcja.', onOk:add});
+  const b5 = el(`<div class="sub"><div>5. Ile wynosi energia fotonu (w eV) przy przeskoku z n = 2 na n = 1?</div>
+    <div class="row"><input class="num" inputmode="decimal"> eV <button class="btn small check">Sprawdź</button></div><div class="fb"></div></div>`);
+  t.appendChild(b5);
+  numQ(b5, {target:10.2, tol:0.01, hint:'E₂ − E₁ = (−3,4) − (−13,6)', onOk:add});
+  mc(t, {q:'6. Który wzór to postulat II Bohra?',
+    opts:['E = h·f','m·v·r = n·h / 2π','r = r₁·n²'], right:1, explain:'Postulat II: kwantowanie momentu pędu.', onOk:add});
+}},
+
+/* 9 */ {title:'Ściąga', render(m){
+  m.innerHTML = `<div class="card">
+    <h2>9. Ściąga — wszystko na jednej stronie</h2>
+    <div class="meta">Możesz ją wydrukować i powtórzyć przed sprawdzianem.</div>
+    <table class="sym cheat">
+      <tr><td>L = m v r</td><td>moment pędu</td></tr>
+      <tr><td>m v r = nh/2π</td><td><b>postulat II</b> – moment pędu tylko „w porcjach”</td></tr>
+      <tr><td>rₙ = r₁ · n²</td><td>promień orbity, r₁ = 5,3·10⁻¹¹ m</td></tr>
+      <tr><td>Eₙ = E₁ / n²</td><td>energia na orbicie, E₁ = −13,6 eV</td></tr>
+      <tr><td>E_f = E_p − E_k</td><td><b>postulat IV</b> – p = początkowa, k = końcowa</td></tr>
+      <tr><td>E_f = h·f = hc/λ</td><td>energia fotonu</td></tr>
+      <tr><td>v = nh/(2π m r)</td><td>prędkość elektronu (z postulatu II)</td></tr>
+    </table>
+    <p><b>Emisja</b> ⬇️ elektron spada → foton wylatuje.<br><b>Absorpcja</b> ⬆️ elektron wskakuje wyżej → foton pochłonięty.</p>
+    <table class="sym">
+      <tr><td>h</td><td>6,63·10⁻³⁴ J·s</td></tr>
+      <tr><td>c</td><td>3·10⁸ m/s</td></tr>
+      <tr><td>m</td><td>9,11·10⁻³¹ kg (elektron)</td></tr>
+      <tr><td>1 eV</td><td>1,6·10⁻¹⁹ J</td></tr>
+    </table>
+    <p><b>Energie:</b> E₁ = −13,6 · E₂ = −3,4 · E₃ = −1,51 · E₄ = −0,85 eV</p>
+    <div class="center noprint" style="margin-top:14px">
+      <button class="btn" onclick="window.print()">🖨️ Drukuj ściągę</button>
+      <button class="btn ghost" onclick="resetAll()">Zacznij od nowa</button>
+    </div>
+  </div>`;
+  complete(9);
+}}
+];
+
+/* ===== Interaktywna drabina energii ===== */
+function ladder(svg, info){
+  const y = E => 30 + (E / -13.6) * 400;
+  let cur = 1, s = '';
+  s += `<line x1="90" y1="${y(0)}" x2="330" y2="${y(0)}" stroke="var(--muted)" stroke-dasharray="6 5" stroke-width="2"/>
+        <text x="340" y="${y(0)+5}" font-size="14" fill="var(--muted)">0 eV (elektron uwolniony)</text>`;
+  for (let n=1; n<=4; n++){
+    const yy = y(En(n));
+    s += `<g class="lv" data-n="${n}" style="cursor:pointer">
+      <rect x="80" y="${yy-8}" width="260" height="16" fill="transparent"/>
+      <line x1="90" y1="${yy}" x2="330" y2="${yy}" stroke="var(--accent)" stroke-width="4"/>
+      ${true?`<text x="80" y="${yy+5}" font-size="14" text-anchor="end" fill="var(--ink)">n=${n}</text>`:''}
+      <text x="340" y="${yy+5}" font-size="14" fill="var(--ink)">${fmt(En(n), n>2?2:1)} eV</text>
+    </g>`;
+  }
+  s += `<circle id="el" cx="210" cy="${y(En(1))}" r="9" fill="#2f6f8f" stroke="#fff" stroke-width="2" style="transition:cy .6s"/>
+        <g id="ph"></g>`;
+  svg.innerHTML = s;
+  const elc = svg.querySelector('#el'), ph = svg.querySelector('#ph');
+  svg.querySelectorAll('.lv').forEach(g => g.addEventListener('click', () => {
+    const k = +g.dataset.n; if (k === cur) return;
+    const Ep = En(cur), Ek = En(k), Ef = Ep - Ek, lam = 1240 / Math.abs(Ef);
+    elc.setAttribute('cy', y(Ek));
+    const emis = Ef > 0, yy = (y(Ep)+y(Ek))/2;
+    let col = 'var(--muted)', kind = lam < 400 ? 'ultrafiolet (niewidzialny)' : lam > 700 ? 'podczerwień (niewidzialna)' : 'światło widzialne';
+    if (lam>=620&&lam<=700) col='#d9372b'; else if (lam>=470&&lam<500) col='#1aa3b8'; else if (lam>=420&&lam<470) col='#3557d6'; else if (lam>=400&&lam<420) col='#7b3fd1';
+    let wave = 'M0 0'; for (let i=1;i<=16;i++) wave += ` L${i*6} ${i%2? -7: 7}`;
+    ph.innerHTML = `<g transform="translate(${emis?240:370-100}, ${yy})">
+      <path d="${wave}" fill="none" stroke="${col}" stroke-width="3"/>
+      ${emis ? `<polygon points="96,-6 108,0 96,6" fill="${col}"/>` : `<polygon points="0,-6 -12,0 0,6" fill="${col}"/>`}</g>`;
+    info.innerHTML = `<b>${emis?'⬇️ Emisja':'⬆️ Absorpcja'}</b>: n = ${cur} → n = ${k}.<br>
+      E<sub>f</sub> = E<sub>p</sub> − E<sub>k</sub> = (${fmt(Ep)}) − (${fmt(Ek)}) = <b>${fmt(Ef)} eV</b>
+      → ${emis?'foton wylatuje':'foton zostaje pochłonięty'} o energii ${fmt(Math.abs(Ef))} eV (λ ≈ ${Math.round(lam)} nm, ${kind}).`;
+    cur = k;
+  }));
+}
+
+/* ===== Nawigacja ===== */
+const main = document.getElementById('main');
+function renderDots(){
+  const d = document.getElementById('dots'); d.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    const b = el(`<button class="dot ${state.done[i]?'done':''} ${i===state.cur?'current':''}" title="${s.title}">${i===0?'★':i}</button>`);
+    b.onclick = () => go(i); d.appendChild(b);
+  });
+}
+function go(i){
+  state.cur = Math.max(0, Math.min(STEPS.length-1, i)); save();
+  STEPS[state.cur].render(main);
+  if (state.done[state.cur]) { const b=document.querySelector('.done-banner'); b&&b.classList.add('show'); }
+  renderDots();
+  document.getElementById('prevBtn').disabled = state.cur===0;
+  document.getElementById('nextBtn').disabled = state.cur===STEPS.length-1;
+  document.getElementById('stepLabel').textContent = state.cur===0 ? 'Start' : `Krok ${state.cur} z ${STEPS.length-1} · ${STEPS[state.cur].title}`;
+  window.scrollTo({top:0});
+}
+function resetAll(){ state = {cur:0, done:{}}; save(); go(0); }
+document.getElementById('prevBtn').onclick = () => go(state.cur-1);
+document.getElementById('nextBtn').onclick = () => go(state.cur+1);
+document.getElementById('themeBtn').onclick = () => {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('bohr-dark', document.body.classList.contains('dark') ? '1':'0');
+};
+go(state.cur);
+</script>
+</body>
+</html>
