@@ -22,6 +22,10 @@ const Zapis = (() => {
   const pusty = () => ({ kraje: {}, rekordy: {}, stado: [], gier: 0, bledy: 0, wyspy: [], ustaw: { efekty: true, muzyka: false }, region: 'ALL', ile: 10 });
   let d = pusty();
   try { d = Object.assign(pusty(), JSON.parse(localStorage.getItem(KLUCZ) || '{}')); } catch {}
+  // Druga karta mogła zapisać nowsze wyniki. Bierzemy je, żeby ich nie nadpisać. Ustawienia dźwięku każda karta ma swoje.
+  const odswiez = () => { try { const n = JSON.parse(localStorage.getItem(KLUCZ) || '{}'); Object.assign(d, pusty(), n, { ustaw: d.ustaw }); } catch {} };
+  addEventListener('storage', (e) => { if (e.key === KLUCZ || e.key === null) odswiez(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) odswiez(); });
   const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(d)); } catch {} };
   const poziom = (k) => d.kraje[k]?.p || 0;
   return {
@@ -118,23 +122,24 @@ class Mapa {
     this.g = {}; $$('.kraj', this.svg).forEach((g) => (this.g[g.dataset.k] = g));
     this.slady = $('.slady', el); this.warstwaPodpisow = $('.podpisy', el);
     this.cel = Object.keys(MAPA); this.cx = -24; this.cy = 9; this.k = 1;
-    this.ro = new ResizeObserver(() => { this.rozmiar(); this.pokaz(this.cel, false); });
+    this.ro = new ResizeObserver(() => { this.rozmiar(); this.reczny ? this.widok(this.cx, this.cy, this.k) : this.pokaz(this.cel, false); });
     this.rozmiar(); this.pokaz(this.cel, false); this.ro.observe(el);
     this.zdarzenia();
     $('.zoom', el).addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
+      this.reczny = true; // gracz sam ustawił widok: zmiana rozmiaru mapy go nie cofa
       +b.dataset.z ? this.animuj(this.cx, this.cy, this.k * +b.dataset.z) : this.pokaz(this.cel);
     });
   }
-  rozmiar() { const r = this.el.getBoundingClientRect(); this.W = Math.max(50, r.width); this.H = Math.max(50, r.height); 
-    // Na wąskim ekranie dolny pas jest dla przycisków przybliżania, żeby nie zasłaniały krajów.
-    this.dol = this.W < 700 && getComputedStyle($('.zoom', this.el)).display !== 'none' ? 64 : 0;
-    this.k0 = Math.min(this.W / 1110, (this.H - this.dol) / 1000); }
+  rozmiar() { const r = this.el.getBoundingClientRect(); this.W = Math.max(50, r.width); this.H = Math.max(50, r.height);
+    // Na małym ekranie dolny albo lewy pas jest dla przycisków przybliżania, żeby nie zasłaniały krajów (styl.css).
+    const st = getComputedStyle(this.el); this.dol = parseFloat(st.getPropertyValue('--pas-dol')) || 0; this.lew = parseFloat(st.getPropertyValue('--pas-lew')) || 0;
+    this.k0 = Math.min((this.W - this.lew) / 1110, (this.H - this.dol) / 1000); }
   widok(cx, cy, k) {
     this.k = Math.max(this.k0, Math.min(this.k0 * 14, k));
     const w = this.W / this.k, h = this.H / this.k;
     const og = (v, a, b, s) => (s >= b - a ? (a + b) / 2 : Math.max(a + s / 2, Math.min(b - s / 2, v)));
-    this.cx = og(cx, -580, 532, w); this.cy = og(cy, -492, 508 + this.dol / this.k, h);
+    this.cx = og(cx, -580 - this.lew / this.k, 532, w); this.cy = og(cy, -492, 508 + this.dol / this.k, h);
     this.svg.setAttribute('viewBox', `${this.cx - w / 2} ${this.cy - h / 2} ${w} ${h}`);
     $('.cien', this.svg).setAttribute('transform', `translate(${3 / this.k} ${5 / this.k})`);
     for (const p of this.podpisy) { p.t.setAttribute('font-size', p.px / this.k); if (p.dy) p.t.setAttribute('y', p.y + p.dy / this.k); }
@@ -154,12 +159,12 @@ class Mapa {
   }
   // Ustawia widok tak, żeby było widać podane kraje.
   pokaz(kody, anim = true, margines = 1.08) {
-    this.cel = kody;
-    if (kody.length >= 54) return this.animuj(-24, 9 + this.dol / 2 / this.k0, this.k0, anim ? 420 : 0);
+    this.cel = kody; this.reczny = false;
+    if (kody.length >= 54) return this.animuj(-24 - this.lew / 2 / this.k0, 9 + this.dol / 2 / this.k0, this.k0, anim ? 420 : 0);
     let [a, b, c, d] = [1e9, 1e9, -1e9, -1e9];
     for (const k of kody) { const m = MAPA[k], r = PROMIEN[k] || 0; a = Math.min(a, m.b[0], m.c[0] - r); b = Math.min(b, m.b[1], m.c[1] - r); c = Math.max(c, m.b[2], m.c[0] + r); d = Math.max(d, m.b[3], m.c[1] + r); }
-    const s = Math.max(this.k0, Math.min(this.W / (c - a), (this.H - this.dol) / (d - b)) / margines);
-    this.animuj((a + c) / 2, (b + d) / 2 + this.dol / 2 / s, s, anim ? 420 : 0);
+    const s = Math.max(this.k0, Math.min((this.W - this.lew) / (c - a), (this.H - this.dol) / (d - b)) / margines);
+    this.animuj((a + c) / 2 - this.lew / 2 / s, (b + d) / 2 + this.dol / 2 / s, s, anim ? 420 : 0);
   }
   naMapie(x, y) { const r = this.el.getBoundingClientRect(); return [this.cx + (x - r.left - this.W / 2) / this.k, this.cy + (y - r.top - this.H / 2) / this.k]; }
   naEkran(X, Y) { const r = this.el.getBoundingClientRect(); return [(X - this.cx) * this.k + this.W / 2 + r.left, (Y - this.cy) * this.k + this.H / 2 + r.top]; }
@@ -193,7 +198,7 @@ class Mapa {
       cancelAnimationFrame(this.raf);
       P.set(e.pointerId, [e.clientX, e.clientY]); s.setPointerCapture(e.pointerId);
       if (P.size === 1) { ruszono = false; start = [e.clientX, e.clientY, this.cx, this.cy]; }
-      else if (P.size === 2) { ruszono = true; const [a, b] = [...P.values()]; szczypta = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: this.k, m: this.naMapie((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; }
+      else if (P.size === 2) { ruszono = this.reczny = true; const [a, b] = [...P.values()]; szczypta = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: this.k, m: this.naMapie((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; }
       this.o.ruch?.(e.clientX, e.clientY, null);
     });
     s.addEventListener('pointermove', (e) => {
@@ -207,7 +212,7 @@ class Mapa {
       if (P.size === 1 && start) {
         const dx = e.clientX - start[0], dy = e.clientY - start[1];
         if (!ruszono && Math.hypot(dx, dy) > 8) ruszono = true;
-        if (ruszono && !(this.o.przesuwanie === false && e.pointerType !== 'mouse')) this.widok(start[2] - dx / this.k, start[3] - dy / this.k, this.k);
+        if (ruszono && !(this.o.przesuwanie === false && e.pointerType !== 'mouse')) { this.reczny = true; this.widok(start[2] - dx / this.k, start[3] - dy / this.k, this.k); }
       }
       const k = e.pointerType === 'mouse' && !P.size ? this.trafienie(e.clientX, e.clientY) : null;
       this.najedz(k); this.o.ruch?.(e.clientX, e.clientY, k);
@@ -222,7 +227,7 @@ class Mapa {
     s.addEventListener('pointerup', koniec); s.addEventListener('pointercancel', koniec);
     s.addEventListener('pointerleave', () => this.najedz(null));
     this.el.addEventListener('wheel', (e) => {
-      e.preventDefault(); cancelAnimationFrame(this.raf);
+      e.preventDefault(); cancelAnimationFrame(this.raf); this.reczny = true;
       const [X, Y] = this.naMapie(e.clientX, e.clientY), r = this.el.getBoundingClientRect();
       const k = Math.max(this.k0, Math.min(this.k0 * 14, this.k * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018))));
       this.widok(X - (e.clientX - r.left - this.W / 2) / k, Y - (e.clientY - r.top - this.H / 2) / k, k);
@@ -236,7 +241,7 @@ class Mapa {
   koloruj(k, kolor) { for (const e of this.g[k].children) e.style.fill = kolor; }
   podpis(k, tekst = nazwa(k), px = 13, klasa = '') {
     const m = MAPA[k], t = document.createElementNS(NS, 'text');
-    const dy = PROMIEN[k] ? 0 : px * 0.35, y = PROMIEN[k] ? m.c[1] + PROMIEN[k] + px / this.k : m.c[1];
+    const dy = PROMIEN[k] ? px : px * 0.35, y = m.c[1] + (PROMIEN[k] || 0);
     t.setAttribute('x', m.c[0]); t.setAttribute('y', y + dy / this.k); t.setAttribute('font-size', px / this.k);
     t.textContent = tekst; if (klasa) t.setAttribute('class', klasa);
     this.warstwaPodpisow.append(t);

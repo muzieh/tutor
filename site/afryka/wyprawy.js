@@ -59,7 +59,7 @@ function wyprawa(id) {
       if (++i >= etapy.length) return S.koniec();
       e = etapy[i]; S.postep(i, etapy.length); if (e.z) nowaIkona(e.z);
       S.pytanie(`Etap ${i + 1}`, e.pyt || 'Jaki to kraj?'); S.info(''); op.textContent = e.t;
-      opcje = czteryNazwy(e.k); o.innerHTML = opcje.map((k, j) => `<button type="button" data-k="${k}" disabled><kbd>${j + 1}</kbd>${nazwa(k)}</button>`).join('');
+      opcje = czteryNazwy(e.k); o.innerHTML = opcje.map((k, j) => `<button type="button" data-k="${k}" disabled><kbd>${j + 1}</kbd>${naGuzik(k)}</button>`).join('');
       ikona.idzPo(e.p, (p, zostaje) => { if (zostaje) slad.push(p); rysuj(p); }, () => {
         wolne = true; S.mapa.klasa(e.k, 'cel'); $$('button', o).forEach((b) => (b.disabled = false));
       });

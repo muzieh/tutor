@@ -87,7 +87,7 @@ function atlas(wybrany) {
   Object.keys(MAPA).forEach((k) => { pod[k] = m.podpis(k, k === 'EH' ? 'Sahara Zach.' : NAZWY_MAPA[k] || nazwa(k), 12, 'nazwa-mapy'); });
   // Podpis widać tylko wtedy, gdy mieści się w kraju. Po przybliżeniu pojawiają się następne.
   const st = m.widok.bind(m);
-  const mieszcza = () => { const zaj = []; Object.keys(pod).sort((a, b) => (b === akt) - (a === akt) || MAPA[b].c[2] - MAPA[a].c[2]).forEach((k) => { const p = pod[k], c = MAPA[k], s = p.t.textContent.length * 6.2, x = c.c[0] * m.k, y = p.y * m.k; const r = [x - s / 2, y - 7, x + s / 2, y + 7]; const ok = (k === akt || PROMIEN[k] || c.c[2] * m.k * 2.5 > s * 0.75) && !zaj.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]); p.t.style.display = ok ? '' : 'none'; if (ok) zaj.push(r); }); };
+  const mieszcza = () => { const zaj = []; Object.keys(pod).sort((a, b) => (b === akt) - (a === akt) || MAPA[b].c[2] - MAPA[a].c[2]).forEach((k) => { const p = pod[k], c = MAPA[k], s = p.t.textContent.length * 6.2, x = c.c[0] * m.k, y = p.y * m.k + (PROMIEN[k] ? p.dy : 0); const r = [x - s / 2, y - 7, x + s / 2, y + 7]; const ok = (k === akt || PROMIEN[k] || c.c[2] * m.k * 2.5 > s * 0.75) && !zaj.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]); p.t.style.display = ok ? '' : 'none'; if (ok) zaj.push(r); }); };
   let akt = null;
   m.widok = (...a) => { st(...a); mieszcza(); };
   const karta = $('#karta');
@@ -135,8 +135,9 @@ function scena(id, cfg) {
   const S = {
     mapa, pula, region: cfg.region,
     kolejka(p = pula, n = cfg.kraje ? 0 : cfg.ile) { return wylosuj(p, n || p.length); },
-    przygas() { if (pula.length < 54) KODY.forEach((k) => mapa.klasa(k, 'poza', !pula.includes(k))); },
-    pytanie(m, t) { $('.szyld .male').textContent = m; $('.szyld h1').textContent = t; $('.szyld h1').classList.toggle('dlugie', t.length > 18); this.przycisk(null); },
+    // Cały region zostaje jasny także w „Ćwicz tylko trudne”. Inaczej jasne kraje zdradzałyby odpowiedź.
+    przygas() { const r = pulaRegionu(cfg.region); if (r.length < 54) KODY.forEach((k) => mapa.klasa(k, 'poza', !r.includes(k))); },
+    pytanie(m, t) { $('.szyld .male').textContent = m; $('.szyld h1').textContent = t; $('.szyld h1').classList.toggle('dlugie', t.length > 18); this.przycisk(null); $('.pod').scrollTop = 0; },
     info(t, r = '') { const i = $('.info'); i.textContent = t; i.className = 'info ' + r; },
     postep(a, b) { $('.postep i').style.width = `${100 * a / b}%`; $('.licznik').textContent = `${Math.min(a + (id === 'karawana' ? 0 : 1), b)} / ${b}`; },
     licznik(t) { $('.licznik').textContent = t; },
@@ -148,10 +149,11 @@ function scena(id, cfg) {
     sprzataj: naWyjscie,
     // cicho = dobra odpowiedź po podpowiedzi: poziom kraju nie rośnie
     // zPoziomem = false: ćwiczenie nie sprawdza, czy gracz zna nazwę, więc kraj nie trafia na tkaninę
-    odpowiedz(k, ok, cicho = false, zPoziomem = true) {
+    // trudny: kraj do powtórki. W „Kto mieszka obok?” to kraj z pytania, a nie wybrana nazwa.
+    odpowiedz(k, ok, cicho = false, zPoziomem = true, trudny = k) {
       pytan++;
       if (ok) { dobrych++; seria++; if (!cicho && zPoziomem) Zapis.odpowiedz(k, true); Dzwiek.dobrze(seria); }
-      else { seria = 0; trudne.add(k); if (zPoziomem) Zapis.odpowiedz(k, false); if (cicho) Dzwiek.dobrze(0); }
+      else { seria = 0; trudne.add(trudny); if (zPoziomem) Zapis.odpowiedz(k, false); if (cicho) Dzwiek.dobrze(0); }
       if (ok && seria % 5 === 0) Dzwiek.glos(tasuj(Object.keys(STADO).filter((z) => z !== 'lew'))[0], { czas: 2.6, sila: 0.6 });
       if (seria >= 10) S.stado('zebra');
       if (Zapis.wszyte() >= 5) S.stado('hipopotam');

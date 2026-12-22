@@ -1,5 +1,7 @@
 // Ćwiczenia. Każde dostaje scenę S (patrz start.js: scena()) i samo prowadzi grę.
 const SPORNA = 'Sahara Zachodnia to terytorium sporne. Nie ma jej wśród 54 państw z ćwiczeń.';
+// Na wąskim guziku najdłuższe słowo może się przełamać (miękki łącznik).
+const naGuzik = (k) => nazwa(k).replace('Środkowoa', 'Środkowo\u00ada');
 const pochwala = () => ['Tak jest!', 'Brawo!', 'Świetnie!', 'Zgadza się!', 'Dobry trop!'][los(5)];
 // Dobra odpowiedź i trzy kraje z okolicy, żeby nie było za łatwo.
 const czteryNazwy = (c) => tasuj([c, ...tasuj(KODY.filter((k) => k !== c).sort((a, b) => odl(a, c) - odl(b, c)).slice(0, 7)).slice(0, 3)]);
@@ -67,7 +69,9 @@ const GRY = {
       p.addEventListener('pointerdown', (e) => {
         const b = e.target.closest('.nazwa'); if (!b || e.button) return;
         const k = b.dataset.k, x0 = e.clientX, y0 = e.clientY; let duch = null;
+        const obcy = (x) => x.pointerId !== undefined && x.pointerId !== e.pointerId; // drugi palec na ekranie
         const ruch = (e) => {
+          if (obcy(e)) return;
           if (!duch && Math.hypot(e.clientX - x0, e.clientY - y0) > 7) {
             duch = document.createElement('div'); duch.className = 'duch'; duch.textContent = nazwa(k); document.body.append(duch);
             b.classList.add('niesiona'); wybierz(null);
@@ -75,6 +79,7 @@ const GRY = {
           if (duch) { duch.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; S.mapa.najedz(S.mapa.trafienie(e.clientX, e.clientY)); }
         };
         const stop = (e) => {
+          if (obcy(e)) return;
           removeEventListener('pointermove', ruch); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop);
           b.classList.remove('niesiona'); S.mapa.najedz(null);
           if (duch) { duch.remove(); if (e.type === 'pointerup') { poloz(k, S.mapa.trafienie(e.clientX, e.clientY)); } }
@@ -154,7 +159,7 @@ const GRY = {
         S.mapa.czysc(); S.przygas(); S.mapa.wszyj(c); S.mapa.podpis(c); S.postep(i, kol.length); S.mapa.pokaz([c, ...s], true, 1.5);
         S.pytanie('Z kim ma granicę', nazwa(c));
         S.info(`Wybierz z listy ${n} ${odmiana(n, 'sąsiada', 'sąsiadów', 'sąsiadów')}.${MAPA[c].n.includes('EH') ? ' Sahary Zachodniej nie liczymy.' : ''}`);
-        o.innerHTML = [...s, ...zOkolicy([c, ...s], Math.max(10 - n, 4))].sort((a, b) => poPolsku(nazwa(a), nazwa(b))).map((k) => `<button type="button" data-k="${k}">${nazwa(k)}</button>`).join('');
+        o.innerHTML = [...s, ...zOkolicy([c, ...s], Math.max(10 - n, 4))].sort((a, b) => poPolsku(nazwa(a), nazwa(b))).map((k) => `<button type="button" data-k="${k}">${naGuzik(k)}</button>`).join('');
       };
       const koniecKraju = (tekst, r) => {
         wolne = false; if (!bledy) czyste++; $$('button', o).forEach((b) => (b.disabled = true));
@@ -170,10 +175,10 @@ const GRY = {
           return S.info(`${nazwa(k)}: zgadza się. Zostało: ${zostalo.length}.`, 'ok');
         }
         // Zły kraj błyska na mapie z podpisem, żeby było widać, gdzie naprawdę leży.
-        bledy++; b.classList.add('zla'); S.odpowiedz(k, false, false, false); S.pomylka(k);
+        bledy++; b.classList.add('zla'); S.odpowiedz(k, false, false, false, c); S.pomylka(k);
         if (bledy < 3) return S.info(`${nazwa(k)} nie ma granicy z tym krajem. Zostało: ${zostalo.length}.`, 'zle');
         wszystkie += zostalo.length;
-        zostalo.forEach((x) => { S.odpowiedz(x, false, false, false); guzik(x).classList.add('dobra'); S.mapa.klasa(x, 'cel'); S.mapa.podpis(x, nazwa(x), 12); });
+        zostalo.forEach((x) => { S.odpowiedz(x, false, false, false, c); guzik(x).classList.add('dobra'); S.mapa.klasa(x, 'cel'); S.mapa.podpis(x, nazwa(x), 12); });
         koniecKraju('Brakujący sąsiedzi migają na mapie.', 'zle');
       });
       dalej();
@@ -192,10 +197,10 @@ const GRY = {
         S.mapa.klasa(kol[i], 'cel', false);
         if (++i >= kol.length) return S.koniec();
         const c = kol[i]; wolne = true; S.postep(i, kol.length); S.mapa.klasa(c, 'cel');
-        S.mapa.pokaz(S.region === 'ALL' ? KODY : S.pula);
+        S.mapa.pokaz(pulaRegionu(S.region));
         opcje = czteryNazwy(c);
         S.pytanie('Miga na mapie', 'Jaki to kraj?'); S.info('');
-        o.innerHTML = opcje.map((k, j) => `<button type="button" data-k="${k}"><kbd>${j + 1}</kbd>${nazwa(k)}</button>`).join('');
+        o.innerHTML = opcje.map((k, j) => `<button type="button" data-k="${k}"><kbd>${j + 1}</kbd>${naGuzik(k)}</button>`).join('');
       };
       const wybierz = (k) => {
         if (!wolne) return; wolne = false; const c = kol[i], ok = k === c;
