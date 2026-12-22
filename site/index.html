@@ -12,7 +12,7 @@
      share yellow: they are never on the same tab. Text on these light colours is always dark (--on). */
   :root{color-scheme:light dark;
     --bg:linear-gradient(170deg,#fadec5,#f6f1ee 45%,#d3e0e9);--card:#fff;--ink:#263640;--muted:#4e6777;--mix:#fff;--on:#263640;--tab:#fff;--on-tab:#263640;--tab-hover:#f6baaa;--open:#4e6777;--on-open:#fff;--tint:30%;
-    --angielski:#f6baaa;--matematyka:#f6b856;--chemia:#93b1c5;--fizyka:#93b1c5;--biologia:#f6b856}
+    --angielski:#f6baaa;--matematyka:#f6b856;--chemia:#93b1c5;--fizyka:#93b1c5;--biologia:#f6b856;--geografia:#fadec5}
   @media (prefers-color-scheme:dark){:root{
     --bg:linear-gradient(170deg,#4a3f3c,#26333c 45%,#1c262d);--card:#26333c;--ink:#f6f1ee;--muted:#b9c8d2;--mix:#26333c;--tab:#374a56;--on-tab:#f6f1ee;--tab-hover:#4e6777;--open:#fadec5;--on-open:#263640;--tint:12%}}
   *{box-sizing:border-box}
@@ -33,7 +33,7 @@
   .js .level+.level{margin-top:0}
   .js .level>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   h2{margin:0 0 14px;font-size:24px}
-  .angielski{--c:var(--angielski)}.matematyka{--c:var(--matematyka)}.chemia{--c:var(--chemia)}.fizyka{--c:var(--fizyka)}.biologia{--c:var(--biologia)}
+  .angielski{--c:var(--angielski)}.matematyka{--c:var(--matematyka)}.chemia{--c:var(--chemia)}.fizyka{--c:var(--fizyka)}.biologia{--c:var(--biologia)}.geografia{--c:var(--geografia)}
   .subject{border-radius:6px;overflow:hidden;background:var(--card);background:color-mix(in srgb,var(--c) var(--tint),var(--mix))}
   .subject+.subject{margin-top:18px}
   summary{display:flex;align-items:center;gap:12px;padding:13px 18px;cursor:pointer;list-style:none;background:var(--c);color:var(--on)}
@@ -108,6 +108,16 @@
           <li><a class="card" href="lowczyni-pierwiastkow.html">
             <strong>Łowczyni Pierwiastków</strong>
             <span class="desc">Nazwy i symbole 24 pierwiastków w trzech misjach.</span>
+            <span class="tags"><i>Gra</i></span>
+          </a></li>
+        </ul>
+      </details>
+      <details class="subject geografia" id="podstawowa-geografia" open>
+        <summary><span class="icon" aria-hidden="true">🌍</span><span class="name">Geografia</span><span class="count">1 kurs</span></summary>
+        <ul>
+          <li><a class="card" href="afryka/index.html">
+            <strong>Safari po mapie Afryki</strong>
+            <span class="desc">54 kraje na mapie konturowej. Siedem ćwiczeń z głosami zwierząt.</span>
             <span class="tags"><i>Gra</i></span>
           </a></li>
         </ul>

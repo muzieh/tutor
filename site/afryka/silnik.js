@@ -1,0 +1,267 @@
+// Wspólne części: zapis wyników w przeglądarce, wzory tkanin, mapa z przybliżaniem.
+const $ = (s, e = document) => e.querySelector(s);
+const $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const KODY = Object.keys(KRAJE);
+const nazwa = (k) => (k === 'EH' ? 'Sahara Zachodnia' : KRAJE[k].n);
+// Sahara Zachodnia (EH) to terytorium sporne: jest na mapie, ale nie w ćwiczeniach.
+const sasiedzi = (k) => MAPA[k].n.filter((x) => x !== 'EH');
+const los = (n) => Math.floor(Math.random() * n);
+const tasuj = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = los(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const poPolsku = (a, b) => a.localeCompare(b, 'pl');
+const odmiana = (n, jeden, dwa, piec) => (n === 1 ? jeden : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? dwa : piec);
+const MALO_RUCHU = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function sylwetka(z, wPrawo = true, klasa = '') {
+  const s = SYLWETKI[z];
+  return `<svg class="syl ${klasa}" viewBox="${s.v}" aria-hidden="true"${!!s.f === wPrawo ? ' style="transform:scaleX(-1)"' : ''}>${s.s}</svg>`;
+}
+
+/* ---------- Zapis ---------- */
+const Zapis = (() => {
+  const KLUCZ = 'afryka.v1';
+  const pusty = () => ({ kraje: {}, rekordy: {}, stado: [], gier: 0, bledy: 0, wyspy: [], ustaw: { efekty: true, muzyka: false }, region: 'ALL', ile: 10 });
+  let d = pusty();
+  try { d = Object.assign(pusty(), JSON.parse(localStorage.getItem(KLUCZ) || '{}')); } catch {}
+  const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(d)); } catch {} };
+  const poziom = (k) => d.kraje[k]?.p || 0;
+  return {
+    d, zapisz, poziom,
+    // p: 0-4. Od 1 kraj ma jasny wzór na tkaninie, od 3 pełny.
+    odpowiedz(k, dobrze) {
+      const x = d.kraje[k] || (d.kraje[k] = { p: 0, ok: 0, zle: 0 });
+      if (dobrze) { x.ok++; x.p = Math.min(4, x.p + 1); } else { x.zle++; x.p = Math.max(0, x.p - 1); }
+      zapisz();
+    },
+    wszyte: () => KODY.filter((k) => poziom(k) >= 1).length,
+    opanowane: () => KODY.filter((k) => poziom(k) >= 3).length,
+    // Zwraca true, gdy wynik jest nowym rekordem.
+    rekord(gra, region, wynik, tekst) {
+      const k = gra + '|' + region, stary = d.rekordy[k];
+      const nowy = wynik > 0 && (!stary || wynik > stary.w);
+      if (nowy) { d.rekordy[k] = { w: wynik, t: tekst, d: new Date().toLocaleDateString('pl-PL') }; zapisz(); }
+      return nowy;
+    },
+    wyczysc() { const u = d.ustaw; for (const k in d) delete d[k]; Object.assign(d, pusty(), { ustaw: u }); zapisz(); },
+  };
+})();
+
+// Losuje kraje bez powtórzeń. Słabo znane kraje trafiają się częściej.
+function wylosuj(pula, ile) {
+  return pula
+    .map((k) => [k, Math.pow(Math.random(), 1 / (5 - Zapis.poziom(k) + Math.min(3, Zapis.d.kraje[k]?.zle || 0) * 0.5))])
+    .sort((a, b) => b[1] - a[1]).slice(0, ile).map((x) => x[0]);
+}
+const pulaRegionu = (r) => KODY.filter((k) => r === 'ALL' || KRAJE[k].r === r);
+
+/* ---------- Geografia ---------- */
+const odl = (a, b) => Math.hypot(MAPA[a].c[0] - MAPA[b].c[0], MAPA[a].c[1] - MAPA[b].c[1]);
+const KM_NA_JEDNOSTKE = 6371 / 780;
+function kierunek(z, d) {
+  const dx = MAPA[d].c[0] - MAPA[z].c[0], dy = MAPA[d].c[1] - MAPA[z].c[1];
+  const i = Math.round(Math.atan2(dx, -dy) / (Math.PI / 4) + 8) % 8;
+  return ['północ', 'północny wschód', 'wschód', 'południowy wschód', 'południe', 'południowy zachód', 'zachód', 'północny zachód'][i];
+}
+// Najkrótsza trasa przez granice (przeszukiwanie wszerz).
+function trasa(a, b) {
+  const skad = { [a]: null }, kol = [a];
+  while (kol.length) {
+    const k = kol.shift();
+    if (k === b) { const t = []; for (let x = b; x; x = skad[x]) t.unshift(x); return t; }
+    for (const n of sasiedzi(k)) if (!(n in skad)) { skad[n] = k; kol.push(n); }
+  }
+  return null;
+}
+
+/* ---------- Wzory tkanin ---------- */
+// Każdy wzór: kafelek 24x24. Inspiracje: kente, bogolan, adire, malowidła Ndebele.
+const WZORY = [
+  ['#f7b21b', '<path d="M0 6h24M0 18h24" stroke="#c4321f" stroke-width="5"/><path d="M0 12h24" stroke="#0c6b49" stroke-width="3" stroke-dasharray="6 6"/>'],
+  ['#e2432a', '<path d="M0 12L12 0L24 12L12 24z" fill="#f7b21b"/><path d="M8 12L12 8L16 12L12 16z" fill="#1d1430"/>'],
+  ['#0f8a5f', '<path d="M0 8l6-6 6 6 6-6 6 6M0 20l6-6 6 6 6-6 6 6" fill="none" stroke="#f4ead2" stroke-width="3"/>'],
+  ['#d9357c', '<circle cx="12" cy="12" r="8" fill="#f7b21b"/><circle cx="12" cy="12" r="4.5" fill="#d9357c"/><circle r="3" fill="#f4ead2"/><circle cx="24" r="3" fill="#f4ead2"/><circle cy="24" r="3" fill="#f4ead2"/><circle cx="24" cy="24" r="3" fill="#f4ead2"/>'],
+  ['#5a2f1a', '<path d="M4 4l7 7M11 4l-7 7M16 14v8M20 14v8M2 18h8" stroke="#f4ead2" stroke-width="2.2"/><circle cx="18" cy="6" r="2.4" fill="#f4ead2"/>'],
+  ['#19a7a8', '<path d="M0 0h12v12H0zM12 12h12v12H12z" fill="#0d6f86"/><circle cx="6" cy="6" r="2.6" fill="#f7b21b"/><circle cx="18" cy="18" r="2.6" fill="#f7b21b"/>'],
+  ['#f4822a', '<path d="M0 24L12 4L24 24z" fill="#f4ead2"/><path d="M6 24l6-10 6 10z" fill="#c4321f"/>'],
+  ['#4a57c9', '<path d="M12 0a12 12 0 0 1 0 24M0 12a12 12 0 0 0 24 0" fill="none" stroke="#dfe5ff" stroke-width="2.4"/><circle cx="12" cy="12" r="2.4" fill="#f7b21b"/>'],
+  ['#8ab833', '<path d="M12 2v20M2 12h20" stroke="#f4ead2" stroke-width="4"/><path d="M0 0h5v5H0zM19 0h5v5h-5zM0 19h5v5H0zM19 19h5v5h-5z" fill="#e2432a"/>'],
+];
+// Sąsiednie kraje dostają różne wzory.
+const WZOR = (() => {
+  const w = {}; let i = 0;
+  for (const k of [...KODY].sort((a, b) => MAPA[b].n.length - MAPA[a].n.length)) {
+    const zajete = new Set(MAPA[k].n.map((n) => w[n]));
+    for (let j = 0; j < WZORY.length; j++) { const p = (i + j) % WZORY.length; if (!zajete.has(p)) { w[k] = p; break; } }
+    i += 4;
+  }
+  return w;
+})();
+const kolorKraju = (k) => WZORY[WZOR[k]][0];
+
+/* ---------- Mapa ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const MALE = Object.keys(MAPA).filter((k) => MAPA[k].c[2] < 12 || WYSPY.includes(k) && k !== 'MG');
+const PROMIEN = { CV: 27, KM: 17, MU: 13, ST: 17, SC: 13 };
+
+class Mapa {
+  // o: { klik(kod, punkt), ruch(x, y, kod), przesuwanie: false gdy palec ma nie przesuwać mapy }
+  constructor(el, o = {}) {
+    this.el = el; this.o = o; this.podpisy = []; this.ikony = [];
+    el.classList.add('mapa');
+    el.innerHTML = `<svg xmlns="${NS}" role="img" aria-label="Mapa konturowa Afryki">
+      <defs>${WZORY.map(([t, s], i) => `<pattern id="w${i}" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="scale(1.15)"><path fill="${t}" d="M0 0h24v24H0z"/>${s}</pattern>`).join('')}</defs>
+      <g class="cien">${Object.entries(MAPA).map(([, m]) => `<path d="${m.d}"/>`).join('')}</g>
+      <g class="spod">${Object.entries(MAPA).map(([, m]) => `<path d="${m.d}"/>`).join('')}</g>
+      <g class="kraje">${Object.entries(MAPA).map(([k, m]) => `<g class="kraj" data-k="${k}"><path d="${m.d}"/>${PROMIEN[k] ? `<circle cx="${m.c[0]}" cy="${m.c[1]}" r="${PROMIEN[k]}"/>` : ''}</g>`).join('')}</g>
+      <g class="slady"></g><g class="podpisy"></g></svg>
+      <div class="zoom"><button type="button" data-z="1.6" aria-label="Przybliż">+</button><button type="button" data-z=".625" aria-label="Oddal">−</button><button type="button" data-z="0" aria-label="Pokaż całą mapę"><svg viewBox="0 0 20 20" width="18"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></div>`;
+    this.svg = $('svg', el);
+    this.g = {}; $$('.kraj', this.svg).forEach((g) => (this.g[g.dataset.k] = g));
+    this.slady = $('.slady', el); this.warstwaPodpisow = $('.podpisy', el);
+    this.cel = Object.keys(MAPA); this.cx = -24; this.cy = 9; this.k = 1;
+    this.ro = new ResizeObserver(() => { this.rozmiar(); this.pokaz(this.cel, false); });
+    this.rozmiar(); this.pokaz(this.cel, false); this.ro.observe(el);
+    this.zdarzenia();
+    $('.zoom', el).addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      +b.dataset.z ? this.animuj(this.cx, this.cy, this.k * +b.dataset.z) : this.pokaz(this.cel);
+    });
+  }
+  rozmiar() { const r = this.el.getBoundingClientRect(); this.W = Math.max(50, r.width); this.H = Math.max(50, r.height); this.k0 = Math.min(this.W / 1110, this.H / 1000); }
+  widok(cx, cy, k) {
+    this.k = Math.max(this.k0, Math.min(this.k0 * 14, k));
+    const w = this.W / this.k, h = this.H / this.k;
+    const og = (v, a, b, s) => (s >= b - a ? (a + b) / 2 : Math.max(a + s / 2, Math.min(b - s / 2, v)));
+    this.cx = og(cx, -580, 532, w); this.cy = og(cy, -492, 508, h);
+    this.svg.setAttribute('viewBox', `${this.cx - w / 2} ${this.cy - h / 2} ${w} ${h}`);
+    $('.cien', this.svg).setAttribute('transform', `translate(${3 / this.k} ${5 / this.k})`);
+    for (const p of this.podpisy) { p.t.setAttribute('font-size', p.px / this.k); if (p.dy) p.t.setAttribute('y', p.y + p.dy / this.k); }
+    for (const i of this.ikony) i.ustaw();
+  }
+  animuj(cx, cy, k, ms = 420) {
+    cancelAnimationFrame(this.raf);
+    if (MALO_RUCHU || !ms) return this.widok(cx, cy, k);
+    const a = [this.cx, this.cy, this.k], t0 = performance.now();
+    k = Math.max(this.k0, Math.min(this.k0 * 14, k));
+    const f = (t) => {
+      const u = Math.min(1, (t - t0) / ms), e = 1 - (1 - u) ** 3;
+      this.widok(a[0] + (cx - a[0]) * e, a[1] + (cy - a[1]) * e, a[2] * (k / a[2]) ** e);
+      if (u < 1) this.raf = requestAnimationFrame(f);
+    };
+    this.raf = requestAnimationFrame(f);
+  }
+  // Ustawia widok tak, żeby było widać podane kraje.
+  pokaz(kody, anim = true, margines = 1.08) {
+    this.cel = kody;
+    if (kody.length >= 54) return this.animuj(-24, 9, this.k0, anim ? 420 : 0);
+    let [a, b, c, d] = [1e9, 1e9, -1e9, -1e9];
+    for (const k of kody) { const m = MAPA[k], r = PROMIEN[k] || 0; a = Math.min(a, m.b[0], m.c[0] - r); b = Math.min(b, m.b[1], m.c[1] - r); c = Math.max(c, m.b[2], m.c[0] + r); d = Math.max(d, m.b[3], m.c[1] + r); }
+    this.animuj((a + c) / 2, (b + d) / 2, Math.min(this.W / (c - a), this.H / (d - b)) / margines, anim ? 420 : 0);
+  }
+  naMapie(x, y) { const r = this.el.getBoundingClientRect(); return [this.cx + (x - r.left - this.W / 2) / this.k, this.cy + (y - r.top - this.H / 2) / this.k]; }
+  naEkran(X, Y) { const r = this.el.getBoundingClientRect(); return [(X - this.cx) * this.k + this.W / 2 + r.left, (Y - this.cy) * this.k + this.H / 2 + r.top]; }
+  // Kraj pod punktem ekranu. Małe kraje mają większy obszar trafienia (14 px).
+  trafienie(x, y) {
+    const pod = document.elementsFromPoint(x, y).map((e) => e.closest?.('.kraj')).find((g) => g && this.svg.contains(g));
+    const kod = pod?.dataset.k;
+    if (kod && MALE.includes(kod)) return kod;
+    const [X, Y] = this.naMapie(x, y);
+    // Mały kraj wygrywa tylko wtedy, gdy jego środek jest bliżej niż środek kraju pod palcem.
+    let naj = null, min = kod ? Math.min(14, Math.hypot(X - MAPA[kod].c[0], Y - MAPA[kod].c[1]) * this.k) : 14;
+    for (const k of MALE) {
+      const m = MAPA[k]; if (m.c[2] * this.k > 14) continue;
+      const o = Math.hypot(X - m.c[0], Y - m.c[1]) * this.k;
+      if (o < min) { min = o; naj = k; }
+    }
+    if (naj) return naj;
+    if (kod) return kod;
+    // Tuż obok wybrzeża: weź najbliższy ląd.
+    for (const [dx, dy] of [[0, -9], [9, 0], [0, 9], [-9, 0]]) {
+      const g = document.elementFromPoint(x + dx, y + dy)?.closest?.('.kraj');
+      if (g && this.svg.contains(g)) return g.dataset.k;
+    }
+    return null;
+  }
+  zdarzenia() {
+    const P = new Map(); let ruszono = false, start = null, szczypta = null;
+    const s = this.svg;
+    s.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      cancelAnimationFrame(this.raf);
+      P.set(e.pointerId, [e.clientX, e.clientY]); s.setPointerCapture(e.pointerId);
+      if (P.size === 1) { ruszono = false; start = [e.clientX, e.clientY, this.cx, this.cy]; }
+      else if (P.size === 2) { ruszono = true; const [a, b] = [...P.values()]; szczypta = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: this.k, m: this.naMapie((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; }
+      this.o.ruch?.(e.clientX, e.clientY, null);
+    });
+    s.addEventListener('pointermove', (e) => {
+      if (P.has(e.pointerId)) P.set(e.pointerId, [e.clientX, e.clientY]);
+      if (P.size === 2 && szczypta) {
+        const [a, b] = [...P.values()], k = szczypta.k * Math.hypot(a[0] - b[0], a[1] - b[1]) / szczypta.d;
+        const kk = Math.max(this.k0, Math.min(this.k0 * 14, k)), r = this.el.getBoundingClientRect();
+        this.widok(szczypta.m[0] - ((a[0] + b[0]) / 2 - r.left - this.W / 2) / kk, szczypta.m[1] - ((a[1] + b[1]) / 2 - r.top - this.H / 2) / kk, kk);
+        return;
+      }
+      if (P.size === 1 && start) {
+        const dx = e.clientX - start[0], dy = e.clientY - start[1];
+        if (!ruszono && Math.hypot(dx, dy) > 8) ruszono = true;
+        if (ruszono && !(this.o.przesuwanie === false && e.pointerType !== 'mouse')) this.widok(start[2] - dx / this.k, start[3] - dy / this.k, this.k);
+      }
+      const k = e.pointerType === 'mouse' && !P.size ? this.trafienie(e.clientX, e.clientY) : null;
+      this.najedz(k); this.o.ruch?.(e.clientX, e.clientY, k);
+    });
+    const koniec = (e) => {
+      const byl = P.delete(e.pointerId);
+      if (P.size < 2) szczypta = null;
+      if (P.size === 1) { const [a] = P.values(); start = [a[0], a[1], this.cx, this.cy]; }
+      if (byl && !P.size && !ruszono && e.type === 'pointerup') { const k = this.trafienie(e.clientX, e.clientY); if (k) this.o.klik?.(k, [e.clientX, e.clientY]); }
+      if (!P.size) start = null;
+    };
+    s.addEventListener('pointerup', koniec); s.addEventListener('pointercancel', koniec);
+    s.addEventListener('pointerleave', () => this.najedz(null));
+    this.el.addEventListener('wheel', (e) => {
+      e.preventDefault(); cancelAnimationFrame(this.raf);
+      const [X, Y] = this.naMapie(e.clientX, e.clientY), r = this.el.getBoundingClientRect();
+      const k = Math.max(this.k0, Math.min(this.k0 * 14, this.k * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018))));
+      this.widok(X - (e.clientX - r.left - this.W / 2) / k, Y - (e.clientY - r.top - this.H / 2) / k, k);
+    }, { passive: false });
+  }
+  najedz(k) { if (this.nad === k) return; this.g[this.nad]?.classList.remove('nad'); this.g[k]?.classList.add('nad'); this.nad = k; }
+  klasa(k, c, wl = true) { this.g[k]?.classList.toggle(c, wl); }
+  blysk(k, c, ms = 700) { this.klasa(k, c); setTimeout(() => this.klasa(k, c, false), ms); }
+  // Wypełnia kraj wzorem tkaniny.
+  wszyj(k, moc = 1) { const f = `url(#w${WZOR[k]})`; for (const e of this.g[k].children) { e.style.fill = f; e.style.fillOpacity = e.tagName === 'circle' ? moc * 0.85 : moc; } if (moc === 1) this.blysk(k, 'nowy', 600); }
+  koloruj(k, kolor) { for (const e of this.g[k].children) e.style.fill = kolor; }
+  podpis(k, tekst = nazwa(k), px = 13, klasa = '') {
+    const m = MAPA[k], t = document.createElementNS(NS, 'text');
+    const dy = PROMIEN[k] ? 0 : px * 0.35, y = PROMIEN[k] ? m.c[1] + PROMIEN[k] + px / this.k : m.c[1];
+    t.setAttribute('x', m.c[0]); t.setAttribute('y', y + dy / this.k); t.setAttribute('font-size', px / this.k);
+    t.textContent = tekst; if (klasa) t.setAttribute('class', klasa);
+    this.warstwaPodpisow.append(t);
+    const p = { t, px, y, dy, k }; this.podpisy.push(p); return p;
+  }
+  usunPodpis(p) { p.t.remove(); this.podpisy = this.podpisy.filter((x) => x !== p); }
+  // Zwierzę stojące na mapie. Zwraca obiekt z funkcją idz(kod).
+  ikona(z, k, px = 46) {
+    const e = document.createElement('div'); e.className = 'ikona'; e.innerHTML = sylwetka(z); this.el.append(e);
+    const i = { e, X: MAPA[k].c[0], Y: MAPA[k].c[1] };
+    e.style.width = px + 'px';
+    i.ustaw = () => { e.style.transform = `translate(${(i.X - this.cx) * this.k + this.W / 2 - px / 2}px,${(i.Y - this.cy) * this.k + this.H / 2 - px * 0.75}px)`; };
+    i.idz = (cel) => {
+      const a = [i.X, i.Y], b = MAPA[cel].c, t0 = performance.now(), ms = MALO_RUCHU ? 1 : 550;
+      e.classList.toggle('lewo', b[0] < a[0]);
+      const f = (t) => { const u = Math.min(1, (t - t0) / ms); i.X = a[0] + (b[0] - a[0]) * u; i.Y = a[1] + (b[1] - a[1]) * u - Math.abs(Math.sin(u * Math.PI * 3)) * 5 / this.k; i.ustaw(); if (u < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    };
+    i.usun = () => { e.remove(); this.ikony = this.ikony.filter((x) => x !== i); };
+    this.ikony.push(i); i.ustaw(); return i;
+  }
+  linia(kody, klasa) {
+    const p = document.createElementNS(NS, 'polyline');
+    p.setAttribute('points', kody.map((k) => MAPA[k].c.slice(0, 2).join()).join(' ')); p.setAttribute('class', klasa);
+    this.slady.append(p); return p;
+  }
+  czysc() {
+    this.podpisy.forEach((p) => p.t.remove()); this.podpisy = []; [...this.ikony].forEach((i) => i.usun()); this.slady.innerHTML = '';
+    for (const k in this.g) { this.g[k].setAttribute('class', 'kraj'); for (const e of this.g[k].children) e.removeAttribute('style'); }
+  }
+  usun() { this.ro.disconnect(); cancelAnimationFrame(this.raf); }
+}

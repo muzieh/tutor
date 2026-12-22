@@ -60,6 +60,9 @@ spec:
             - name: site
               mountPath: /usr/share/nginx/html
               readOnly: true
+            - name: afryka
+              mountPath: /usr/share/nginx/afryka
+              readOnly: true
             - name: nginx
               mountPath: /etc/nginx/conf.d
               readOnly: true
@@ -69,6 +72,9 @@ spec:
         - name: site
           configMap:
             name: tutor-site # kustomize adds the hash
+        - name: afryka
+          configMap:
+            name: tutor-afryka # kustomize adds the hash
         - name: nginx
           configMap:
             name: tutor-nginx
