@@ -126,12 +126,15 @@ class Mapa {
       +b.dataset.z ? this.animuj(this.cx, this.cy, this.k * +b.dataset.z) : this.pokaz(this.cel);
     });
   }
-  rozmiar() { const r = this.el.getBoundingClientRect(); this.W = Math.max(50, r.width); this.H = Math.max(50, r.height); this.k0 = Math.min(this.W / 1110, this.H / 1000); }
+  rozmiar() { const r = this.el.getBoundingClientRect(); this.W = Math.max(50, r.width); this.H = Math.max(50, r.height); 
+    // Na wąskim ekranie dolny pas jest dla przycisków przybliżania, żeby nie zasłaniały krajów.
+    this.dol = this.W < 700 && getComputedStyle($('.zoom', this.el)).display !== 'none' ? 64 : 0;
+    this.k0 = Math.min(this.W / 1110, (this.H - this.dol) / 1000); }
   widok(cx, cy, k) {
     this.k = Math.max(this.k0, Math.min(this.k0 * 14, k));
     const w = this.W / this.k, h = this.H / this.k;
     const og = (v, a, b, s) => (s >= b - a ? (a + b) / 2 : Math.max(a + s / 2, Math.min(b - s / 2, v)));
-    this.cx = og(cx, -580, 532, w); this.cy = og(cy, -492, 508, h);
+    this.cx = og(cx, -580, 532, w); this.cy = og(cy, -492, 508 + this.dol / this.k, h);
     this.svg.setAttribute('viewBox', `${this.cx - w / 2} ${this.cy - h / 2} ${w} ${h}`);
     $('.cien', this.svg).setAttribute('transform', `translate(${3 / this.k} ${5 / this.k})`);
     for (const p of this.podpisy) { p.t.setAttribute('font-size', p.px / this.k); if (p.dy) p.t.setAttribute('y', p.y + p.dy / this.k); }
@@ -152,10 +155,11 @@ class Mapa {
   // Ustawia widok tak, żeby było widać podane kraje.
   pokaz(kody, anim = true, margines = 1.08) {
     this.cel = kody;
-    if (kody.length >= 54) return this.animuj(-24, 9, this.k0, anim ? 420 : 0);
+    if (kody.length >= 54) return this.animuj(-24, 9 + this.dol / 2 / this.k0, this.k0, anim ? 420 : 0);
     let [a, b, c, d] = [1e9, 1e9, -1e9, -1e9];
     for (const k of kody) { const m = MAPA[k], r = PROMIEN[k] || 0; a = Math.min(a, m.b[0], m.c[0] - r); b = Math.min(b, m.b[1], m.c[1] - r); c = Math.max(c, m.b[2], m.c[0] + r); d = Math.max(d, m.b[3], m.c[1] + r); }
-    this.animuj((a + c) / 2, (b + d) / 2, Math.min(this.W / (c - a), this.H / (d - b)) / margines, anim ? 420 : 0);
+    const s = Math.max(this.k0, Math.min(this.W / (c - a), (this.H - this.dol) / (d - b)) / margines);
+    this.animuj((a + c) / 2, (b + d) / 2 + this.dol / 2 / s, s, anim ? 420 : 0);
   }
   naMapie(x, y) { const r = this.el.getBoundingClientRect(); return [this.cx + (x - r.left - this.W / 2) / this.k, this.cy + (y - r.top - this.H / 2) / this.k]; }
   naEkran(X, Y) { const r = this.el.getBoundingClientRect(); return [(X - this.cx) * this.k + this.W / 2 + r.left, (Y - this.cy) * this.k + this.H / 2 + r.top]; }
@@ -239,16 +243,33 @@ class Mapa {
     const p = { t, px, y, dy, k }; this.podpisy.push(p); return p;
   }
   usunPodpis(p) { p.t.remove(); this.podpisy = this.podpisy.filter((x) => x !== p); }
-  // Zwierzę stojące na mapie. Zwraca obiekt z funkcją idz(kod).
+  // Zwierzę stojące na mapie, w kraju k albo w punkcie [x, y]. Zwraca obiekt z funkcjami idz(kod) i idzPo(punkty).
   ikona(z, k, px = 46) {
+    const c = Array.isArray(k) ? k : MAPA[k].c;
     const e = document.createElement('div'); e.className = 'ikona'; e.innerHTML = sylwetka(z); this.el.append(e);
-    const i = { e, X: MAPA[k].c[0], Y: MAPA[k].c[1] };
+    const i = { e, X: c[0], Y: c[1] };
     e.style.width = px + 'px';
-    i.ustaw = () => { e.style.transform = `translate(${(i.X - this.cx) * this.k + this.W / 2 - px / 2}px,${(i.Y - this.cy) * this.k + this.H / 2 - px * 0.75}px)`; };
+    i.ustaw = () => { e.style.transform = `translate(${(i.X - this.cx) * this.k + this.W / 2 - px / 2}px,${Math.max(4, (i.Y - this.cy) * this.k + this.H / 2 - px * 0.75)}px)`; };
     i.idz = (cel) => {
       const a = [i.X, i.Y], b = MAPA[cel].c, t0 = performance.now(), ms = MALO_RUCHU ? 1 : 550;
       e.classList.toggle('lewo', b[0] < a[0]);
       const f = (t) => { const u = Math.min(1, (t - t0) / ms); i.X = a[0] + (b[0] - a[0]) * u; i.Y = a[1] + (b[1] - a[1]) * u - Math.abs(Math.sin(u * Math.PI * 3)) * 5 / this.k; i.ustaw(); if (u < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    };
+    // Idzie po łamanej. krok(punkt) dostaje każde nowe położenie, gotowe() jest na końcu.
+    i.idzPo = (pkt, krok, gotowe) => {
+      const p = [[i.X, i.Y], ...pkt], d = p.slice(1).map((b, j) => Math.hypot(b[0] - p[j][0], b[1] - p[j][1])), suma = d.reduce((a, b) => a + b, 0) || 1;
+      const ms = MALO_RUCHU ? 1 : Math.min(2600, 700 + suma * 5), t0 = performance.now(); let odc = 0;
+      const f = (t) => {
+        if (!e.isConnected) return;
+        const u = Math.min(1, Math.max(0, (t - t0) / ms)); let s = u * suma, j = 0;
+        while (j < d.length - 1 && s > d[j]) s -= d[j++];
+        while (odc < j) krok(p[++odc], true); // mijany punkt trasy zostaje w śladzie
+        const a = p[j], b = p[j + 1], v = d[j] ? Math.min(1, s / d[j]) : 1;
+        i.X = a[0] + (b[0] - a[0]) * v; i.Y = a[1] + (b[1] - a[1]) * v; i.ustaw();
+        if (Math.abs(b[0] - a[0]) > 1) e.classList.toggle('lewo', b[0] < a[0]);
+        krok([i.X, i.Y], u === 1); if (u < 1) requestAnimationFrame(f); else gotowe();
+      };
       requestAnimationFrame(f);
     };
     i.usun = () => { e.remove(); this.ikony = this.ikony.filter((x) => x !== i); };

@@ -1,6 +1,8 @@
 // Ćwiczenia. Każde dostaje scenę S (patrz start.js: scena()) i samo prowadzi grę.
 const SPORNA = 'Sahara Zachodnia to terytorium sporne. Nie ma jej wśród 54 państw z ćwiczeń.';
 const pochwala = () => ['Tak jest!', 'Brawo!', 'Świetnie!', 'Zgadza się!', 'Dobry trop!'][los(5)];
+// Dobra odpowiedź i trzy kraje z okolicy, żeby nie było za łatwo.
+const czteryNazwy = (c) => tasuj([c, ...tasuj(KODY.filter((k) => k !== c).sort((a, b) => odl(a, c) - odl(b, c)).slice(0, 7)).slice(0, 3)]);
 
 const GRY = {
   /* 1. Znasz nazwę, wskazujesz kraj. */
@@ -132,43 +134,48 @@ const GRY = {
     },
   },
 
-  /* 4. Sąsiedzi. */
+  /* 4. Sąsiedzi: gracz wybiera nazwy z listy, bo same granice widać na mapie. */
   sasiedzi: {
-    n: 'Kto mieszka obok?', z: 'pawian', kolor: 'roz', opis: 'Wskaż wszystkie kraje, które mają granicę z podanym.',
-    zasady: 'Jeden kraj jest zaznaczony. Dotknij wszystkich jego sąsiadów. Przy każdym kraju możesz się pomylić dwa razy, a po trzeciej pomyłce zobaczysz odpowiedź.',
+    n: 'Kto mieszka obok?', z: 'pawian', kolor: 'roz', opis: 'Wybierz z listy nazwy krajów, które mają granicę z podanym.',
+    zasady: 'Jeden kraj jest zaznaczony na mapie. Na liście jest co najmniej 10 nazw. Wybierz z niej wszystkich sąsiadów tego kraju. Po trzech pomyłkach zobaczysz odpowiedź.',
     ile: [5, 10],
     graj(S) {
-      const kol = S.kolejka(S.pula.filter((k) => sasiedzi(k).length)); let i = -1, c, szukane, bledy, wolne, wszystkie = 0, trafione = 0, czyste = 0;
-      const pola = S.pod('<div class="pola"></div>');
-      const rysuj = () => { $('.pola', pola).innerHTML = sasiedzi(c).filter((k) => !szukane.includes(k)).map((k) => `<span>${nazwa(k)}</span>`).join('') + szukane.map(() => '<span class="puste">?</span>').join(''); };
-      const wynik = () => ({ wynik: Math.round(100 * trafione / Math.max(1, wszystkie)) });
+      const kol = S.kolejka(S.pula.filter((k) => sasiedzi(k).length)), o = $('.opcje', S.pod('<div class="opcje wiele"></div>'));
+      let i = -1, c, zostalo, bledy, wolne = false, wszystkie = 0, trafione = 0, czyste = 0;
+      const guzik = (k) => $(`[data-k=${k}]`, o);
+      // Błędne nazwy: najpierw sąsiedzi sąsiadów, potem inne kraje z okolicy.
+      const zOkolicy = (bez, ile) => {
+        const drudzy = new Set(sasiedzi(c).flatMap(sasiedzi)), waga = (k) => odl(k, c) - (drudzy.has(k) ? 150 : 0);
+        return tasuj(KODY.filter((k) => !bez.includes(k)).sort((a, b) => waga(a) - waga(b)).slice(0, ile + 3)).slice(0, ile);
+      };
       const dalej = () => {
-        if (++i >= kol.length) { if (czyste >= 5) S.stado('szympans'); return S.koniec(wynik()); }
-        c = kol[i]; szukane = [...sasiedzi(c)]; bledy = 0; wolne = true;
-        S.mapa.czysc(); S.przygas(); S.mapa.wszyj(c); S.mapa.podpis(c); S.postep(i, kol.length);
-        S.mapa.pokaz([c, ...szukane], true, 1.5);
-        const n = szukane.length; S.pytanie('Z kim ma granicę', nazwa(c)); rysuj();
-        S.info(`Ten kraj ma ${n} ${odmiana(n, 'sąsiada', 'sąsiadów', 'sąsiadów')}.${MAPA[c].n.includes('EH') ? ' Sahary Zachodniej nie liczymy.' : ''}`);
+        if (++i >= kol.length) { if (czyste >= 5) S.stado('szympans'); return S.koniec({ wynik: Math.round(100 * trafione / Math.max(1, wszystkie)) }); }
+        c = kol[i]; const s = sasiedzi(c), n = s.length; zostalo = [...s]; bledy = 0; wolne = true;
+        S.mapa.czysc(); S.przygas(); S.mapa.wszyj(c); S.mapa.podpis(c); S.postep(i, kol.length); S.mapa.pokaz([c, ...s], true, 1.5);
+        S.pytanie('Z kim ma granicę', nazwa(c));
+        S.info(`Wybierz z listy ${n} ${odmiana(n, 'sąsiada', 'sąsiadów', 'sąsiadów')}.${MAPA[c].n.includes('EH') ? ' Sahary Zachodniej nie liczymy.' : ''}`);
+        o.innerHTML = [...s, ...zOkolicy([c, ...s], Math.max(10 - n, 4))].sort((a, b) => poPolsku(nazwa(a), nazwa(b))).map((k) => `<button type="button" data-k="${k}">${nazwa(k)}</button>`).join('');
       };
-      const zamknij = () => { wolne = false; wszystkie += bledy; S.odpowiedz(c, !bledy, false, false); if (!bledy) czyste++; };
-      S.mapa.o.klik = (k) => {
-        if (!wolne || k === c) return;
-        if (k === 'EH') return S.info(SPORNA);
-        if (szukane.includes(k)) {
-          szukane = szukane.filter((x) => x !== k); wszystkie++; trafione++;
-          S.mapa.wszyj(k, 0.6); S.mapa.podpis(k, nazwa(k), 12); rysuj(); 
-          if (!szukane.length) { zamknij(); S.info(bledy ? 'To już wszyscy sąsiedzi.' : 'Wszyscy sąsiedzi, bez pomyłki!', 'ok'); S.po(1900, dalej); }
-          else { Dzwiek.dobrze(sasiedzi(c).length - szukane.length); S.info(`${nazwa(k)}: zgadza się. Zostało: ${szukane.length}.`, 'ok'); }
-        } else if (!sasiedzi(c).includes(k)) {
-          bledy++; S.pomylka(k);
-          if (bledy < 3) S.info(`${nazwa(k)} nie ma granicy z tym krajem.`, 'zle');
-          else {
-            wszystkie += szukane.length; const b = szukane; szukane = []; zamknij(); rysuj();
-            b.forEach((x) => { S.mapa.klasa(x, 'cel'); S.mapa.podpis(x, nazwa(x), 12); });
-            S.info('Brakujący sąsiedzi migają na mapie.', 'zle'); S.przycisk('Dalej', dalej);
-          }
+      const koniecKraju = (tekst, r) => {
+        wolne = false; if (!bledy) czyste++; $$('button', o).forEach((b) => (b.disabled = true));
+        S.info(tekst, r); S.przycisk('Dalej', dalej); $('.akcja .guzik').focus({ preventScroll: true });
+      };
+      o.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b || !wolne || b.disabled) return;
+        const k = b.dataset.k; b.disabled = true; wszystkie++;
+        if (zostalo.includes(k)) {
+          zostalo = zostalo.filter((x) => x !== k); trafione++; b.classList.add('dobra');
+          S.mapa.wszyj(k, 0.6); S.mapa.podpis(k, nazwa(k), 12); S.odpowiedz(k, true, false, false);
+          if (!zostalo.length) return koniecKraju(bledy ? 'To już wszyscy sąsiedzi.' : 'Wszyscy sąsiedzi, bez pomyłki!', 'ok');
+          return S.info(`${nazwa(k)}: zgadza się. Zostało: ${zostalo.length}.`, 'ok');
         }
-      };
+        // Zły kraj błyska na mapie z podpisem, żeby było widać, gdzie naprawdę leży.
+        bledy++; b.classList.add('zla'); S.odpowiedz(k, false, false, false); S.pomylka(k);
+        if (bledy < 3) return S.info(`${nazwa(k)} nie ma granicy z tym krajem. Zostało: ${zostalo.length}.`, 'zle');
+        wszystkie += zostalo.length;
+        zostalo.forEach((x) => { S.odpowiedz(x, false, false, false); guzik(x).classList.add('dobra'); S.mapa.klasa(x, 'cel'); S.mapa.podpis(x, nazwa(x), 12); });
+        koniecKraju('Brakujący sąsiedzi migają na mapie.', 'zle');
+      });
       dalej();
     },
   },
@@ -186,9 +193,7 @@ const GRY = {
         if (++i >= kol.length) return S.koniec();
         const c = kol[i]; wolne = true; S.postep(i, kol.length); S.mapa.klasa(c, 'cel');
         S.mapa.pokaz(S.region === 'ALL' ? KODY : S.pula);
-        // Błędne odpowiedzi to kraje z okolicy, żeby nie było za łatwo.
-        const blisko = KODY.filter((k) => k !== c).sort((a, b) => odl(a, c) - odl(b, c)).slice(0, 7);
-        opcje = tasuj([c, ...tasuj(blisko).slice(0, 3)]);
+        opcje = czteryNazwy(c);
         S.pytanie('Miga na mapie', 'Jaki to kraj?'); S.info('');
         o.innerHTML = opcje.map((k, j) => `<button type="button" data-k="${k}"><kbd>${j + 1}</kbd>${nazwa(k)}</button>`).join('');
       };

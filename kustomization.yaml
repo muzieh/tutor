@@ -66,4 +66,5 @@ configMapGenerator:
       - site/afryka/silnik.js
       - site/afryka/start.js
       - site/afryka/styl.css
+      - site/afryka/wyprawy.js
       - site/afryka/zwierzeta.js

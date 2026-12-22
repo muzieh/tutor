@@ -57,6 +57,7 @@ function domek() {
       <p>Granice: Natural Earth (domena publiczna). Granice na mapie są uproszczone i nie wyrażają stanowiska w sporach. Somaliland jest pokazany jako część Somalii, a Sahara Zachodnia jako terytorium sporne.</p>
       <p>Głosy (skrócone i odszumione). iNaturalist: lew i szympans (CC0), słoń i hipopotam – Tuoichen, hiena – i_c_riddell, bielik – Ben Costamagna, perlica – suncana, pawian – Valentin Moser, dzioborożec – Ian Webb, pingwin – Ryan van Huyssteen (wszystkie <a href="https://creativecommons.org/licenses/by/4.0/deed.pl">CC BY 4.0</a>). Wikimedia Commons: zebra (Grevy’ego) – DiegoC472 (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pl">CC BY-SA 4.0</a>), chichot hieny – Mathevon N. i in. (<a href="https://creativecommons.org/licenses/by/2.0/deed.pl">CC BY 2.0</a>).</p>
       <p>Sylwetki: <a href="https://www.phylopic.org">PhyloPic</a>, m.in. Margot Michaud, Steven Traver, Andy Wilson, Matthew Speight, Jonathan Lawley, Matías Muñoz, Ferran Sayol, Katy Lawler, Marie Attard (CC0 lub domena publiczna). Żyrafa: Bernard Dupont i T. Michael Keesey (<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.pl">CC BY-SA 3.0</a>). Czcionki: Protest Strike i Lexend (SIL OFL).</p>
+      <p>Wyprawy: trasa Stasia i Nel według powieści Henryka Sienkiewicza (<a href="https://wolnelektury.pl/katalog/lektura/w-pustyni-i-w-puszczy/">Wolne Lektury</a>). Trasa Kazimierza Nowaka według <a href="https://pl.wikipedia.org/wiki/Kazimierz_Nowak_(podr%C3%B3%C5%BCnik)">Wikipedii</a>, <a href="https://www.national-geographic.pl/traveler/kierunki/pierwszy-backpacker-ii-rzeczypospolitej/">National Geographic</a> i <a href="https://dzieje.pl/wystawa/afryka-nowaka">dzieje.pl</a>. Linie na mapie są przybliżone. Przejazd Nowaka przez Zambię i Niger wynika z opisu trasy, ale źródła nie podają tam miejscowości.</p>
     </details></footer>`;
   const m = new Mapa($('#kilim')); naWyjscie(() => m.usun());
   KODY.forEach((k) => { const p = Zapis.poziom(k); if (p) m.wszyj(k, p >= 3 ? 1.001 : 0.5); });
@@ -171,7 +172,7 @@ function scena(id, cfg) {
       if (id === 'tropiciel' && !bledow && !cfg.kraje) S.stado('bielik');
       const rek = !cfg.kraje && Zapis.rekord(id, cfg.region, proc, tekst), t = [...trudne];
       Dzwiek.fanfara(); if (noweZw.length) S.po(1300, () => Dzwiek.glos(noweZw[0]));
-      const mozna = t.length && id !== 'wedrowka' && id !== 'safari' && id !== 'ucieczka';
+      const mozna = t.length && !g.bezRegionu && id !== 'safari' && id !== 'ucieczka';
       app.insertAdjacentHTML('beforeend', `<div class="koniec"><div class="tabl" role="dialog" aria-modal="true" aria-labelledby="kon"><div class="pas"></div>
         ${gwiazdy(gw)}<h1 id="kon" tabindex="-1">${tekst}</h1><p>${rek ? 'To Twój nowy rekord! ' : ''}${['Każda próba uczy. Spróbuj jeszcze raz.', 'Dobry początek. Połowa drogi za Tobą.', 'Bardzo dobrze! Zostało kilka trudnych miejsc.', 'Znakomicie! Znasz ten teren.'][gw]}</p>
         ${noweZw.length ? `<div class="nowe">${noweZw.map((z) => `<button type="button" data-z="${z}">${sylwetka(z)}<span>${STADO[z].n} ${z === 'perlica' && Zapis.d.gier === 1 ? 'to pierwsze zwierzę w Twoim stadzie' : 'dołącza do stada'}</span></button>`).join('')}</div>` : ''}

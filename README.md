@@ -35,7 +35,8 @@ The folder is a ConfigMap of its own (`tutor-afryka`), served at `/afryka/`. A
 new file must be added to that list in `kustomization.yaml`.
 
 - `kraje.js`: names, regions, facts, and what each animal of the herd waits for.
-- `gry.js`: the seven exercises. `start.js`: the screens. `silnik.js`: saved
+- `gry.js`: seven exercises. `wyprawy.js`: two more, journeys along a route.
+  `start.js`: the screens. `silnik.js`: saved
   results, fabric patterns and the map. `dzwiek.js`: sound.
 - `mapa.js`, `zwierzeta.js`, `glosy.js`: generated data (borders from Natural
   Earth, silhouettes from PhyloPic, animal voices as base64). The licences are
