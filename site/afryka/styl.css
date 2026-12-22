@@ -3,7 +3,7 @@
 @font-face{font-family:Protest;src:url(ProtestStrike-latin-ext.woff2);unicode-range:U+0100-02BA;font-display:swap}
 @font-face{font-family:Lexend;src:url(Lexend-latin.woff2);unicode-range:U+0000-00FF,U+2000-206F;font-weight:300 800;font-display:swap}
 @font-face{font-family:Lexend;src:url(Lexend-latin-ext.woff2);unicode-range:U+0100-02BA;font-weight:300 800;font-display:swap}
-:root{color-scheme:light;--indygo:#1b2a78;--glebia:#121a52;--bawelna:#f6ecd4;--szafran:#f7b21b;--cynober:#dd3f27;--zielen:#0f7a55;--roz:#c92a6c;--turkus:#12797b;--noc:#1d1430;--tusz:#1d1430;
+:root{color-scheme:light;--indygo:#1b2a78;--glebia:#121a52;--bawelna:#f6ecd4;--szafran:#f7b21b;--cynober:#dd3f27;--zielen:#0f7a55;--roz:#c92a6c;--turkus:#12797b;--noc:#1d1430;--tusz:#1d1430;--atrament:#3a2219;
   --adire:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%238fa0f0' stroke-opacity='.2' stroke-width='2.5'%3E%3Ccircle cx='30' cy='30' r='6'/%3E%3Ccircle cx='30' cy='30' r='14' stroke-dasharray='3 4'/%3E%3Ccircle cx='30' cy='30' r='22'/%3E%3Ccircle cx='90' cy='90' r='6'/%3E%3Ccircle cx='90' cy='90' r='14' stroke-dasharray='3 4'/%3E%3Ccircle cx='90' cy='90' r='22'/%3E%3Cpath d='M68 12h44M68 22h44M68 32h44M68 42h44M12 72v38M22 72v38M32 72v38M42 72v38' stroke-dasharray='7 4'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -96,11 +96,20 @@ footer details p{margin-top:10px;max-width:75em}summary{cursor:pointer;min-heigh
 .mapa{position:relative;overflow:hidden}
 .mapa>svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 .gra .mapa>svg{cursor:pointer}
-.kraj path{fill:var(--bawelna);stroke:var(--tusz);stroke-width:1.3;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.kraj path{fill:var(--bawelna);stroke:var(--atrament);stroke-width:.8;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .kraj circle{fill:#f6ecd42e;stroke:var(--bawelna);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
-.cien{fill:#0a0f38;pointer-events:none}
+.fale{fill:none;stroke:#a9b6f5;stroke-width:1.2;stroke-linecap:round;pointer-events:none}
+.fale path{vector-effect:non-scaling-stroke}
+.fale path:nth-child(1){stroke-opacity:.75}
+.fale path:nth-child(2){stroke-opacity:.5}
+.fale path:nth-child(3){stroke-opacity:.32}
+.papier,.kreski{pointer-events:none}
+#papier path{fill:none;stroke-width:1.6;stroke-linecap:round}
+.lawa{fill:#8a4b1c;fill-opacity:.13}
+.tusz{fill:var(--atrament)}
+.poprawki path{fill:none;stroke:var(--atrament);stroke-width:.9;stroke-opacity:.6;vector-effect:non-scaling-stroke}
 .spod{fill:var(--bawelna);pointer-events:none}
-.kraj[data-k=EH] path{fill:#cfc6b4;stroke-dasharray:4 3}
+.kraj[data-k=EH] path{fill:#cfc6b4;stroke-width:1.4;stroke-dasharray:5 4}
 .kraj.poza path{fill:#a9a9c4}.kraj.poza circle{opacity:.35}
 .gra .kraj.nad path{fill:#ffdf94}.gra .kraj.nad circle{fill:#ffdf9488}
 .kraj.zly path,.kraj.zly circle{fill:var(--cynober)!important;fill-opacity:1!important}
@@ -208,6 +217,8 @@ fieldset input:focus-visible+span{outline:3px solid var(--szafran);outline-offse
   .wstep-srodek{grid-template-columns:minmax(0,1fr);gap:18px;align-content:start}.wstep-srodek>.syl{height:20vh;width:auto;max-width:100%;justify-self:start}
   .wyscig{height:60px}.biegacz{height:44px}
 }
+/* Na małej mapie trzy linie wodne zlewałyby się w jedną. */
+@media(max-width:820px),(max-height:480px){.fale path:nth-child(2){display:none}}
 @media(max-width:560px){.szyldzik,.szyldzik:nth-child(n){grid-column:span 12;min-height:0}.szyldzik .syl{height:64px}}
 @media(max-height:560px) and (min-width:821px){.szyld{min-height:60px;padding-block:5px}}
 /* Telefon trzymany poziomo: pytanie i odpowiedzi po lewej, mapa po prawej */

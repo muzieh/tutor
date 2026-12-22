@@ -20,7 +20,7 @@ const TRASY = {
       { k: 'SS', p: [[189, -160], [196, -130], [189.3, -109]], t: 'Dzieci jadą dalej, w górę Nilu Białego, do Faszody. Miasto jest spalone.', d: 'Faszoda nazywa się dziś Kodok. Potem Staś uwalnia siebie, Nel, Kalego i Meę.' },
       { k: 'UG', z: 'dzieciNaSloniu', p: [[198, -80], [205, -46], [217, -14]], pyt: 'Gdzie leży Karamoja?', t: 'Dzieci mieszkają w wielkim baobabie, który nazwały „Kraków”. Potem idą dalej ze słoniem Kingiem. Z Góry Lindego widzą góry Karamojo.', d: 'Karamoja to dziś region na północnym wschodzie Ugandy. Książka nie podaje dokładnej trasy, więc ta część linii jest przybliżona.' },
       { k: 'ET', p: [[232, -24], [243, -16]], pyt: 'Jak dziś nazywa się Abisynia?', t: 'Karawana idzie do kraju Kalego nad wielkim jeziorem. Jezioro leży na południe od Abisynii. Tak dawniej nazywano kraj, który miga na mapie.', d: 'Kali zostaje królem swojego ludu. Do samej Abisynii dzieci nie weszły.' },
-      { k: 'KE', p: [[256, -11], [276, 22], [284, 55], [292.9, 81.9]], t: 'Dzieci chcą dojść do oceanu. Na suchej ziemi kończy się woda. Ratują je kapitan Glen i doktor Clary, a podróż kończy się w Mombasie.', d: 'W Mombasie dzieci spotykają swoich ojców.' },
+      { k: 'KE', p: [[256, -11], [276, 22], [284, 55], [290.5, 80.5]], t: 'Dzieci chcą dojść do oceanu. Na suchej ziemi kończy się woda. Ratują je kapitan Glen i doktor Clary, a podróż kończy się w Mombasie.', d: 'W Mombasie dzieci spotykają swoich ojców.' },
     ],
   },
   nowak: {
@@ -37,7 +37,7 @@ const TRASY = {
       { k: 'ZA', p: [[149, 325], [128.5, 375], [80, 430], [26, 488]], t: 'Pod koniec kwietnia 1934 roku dociera do Przylądka Igielnego. To najdalej na południe wysunięty punkt Afryki. Cel osiągnięty!', d: 'Nowak nie wraca statkiem. Postanawia przejechać Afrykę jeszcze raz, w drugą stronę.' },
       { k: 'NA', z: 'kon', p: [[8, 478], [2, 430], [-2, 380], [-11.8, 331.8]], t: 'Rower się psuje. Polak Mieczysław Wiśniewski daje Nowakowi konia, który nazywa się Ryś.', d: 'Kraj nazywał się wtedy Afryka Południowo-Zachodnia.' },
       { k: 'AO', p: [[-10, 270], [-6.7, 196.9]], t: 'Jedzie konno na północ. Potem oddaje konie i dalej płynie czółnem po rzece Kasai.', d: 'Była to wtedy portugalska kolonia.' },
-      { k: 'CD', z: 'lodz', p: [[30, 170], [43, 130], [10, 100], [-14, 78], [-32, 82]], t: 'W 1935 roku płynie około 1100 km własną łodzią. Łódź nazywa się „Maryś”, od imienia jego żony.', d: 'Popłynął rzekami Lulua, Kasai i Kongo, aż do Leopoldville. To dzisiejsza Kinszasa.' },
+      { k: 'CD', z: 'lodz', p: [[30, 170], [43, 130], [10, 100], [-14, 78], [-29, 82]], t: 'W 1935 roku płynie około 1100 km własną łodzią. Łódź nazywa się „Maryś”, od imienia jego żony.', d: 'Popłynął rzekami Lulua, Kasai i Kongo, aż do Leopoldville. To dzisiejsza Kinszasa.' },
       { k: 'CG', z: 'rower', p: [[-38, 80], [-36, 58]], t: 'Na drugim brzegu rzeki leży Brazzaville.', d: 'Była to część Francuskiej Afryki Równikowej. Stąd Nowak jedzie na północ.' },
       { k: 'TD', p: [[-8, 10], [4, -34], [-14, -90], [-36, -136]], t: 'Dociera do miasta Fort Lamy i nad wielkie jezioro na skraju Sahary.', d: 'Fort Lamy to dzisiejsza Ndżamena.' },
       { k: 'NE', z: 'wielblad', p: [[-46, -160], [-66, -172], [-119.6, -166], [-131.3, -204.4]], t: 'Zaczyna się Sahara. Nowak podróżuje teraz z wielbłądem, który niesie też jego rower.', d: 'Podróż z karawaną przez pustynię trwała pięć miesięcy.' },

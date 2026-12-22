@@ -106,17 +106,114 @@ const NS = 'http://www.w3.org/2000/svg';
 const MALE = Object.keys(MAPA).filter((k) => MAPA[k].c[2] < 12 || WYSPY.includes(k) && k !== 'MG');
 const PROMIEN = { CV: 27, KM: 17, MU: 13, ST: 17, SC: 13 };
 
+/* ---------- Kreska ---------- */
+// Granice rysujemy jak piórkiem: kreska raz jest grubsza, raz cieńsza, lekko drży i ma zwężone końce.
+// Każda granica jest narysowana raz, dlatego sąsiednie kraje mają wspólną kreskę.
+const szum = (t, z) => {
+  const i = Math.floor(t), u = t - i, h = (n) => { n = Math.imul(n ^ Math.imul(z, 668265263), 374761393); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 2147483648 - 1; };
+  return h(i) + (h(i + 1) - h(i)) * u * u * (3 - 2 * u);
+};
+// Linie między miejscami, w których spotykają się granice: { p: punkty, nr: ziarno szumu, b: prostokąt,
+// r: promień najmniejszego z krajów, lad: 0 = granica dwóch krajów, 1 albo -1 = wybrzeże i strona, po której jest ląd }.
+const LINIE = (() => {
+  const boki = new Map(), wezly = new Map(), linie = [], klucz = (p) => Math.round(p[0] * 10) + ',' + Math.round(p[1] * 10);
+  for (const k in MAPA) {
+    if (PROMIEN[k]) continue; // małe wyspy mają zwykły cienki kontur
+    for (const czesc of MAPA[k].d.split('z')) {
+      const n = czesc.match(/-?\d*\.?\d+/g), r = []; let x = 0, y = 0;
+      for (let i = 0; n && i < n.length; i += 2) r.push([x += +n[i], y += +n[i + 1]]);
+      r.forEach((a, i) => {
+        const b = r[(i + 1) % r.length], A = klucz(a), B = klucz(b), id = A < B ? A + '|' + B : B + '|' + A, s = boki.get(id);
+        if (A === B) return;
+        if (s) { s.kraje += k; return; }
+        const bok = { A, B, a, b, kraje: k }; boki.set(id, bok);
+        for (const w of [A, B]) wezly.has(w) ? wezly.get(w).push(bok) : wezly.set(w, [bok]);
+      });
+    }
+  }
+  const dalej = (w, bok) => { const s = wezly.get(w); return s.length === 2 && s[0].kraje === s[1].kraje ? s.find((x) => x !== bok) : null; };
+  for (const pierwszy of boki.values()) {
+    if (pierwszy.byl) continue;
+    let bok = pierwszy, w = bok.A; // cofamy się do początku linii (albo dookoła wyspy)
+    for (let n; (n = dalej(w, bok)) && n !== pierwszy;) { bok = n; w = n.A === w ? n.B : n.A; }
+    const p = [w === bok.A ? bok.a : bok.b], kierunek = w === bok.A ? 1 : -1; // kontury krajów biegną zawsze w tę samą stronę
+    for (; bok && !bok.byl; bok = dalej(w, bok)) { bok.byl = true; const doB = w === bok.A; p.push(doB ? bok.b : bok.a); w = doB ? bok.B : bok.A; }
+    // Granice Sahary Zachodniej zostają przerywane (styl.css), bez kreski piórkiem.
+    if (!pierwszy.kraje.includes('EH')) linie.push({ p, nr: 60 * linie.length, b: [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))], r: Math.min(...pierwszy.kraje.match(/../g).map((k) => MAPA[k].c[2])), lad: pierwszy.kraje.length === 2 ? kierunek : 0 });
+  }
+  return linie;
+})();
+// Na małej mapie całe pióro jest cieńsze.
+const grubosc = (k) => Math.max(0.6, Math.min(1, k / 0.65));
+// Rysuje podane linie dla skali k (piksele na jednostkę mapy): akwarelę, cienkie poprawki i kreski.
+function kreski(linie, k) {
+  const f = (v) => +v.toFixed(k > 2.5 ? 2 : 1); let tusz = '', poprawki = '';
+  const lawy = ['', ''], wstega = (l, p) => 'M' + l.concat(p.reverse()).map((q) => f(q[0]) + ' ' + f(q[1])).join('L') + 'z';
+  for (const { p, r, lad, nr: ziarno } of linie) {
+    let nr = ziarno;
+    // Na małej mapie i przy małych krajach pióro jest cieńsze, żeby kraj nie zniknął pod kreską.
+    const maly = r * k < 9, pioro = (maly ? 0.72 : 1) * grubosc(k), woda = (maly ? 0.4 : 1) * grubosc(k);
+    // Gęste punkty: [x, y, droga w pikselach od początku linii].
+    const g = [[...p[0], 0]];
+    for (let i = 1; i < p.length; i++) {
+      const a = g[g.length - 1], dx = p[i][0] - a[0], dy = p[i][1] - a[1], l = Math.hypot(dx, dy) * k, n = Math.ceil(l / 9);
+      if (l < 1.2 && i < p.length - 1) continue;
+      for (let j = 1; j <= n; j++) g.push([a[0] + dx * j / n, a[1] + dy * j / n, a[2] + l * j / n]);
+    }
+    const suma = g[g.length - 1][2];
+    // Rozmyta akwarela pod kreską: dwie nierówne wstęgi, każda faluje inaczej.
+    lawy.forEach((_, w) => {
+      const lewa = [], prawa = []; nr++;
+      g.forEach((c, i) => {
+        const a = g[Math.max(i - 1, 0)], b = g[Math.min(i + 1, g.length - 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (a[1] - b[1]) / m / k, ny = (b[0] - a[0]) / m / k;
+        // Od strony morza nie ma akwareli.
+        const [L, P] = [1, -1].map((str) => (lad === -str ? 0 : woda * ((w ? 6 : 3.2) + (w ? 3.8 : 2) * szum(c[2] / 44, nr + 700 * str))));
+        lewa.push([c[0] + nx * L, c[1] + ny * L]); prawa.push([c[0] - nx * P, c[1] - ny * P]);
+      });
+      lawy[w] += wstega(lewa, prawa);
+    });
+    for (let od = 0, i0 = 0; i0 < g.length - 1;) {
+      nr++;
+      let dl = 170 + 90 * szum(nr, 5); if (suma - od < dl * 1.5) dl = suma - od;
+      let i1 = i0 + 1; while (i1 < g.length - 1 && g[i1][2] < od + dl) i1++;
+      const s0 = g[i0][2], s1 = g[i1][2], L = s1 - s0, lewa = [], prawa = [], druga = [], popraw = L > 60 && szum(nr, 9) > -0.1;
+      for (let i = i0; i <= i1; i++) {
+        const a = g[Math.max(i - 1, 0)], b = g[Math.min(i + 1, g.length - 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (a[1] - b[1]) / m, ny = (b[0] - a[0]) / m;
+        const s = g[i][2], koniec = Math.min(1, 0.25 + Math.min(s - s0, s1 - s) / 14);
+        const gr = pioro * koniec * ((lad ? 1.15 : 0.95) + 0.38 * szum(s / 48, nr) + 0.25 * szum(s / 15, nr + 300)) / k, od2 = 0.55 * szum(s / 46, nr + 500) / k;
+        lewa.push([g[i][0] + nx * (od2 + gr), g[i][1] + ny * (od2 + gr)]); prawa.push([g[i][0] + nx * (od2 - gr), g[i][1] + ny * (od2 - gr)]);
+        if (popraw) { const o = 2.6 * szum(s / 60, nr + 900) / k; druga.push([g[i][0] + nx * o, g[i][1] + ny * o]); }
+      }
+      tusz += wstega(lewa, prawa);
+      if (popraw) poprawki += 'M' + druga.map((q) => f(q[0]) + ' ' + f(q[1])).join('L');
+      // Następna kreska zaczyna się trochę wcześniej, jak wtedy, gdy ręka odrywa pióro.
+      od = s1; i0 = i1; if (i1 < g.length - 1) while (i0 > 0 && g[i0][2] > od - 5) i0--;
+    }
+  }
+  return [...lawy, poprawki, tusz];
+}
+// Ślady kredki na lądzie: ukośne, lekko wygięte pociągnięcia. Kafelek 160x160, pociągnięcia przechodzą przez jego brzegi.
+const PAPIER = (() => {
+  const d = ['', ''];
+  for (let i = 0; i < 46; i++) {
+    const x = 80 + 80 * szum(i, 41), y = i * 160 / 46, l = 34 + 20 * szum(i, 42), w = 3 * szum(i, 43);
+    for (const dx of [-160, 0, 160]) for (const dy of [-160, 0, 160]) if (x + dx < 165 && x + dx + l > -5 && y + dy > -5 && y + dy - l < 165) d[i % 2] += `M${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}q${(l / 2 + w).toFixed(1)} ${(-l / 2 + w).toFixed(1)} ${l.toFixed(1)} ${(-l * 0.9).toFixed(1)}`;
+  }
+  return `<path d="${d[0]}" stroke="#fffdf4" stroke-opacity=".28"/><path d="${d[1]}" stroke="#7a4a20" stroke-opacity=".12"/>`;
+})();
+
 class Mapa {
   // o: { klik(kod, punkt), ruch(x, y, kod), przesuwanie: false gdy palec ma nie przesuwać mapy }
   constructor(el, o = {}) {
-    this.el = el; this.o = o; this.podpisy = []; this.ikony = [];
+    this.el = el; this.o = o; this.podpisy = []; this.ikony = []; this.rysunki = new Map();
     el.classList.add('mapa');
     el.innerHTML = `<svg xmlns="${NS}" role="img" aria-label="Mapa konturowa Afryki">
-      <defs>${WZORY.map(([t, s], i) => `<pattern id="w${i}" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="scale(1.15)"><path fill="${t}" d="M0 0h24v24H0z"/>${s}</pattern>`).join('')}</defs>
-      <g class="cien">${Object.entries(MAPA).map(([, m]) => `<path d="${m.d}"/>`).join('')}</g>
+      <defs>${WZORY.map(([t, s], i) => `<pattern id="w${i}" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="scale(1.15)"><path fill="${t}" d="M0 0h24v24H0z"/>${s}</pattern>`).join('')}<pattern id="papier" width="160" height="160" patternUnits="userSpaceOnUse">${PAPIER}</pattern></defs>
+      <g class="fale">${FALE.map((d) => `<path d="${d}"/>`).join('')}</g>
       <g class="spod">${Object.entries(MAPA).map(([, m]) => `<path d="${m.d}"/>`).join('')}</g>
       <g class="kraje">${Object.entries(MAPA).map(([k, m]) => `<g class="kraj" data-k="${k}"><path d="${m.d}"/>${PROMIEN[k] ? `<circle cx="${m.c[0]}" cy="${m.c[1]}" r="${PROMIEN[k]}"/>` : ''}</g>`).join('')}</g>
-      <g class="slady"></g><g class="podpisy"></g></svg>
+      <path class="papier" fill="url(#papier)" d="${Object.values(MAPA).map((m) => m.d).join('')}"/>
+      <g class="kreski"></g><g class="slady"></g><g class="podpisy"></g></svg>
       <div class="zoom"><button type="button" data-z="1.6" aria-label="Przybliż">+</button><button type="button" data-z=".625" aria-label="Oddal">−</button><button type="button" data-z="0" aria-label="Pokaż całą mapę"><svg viewBox="0 0 20 20" width="18"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></div>`;
     this.svg = $('svg', el);
     this.g = {}; $$('.kraj', this.svg).forEach((g) => (this.g[g.dataset.k] = g));
@@ -141,9 +238,28 @@ class Mapa {
     const og = (v, a, b, s) => (s >= b - a ? (a + b) / 2 : Math.max(a + s / 2, Math.min(b - s / 2, v)));
     this.cx = og(cx, -580 - this.lew / this.k, 532, w); this.cy = og(cy, -492, 508 + this.dol / this.k, h);
     this.svg.setAttribute('viewBox', `${this.cx - w / 2} ${this.cy - h / 2} ${w} ${h}`);
-    $('.cien', this.svg).setAttribute('transform', `translate(${3 / this.k} ${5 / this.k})`);
+    this.rysujKreski();
     for (const p of this.podpisy) { p.t.setAttribute('font-size', p.px / this.k); if (p.dy) p.t.setAttribute('y', p.y + p.dy / this.k); }
     for (const i of this.ikony) i.ustaw();
+  }
+  // Kreska ma stałą grubość na ekranie, więc co 1,4 raza rysujemy ją od nowa, ale tylko linie, które widać.
+  // Gotowe rysunki zostają w pamięci mapy.
+  rysujKreski() {
+    const n = Math.round(Math.log2(this.k) * 2) / 2, w = this.W / this.k, h = this.H / this.k;
+    let r = this.rysunki.get(n);
+    if (!r) {
+      const g = document.createElementNS(NS, 'g'); g.innerHTML = '<g class="lawa"></g><g class="lawa"></g><g class="poprawki"></g><g class="tusz"></g>';
+      $('.kreski', this.svg).append(g); this.rysunki.set(n, r = { g, czeka: LINIE });
+    }
+    if (this.rysunek !== r) {
+      if (this.rysunek) this.rysunek.g.style.display = 'none';
+      r.g.style.display = ''; this.rysunek = r;
+      $('#papier', this.svg).setAttribute('patternTransform', `scale(${grubosc(2 ** n) / 2 ** n})`);
+    }
+    const widac = ({ b }) => b[0] < this.cx + w * 0.6 && b[2] > this.cx - w * 0.6 && b[1] < this.cy + h * 0.6 && b[3] > this.cy - h * 0.6;
+    const nowe = r.czeka.filter(widac); if (!nowe.length) return;
+    r.czeka = r.czeka.filter((l) => !nowe.includes(l));
+    kreski(nowe, 2 ** n).forEach((d, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); r.g.children[i].append(p); });
   }
   animuj(cx, cy, k, ms = 420) {
     cancelAnimationFrame(this.raf);

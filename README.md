@@ -39,8 +39,9 @@ new file must be added to that list in `kustomization.yaml`.
   `start.js`: the screens. `silnik.js`: saved
   results, fabric patterns and the map. `dzwiek.js`: sound.
 - `mapa.js`, `zwierzeta.js`, `glosy.js`: generated data (borders from Natural
-  Earth, silhouettes from PhyloPic, animal voices as base64). The licences are
-  in the footer of the course; keep them when you change these files.
+  Earth, softened to look drawn by hand, silhouettes from PhyloPic, animal
+  voices as base64). The licences are in the footer of the course; keep them
+  when you change these files.
 
 Everything in this repo is public. Never put a private file or a secret here.
 
